@@ -1,0 +1,17 @@
+Palo Alto Housing data notices
+
+Road network: © OpenStreetMap contributors. The Open Database License 1.0
+applies to the included OSM road extract and adapted road geometry.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Eclipse SUMO 1.29.0: Eclipse Foundation, DLR and contributors. The upstream
+distribution is offered under the Eclipse Public License v2.0 and applicable
+upstream alternative terms. This project includes SUMO results.
+https://sumo.dlr.de/
+https://www.eclipse.org/legal/epl-v20.html
+
+Government records and figures: City of Palo Alto, California HCD, Caltrans,
+U.S. Census Bureau, VTA, MTC. See research/sources.json for original sources,
+definitions and the terms applicable to each resource. City drawings and plans
+are linked to the original records.

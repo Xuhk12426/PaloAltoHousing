@@ -1,0 +1,302 @@
+'use strict';
+const D=JSON.parse(document.getElementById('payload').textContent);
+const $=id=>document.getElementById(id);
+const fmt=(n,d=0)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d});
+const safe=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const unset='Unavailable';
+const text=v=>v==null?unset:safe(v);
+const dot=(color)=>'<i class="dot" style="background:'+color+'"></i>';
+const stat=(value,label)=>'<div class="stat"><strong>'+value+'</strong><small>'+label+'</small></div>';
+const link=(url,title)=>'<a href="'+safe(url)+'" target="_blank" rel="noopener noreferrer">'+safe(title)+'</a>';
+const house=D.housing, projects=house.projects, potential=house.potentialSites||[], dashboard=house.dashboard;
+const sourceByKey=Object.fromEntries(D.sources.map(s=>[s.key,s]));
+const count=(list,k)=>list.reduce((sum,item)=>sum+(item[k]||0),0);
+const annualTotals=Object.fromEntries(['applications','entitled','permitted','completed'].map(k=>[k,count(house.annual,k)]));
+const roads=geometry(D.network);
+const mapOptions={roads,water:D.context.water,places:D.context.places,boundary:house.boundary};
+const atlas=new AtlasMap($('atlas-map'),{...mapOptions,view:housingView,onPick:p=>p.status==='potential'?selectPotential(p):selectProject(p,true)});
+let selected=null,view='housing';
+$('snapshot').textContent='Atlas records checked '+house.snapshot+(dashboard?' · City dashboard '+dashboard.cards.asOf+' · '+fmt(dashboard.activeCoverage*100,1)+'% active unit coverage':'')+' · Marker locations only · © OpenStreetMap contributors';
+$('housing-stats').innerHTML=stat(fmt(projects.length),'Mapped projects')+stat(fmt(count(projects,'gross')),'Gross homes in atlas')+(dashboard?stat(fmt(dashboard.cards.active),'City multifamily pipeline')+stat(fmt(dashboard.cards.completed),'City multifamily completed'):stat(fmt(annualTotals.completed),'Citywide certificates · 2023–25')+stat(fmt(house.rhna),'RHNA target · 2023–31'));
+$('potential-sites').disabled=!potential.length;
+const present=Object.keys(STATUS).filter(k=>projects.some(p=>p.status===k));
+for(const k of present)$('stage').add(new Option(STATUS[k][0],k));
+$('housing-legend').innerHTML='<strong>Recorded stage</strong>'+present.map(k=>'<span>'+dot(STATUS[k][1])+STATUS[k][0]+'</span>').join('')+'<span><i class="legend-line"></i>City limit</span>';
+
+function updateList(){
+  const q=$('query').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let filtered=projects.filter(p=>q.every(word=>(p.address+' '+p.name+' '+p.docket.join(' ')).toLowerCase().includes(word))&&
+    (!$('stage').value||$('stage').value===p.status)&&p.gross>=Number($('unit-filter').value)&&
+    (!$('affordability').value||
+      ($('affordability').value==='restricted'&&p.restricted>0)||
+      ($('affordability').value==='market'&&p.restricted===0)||
+      ($('affordability').value==='unknown'&&p.restricted==null)));
+  $('results-count').textContent=filtered.length+' of '+projects.length;
+  const list=$('project-list');
+  list.replaceChildren();
+  for(const p of filtered){
+    const row=dom('button','project-row'+(p.id===selected?.id?' selected':''));
+    row.dataset.project=p.id;
+    row.innerHTML=dot(STATUS[p.status][1])+'<span><strong>'+safe(p.name)+'</strong><small>'+STATUS[p.status][0]+(p.restricted>0?' · '+fmt(p.restricted)+' restricted':'')+'</small></span><span class="amount">'+fmt(p.gross)+'</span>';
+    row.onclick=()=>selectProject(p,true);
+    list.append(row);
+  }
+  if(!filtered.length)list.append(dom('div','empty','No projects match these filters.'));
+  atlas.markers=$('potential-sites').checked?filtered.concat(potential):filtered;
+  const old=$('housing-legend').querySelector('.potential-key');
+  if($('potential-sites').checked&&!old){const k=dom('span','potential-key');k.innerHTML='<i class="diamond"></i>Potential site';$('housing-legend').append(k)}
+  if(!$('potential-sites').checked)old?.remove();
+  atlas.selected=selected?.id;atlas.schedule();
+}
+for(const k of ['query','stage','unit-filter','affordability','potential-sites'])$(k).addEventListener('input',updateList);
+
+function selectPotential(p){
+  selected=p;
+  const box=$('project-detail');
+  box.hidden=false;
+  box.innerHTML='<button class="close" aria-label="Close site details">×</button><div class="stage-tag"><i class="diamond"></i> Housing Element site</div><h2>'+safe(p.address)+'</h2>'+
+    '<p>The August 2026 inventory assigns this parcel capacity for <strong>'+fmt(p.capacity)+' homes</strong>. The reviewed development records did not identify a corresponding formal application.</p>'+
+    '<dl><dt>Parcel number</dt><dd>'+safe(p.parcel)+'</dd><dt>Existing use</dt><dd>'+safe(p.prior)+'</dd></dl><p>The city uses this planning capacity to assess where housing could fit. These homes are outside the atlas project totals and the traffic scenarios.</p>'+
+    '<ul class="sources"><li>'+link(sourceByKey.element.url,'Housing Element and Appendix D')+'</li></ul>';
+  box.querySelector('.close').onclick=()=>selectProject(null);
+  atlas.focus(p.coordinates,.028,atlas.w>590?.16:0);updateList();
+}
+function selectProject(p,zoom=false){
+  selected=p;
+  const box=$('project-detail');
+  box.hidden=!p;
+  if(p){
+    const breakdown=p.dashboardAffordability;
+    const affordability=breakdown?Object.entries({veryLow:'very low',low:'low',moderate:'moderate'}).filter(([k])=>breakdown[k]>0).map(([k,l])=>fmt(breakdown[k])+' '+l).join(', '):'';
+    const lines=[
+      ['Street address',p.address],['Coordinates',p.coordinates.slice().reverse().map(n=>n.toFixed(5)).join(', ')],
+      ['Income limits',p.income],['Dashboard income tiers',affordability||null],['Above moderate / market',p.restricted==null?null:fmt(breakdown?.aboveModerate??p.gross-p.restricted)],
+      ['Buildings / stories',[p.buildings,p.stories].map(v=>v??'—').join(' / ')],
+      ['Applicant / developer',p.developer],['Prior use',p.prior],['Application',p.application],
+      ['Entitlement',p.approval],['Building permit',p.permit],['Construction start',null],['Occupancy certificate',p.completed],
+      ['Estimated completion',null],['City file numbers',p.docket.join(', ')||null]];
+    box.innerHTML='<button class="close" aria-label="Close project details">×</button><div class="stage-tag">'+dot(STATUS[p.status][1])+STATUS[p.status][0]+'</div>'+
+      '<h2>'+safe(p.name)+'</h2><div class="unit-grid">'+[['Gross homes',p.gross],['Income-restricted',p.restricted],['Net additions',p.net]].map(([l,n])=>'<div><b>'+(n===null?'—':fmt(n))+'</b><small>'+l+'</small></div>').join('')+'</div>'+
+      '<p>'+safe(p.note||p.description)+'</p>'+
+      (p.note&&p.description?'<details><summary>City project description</summary><p>'+safe(p.description)+'</p></details>':'')+
+      '<dl>'+lines.map(([label,v])=>'<dt>'+label+'</dt><dd>'+text(v)+'</dd>').join('')+'</dl>'+
+      '<ul class="sources">'+p.links.map(a=>'<li>'+link(a.url,a.title)+'</li>').join('')+'</ul>'+
+      '<p>'+(p.links.some(a=>/plan|rendering|drawing/i.test(a.title)&&a.url.includes('.pdf'))?'Linked city plans may include project imagery.':'Project image unavailable.')+'</p>'+
+      '<button class="accent" id="locate-traffic">Locate in traffic map →</button>';
+    box.querySelector('.close').onclick=()=>selectProject(null);
+    box.scrollTop=0;
+    $('locate-traffic').onclick=async()=>{
+      await switchView('traffic');
+      first.focus(p.coordinates,.08);updateTrafficMaps();
+    };
+    if(zoom)atlas.focus(p.coordinates,.032,atlas.w>590?.16:0);
+  }
+  updateList();
+  if(p)$('project-list').querySelector('[data-project="'+p.id+'"]')?.scrollIntoView({block:'nearest'});
+}
+
+const scenarios=D.scenarios;
+const periods=[...new Set(scenarios.map(s=>s.id.split('-')[0]))];
+const percentage=s=>Number(s.id.split('-')[1]);
+const label=s=>percentage(s)===0?'Existing housing':percentage(s)+'% completion';
+let paintedLegend='',paintedClock='',lastRoadBin=-1;
+let mode='split',current=null,baseline=null,second=null,generation=0,time=3600,playing=false,lastTime=0,mapLink=false,segment=-1;
+function sync(from,to,v){
+  if(mode!=='split'||mapLink||!to)return;
+  mapLink=true;to.move(v,false);mapLink=false;
+}
+const first=new AtlasMap($('first-map'),{...mapOptions,view:regionView,onView:v=>sync(first,second,v),onPick:p=>selectTrafficSite(p),onRoad:selectRoad});
+second=new AtlasMap($('second-map'),{...mapOptions,view:regionView,onView:v=>sync(second,first,v),onPick:p=>selectTrafficSite(p),onRoad:selectRoad});
+
+async function unpack(source){
+  const encoded=Uint8Array.from(atob(source),c=>c.charCodeAt(0));
+  const stream=new Blob([encoded]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new DataView(await new Response(stream).arrayBuffer());
+}
+async function load(s){
+  if(s.ready)return s.ready;
+  s.ready=(async()=>{
+    const [f,e]=await Promise.all([unpack(s.fcd),unpack(s.edgeData)]);
+    const frames=[];
+    let offset=0;
+    for(let n=0;n<s.frames;n++){
+      const size=f.getUint16(offset,true)*3;offset+=2;
+      frames.push(new Uint16Array(f.buffer,offset,size));
+      offset+=size*2;
+    }
+    const intervals=[];
+    offset=0;
+    for(const start of s.times){
+      const speed=new Uint16Array(roads.length),seconds=new Uint16Array(roads.length);
+      const entered=new Uint16Array(roads.length),departed=new Uint16Array(roads.length);
+      const n=e.getUint16(offset,true);offset+=2;
+      for(let i=0;i<n;i++,offset+=10){
+        const id=e.getUint16(offset,true);
+        seconds[id]=e.getUint16(offset+2,true);
+        speed[id]=e.getUint16(offset+4,true);
+        entered[id]=e.getUint16(offset+6,true);
+        departed[id]=e.getUint16(offset+8,true);
+      }
+      intervals.push({start,speed,seconds,entered,departed});
+    }
+    Object.assign(s,{trajectory:frames,intervals});
+  })();
+  return s.ready;
+}
+for(const p of periods)$('period').add(new Option(p==='am'?'Morning · 6:30–8:30 AM':'Evening · 3:30–5:30 PM',p));
+function scenarioOptions(){
+  const el=$('scenario'),before=el.value;
+  const options=scenarios.filter(s=>s.id.startsWith($('period').value+'-')).sort((a,b)=>percentage(a)-percentage(b));
+  el.replaceChildren(...options.map(s=>new Option(label(s),s.id)));
+  el.value=options.some(s=>s.id===before)?before:options.at(-1)?.id||'';
+}
+scenarioOptions();
+async function setScenario(){
+  const next=scenarios.find(s=>s.id===$('scenario').value);
+  if(!next){
+    $('traffic-data').textContent='The regional SUMO results are unavailable in this export.';
+    $('play').disabled=true;return;
+  }
+  const version=++generation;
+  $('traffic-data').textContent='Loading the precomputed SUMO results…';
+  const base=scenarios.find(s=>s.id===$('period').value+'-0')||next;
+  try{await Promise.all([load(next),load(base)])}
+  catch(error){$('traffic-data').textContent='This browser could not decode the simulation playback. Use a current Chrome, Edge, or Safari version.';return}
+  if(version!==generation)return;
+  current=next;baseline=base;lastRoadBin=-1;
+  $('time').max=String(current.last-current.first);
+  time=Math.max(current.first,Math.min(time,current.last));
+  $('play').disabled=false;
+  renderMetrics();
+  updateTrafficMaps();
+}
+$('period').onchange=()=>{scenarioOptions();setScenario()};
+$('scenario').onchange=setScenario;
+$('overlay').onchange=updateTrafficMaps;
+$('mode').onclick=e=>{
+  const button=e.target.closest('button[data-mode]');if(!button)return;
+  mode=button.dataset.mode;
+  if(mode==='split')second.move(first.view,false);
+  for(const b of $('mode').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button));
+  updateTrafficMaps();
+};
+function intervalAt(s){
+  const i=Math.min(s.intervals.length-1,Math.max(0,Math.floor((time-s.first)/s.interval)));
+  return s.intervals[i];
+}
+function readableClock(){
+  const start=$('period').value==='pm'?15*60:6*60;
+  const minutes=start+Math.floor(time/60), hour=Math.floor(minutes/60), minute=minutes%60;
+  return (hour%12||12)+':'+String(minute).padStart(2,'0')+(hour>=12?' PM':' AM');
+}
+function updateTrafficMaps(){
+  const compare=mode==='split';
+  $('second-wrap').hidden=!compare;
+  const mark=(s)=>projects.filter(p=>p.id===selected?.id||($('overlay').checked&&s?.allocation.projects.some(([id])=>id===p.id)));
+  function paint(map,s,tag,diff){
+    if(!s)return;
+    const prev=map.traffic;
+    const measurement=intervalAt(s);
+    const other=diff?intervalAt(baseline):null;
+    if(prev!==measurement||map.difference!==diff||other!==map.comparison)map.invalidate();
+    Object.assign(map,{traffic:measurement,comparison:other,difference:diff,selected:selected?.id,markers:mark(s),
+      frames:{list:s.trajectory,pos:(time-s.first)/s.stride,network:D.network}});
+    tag.textContent=diff?'Scenario minus existing housing':label(s);
+    map.schedule();
+  }
+  paint(first,compare?baseline:current,$('first-tag'),mode==='diff');
+  if(compare)paint(second,current,$('second-tag'),false);
+  $('time').value=time-(current?.first||1800);
+  const stamp=readableClock();
+  if(paintedClock!==stamp){$('clock').textContent=stamp;paintedClock=stamp}
+  if(paintedLegend!==mode){
+    paintedLegend=mode;
+    $('traffic-legend').innerHTML=mode==='diff'?
+    '<strong>Change in speed / road limit</strong>'+[['Slower ≥15 pts',0],['Slower 5–15 pts',1],['Within 5 pts',2],['Faster 5–15 pts',3],['Faster ≥15 pts',4]].map(([t,k])=>'<span>'+dot(DIFF_COLORS[k])+t+'</span>').join(''):
+    '<strong>15-minute speeds</strong>'+[['Free flow',0],['Moderate',1],['Significant',2],['Severe',3]].map(([t,k])=>'<span>'+dot(SPEED_COLORS[k])+t+'</span>').join('')+'<span>'+dot('#183a62')+'Sampled vehicles</span>';
+  }
+  const bin=current?intervalAt(current).start:-1;
+  if(segment>=0&&lastRoadBin!==bin)selectRoad(segment);
+  lastRoadBin=bin;
+}
+$('time').oninput=()=>{time=(current?.first||1800)+Number($('time').value);updateTrafficMaps()};
+function togglePlay(force){
+  playing=force??!playing;
+  $('play').innerHTML=playing?'❚❚ <span>Pause</span>':'▸ <span>Play</span>';
+  $('play').setAttribute('aria-label',playing?'Pause simulation':'Play simulation');
+  if(playing){
+    if(time>=current.last)time=current.first;
+    lastTime=performance.now();requestAnimationFrame(tick);
+  }
+}
+function tick(now){
+  if(!playing||!current)return;
+  const speed=Number($('speed').value);
+  time=Math.min(current.last,time+Math.min((now-lastTime)/1000,.12)*speed);
+  lastTime=now;updateTrafficMaps();
+  if(time>=current.last)togglePlay(false);
+  else requestAnimationFrame(tick);
+}
+$('play').onclick=()=>{if(current)togglePlay()};
+function selectTrafficSite(p){
+  $('road-panel').hidden=false;
+  const count=current?.allocation.projects.find(([id])=>id===p.id)?.[1]||0;
+  $('road-panel').innerHTML='<button class="close" aria-label="Close map information">×</button><strong>'+safe(p.name)+'</strong><p>'+fmt(count)+' modeled net homes in this scenario</p><button id="open-atlas-project">Open housing record</button>';
+  $('road-panel').querySelector('.close').onclick=()=>selectRoad(-1);
+  $('open-atlas-project').onclick=async()=>{await switchView('housing');selectProject(p,true)};
+  segment=-1;
+}
+function selectRoad(id){
+  segment=id;
+  const box=$('road-panel');box.hidden=id<0;
+  if(id<0||!current)return;
+  const r=roads[id],a=intervalAt(baseline),b=intervalAt(current),limit=fmt(r.speed*.621371)+' mph';
+  const v=m=>m.seconds[id]?fmt(m.speed[id]/10*.621371,1)+' mph · '+fmt(m.entered[id]+m.departed[id])+' entries':'No vehicle measurement';
+  box.innerHTML='<button class="close" aria-label="Close road information">×</button><strong>'+safe(r.name||'Unnamed simulated road')+'</strong><div>Model road speed limit '+limit+'</div><dl><dt>Existing housing</dt><dd>'+v(a)+'</dd><dt>'+label(current)+'</dt><dd>'+v(b)+'</dd></dl><small>Directional SUMO segment, current 15-minute bin.</small>';
+  box.querySelector('.close').onclick=()=>selectRoad(-1);
+}
+const metricRows=[
+  ['Trips scheduled','scheduled',0],['Trips inserted','departed',0],['Trips arrived','arrived',0],['Unfinished at end','unfinished',0],
+  ['Still queued outside','neverInserted',0],['Routing failures','routingFailures',0],['Teleports','teleports',0],
+  ['Mean trip minutes','meanTripMins',2],['Mean road speed · mph','speedMph',2],['Vehicle miles','vmt',0],['Vehicle hours','vht',0]
+];
+function corridorTable(){
+  if(!baseline.corridors||!current.corridors)return '';
+  const pair=(a,b,d=0)=>a===null||b===null?'—':fmt(a,d)+' → '+fmt(b,d);
+  const rows=D.corridors.map(({label},i)=>{
+    const a=baseline.corridors[i],b=current.corridors[i];
+    return '<tr><th><button class="corridor-link" data-corridor="'+i+'">'+safe(label)+'</button></th><td>'+pair(a.mph,b.mph,1)+'</td><td>'+pair(a.entries,b.entries)+'</td></tr>';
+  });
+  return '<details><summary>Corridor measurements</summary><p>Existing → selected. Two-hour readings at representative sections. Entries count both directions where defined.</p><table><thead><tr><th>Section</th><th>mph</th><th>Entries</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></details>';
+}
+$('traffic-data').addEventListener('click',e=>{
+  const target=e.target.closest('button[data-corridor]');
+  if(target)first.focus(D.corridors[Number(target.dataset.corridor)].near,.095);
+});
+function renderMetrics(){
+  const a=baseline.metrics,b=current.metrics,{allocation:h}=current;
+  $('traffic-headline').innerHTML=stat(fmt(h.units),'Modeled net homes')+stat(fmt(h.occupied),'Estimated occupied')+stat(fmt(h.residents),'Estimated site residents');
+  $('traffic-data').innerHTML='<h2>Existing vs. '+safe(label(current).toLowerCase())+'</h2>'+
+    '<table><thead><tr><th>Measure</th><th>Existing</th><th>Selected</th></tr></thead><tbody>'+
+    metricRows.map(([label,key,dp])=>'<tr><th scope="row">'+label+'</th><td>'+fmt(a[key],dp)+'</td><td>'+fmt(b[key],dp)+'</td></tr>').join('')+
+    '</tbody></table><p>Road speed, miles and hours cover the displayed window. Trip time averages completed trips over the full run. Queued and unfinished demand limits the comparison.</p>'+
+    corridorTable()+'<details><summary>Housing and trip changes</summary><p>'+fmt(h.changes.redirected||0)+' existing modeled inbound-worker car trips changed origin or mode. '+fmt(h.changes.removed||0)+' of these shifted out of the car-trip model. The selected scenario adds '+fmt((h.changes.newLocalWork||0)+(h.changes.newOutboundWork||0)+(h.changes.newLocalOther||0))+' car trips.</p>'+
+    (h.projects.length?'<ul>'+h.projects.map(([id,n])=>'<li>'+safe(projects.find(p=>p.id===id)?.name||id)+' · '+fmt(n)+'</li>').join('')+'</ul>':'<p>Baseline keeps existing housing.</p>')+'</details>';
+}
+async function switchView(name){
+  if(view!==name&&playing)togglePlay(false);
+  view=name;
+  for(const lid of ['housing','traffic','method'])$(lid).hidden=lid!==name;
+  for(const b of document.querySelectorAll('.mast button')){
+    if(b.dataset.view===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  }
+  if(name==='traffic'){
+    first.resize();second.resize();
+    if(!current)await setScenario();else updateTrafficMaps();
+  }
+  if(name==='housing')atlas.resize();
+  if(name==='method')window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const btn=e.target.closest('button[data-view]');if(btn)switchView(btn.dataset.view)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='housing'&&selected)selectProject(null)});
+updateList();

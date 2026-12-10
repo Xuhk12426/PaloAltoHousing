@@ -1,0 +1,13 @@
+beautifulsoup4==4.15.0
+eclipse-sumo==1.29.0
+numpy==2.3.5
+openpyxl==3.1.5
+osmium==4.4.0
+pandas==2.2.3
+playwright==1.62.0
+pyproj==3.8.0
+rtree==1.4.1
+scipy==1.17.0
+shapely==2.2.0
+sumo-data==1.29.0
+sumolib==1.29.0

@@ -1,0 +1,8 @@
+.venv/
+.browsers/
+.webkit-libs/
+__pycache__/
+data/cache/
+simulation/work/
+dist/*.png
+dist/*.zip

@@ -1,0 +1,127 @@
+{
+  "scenario": "am-0",
+  "totalQueued": 30396,
+  "uniqueOriginEdges": 29,
+  "largestQueues": [
+    {
+      "edge": "-358475004",
+      "name": "East Santa Clara Street",
+      "queued": 2508,
+      "lengthM": 35,
+      "lon": -121.88491,
+      "lat": 37.33892
+    },
+    {
+      "edge": "-8930344#1",
+      "name": "Commerce Drive",
+      "queued": 2245,
+      "lengthM": 190,
+      "lon": -121.88847,
+      "lat": 37.39448
+    },
+    {
+      "edge": "-39076985",
+      "name": "Cherry Avenue",
+      "queued": 2197,
+      "lengthM": 1049,
+      "lon": -121.89164,
+      "lat": 37.27694
+    },
+    {
+      "edge": "-8937178#1",
+      "name": "McKay Drive",
+      "queued": 2194,
+      "lengthM": 419,
+      "lon": -121.89426,
+      "lat": 37.38838
+    },
+    {
+      "edge": "514313728",
+      "name": "Jefferson Avenue",
+      "queued": 2057,
+      "lengthM": 87,
+      "lon": -122.23654,
+      "lat": 37.47747
+    },
+    {
+      "edge": "8935481#0",
+      "name": "Qume Drive",
+      "queued": 2035,
+      "lengthM": 296,
+      "lon": -121.88844,
+      "lat": 37.39447
+    },
+    {
+      "edge": "417331099",
+      "name": "Hopkins Avenue",
+      "queued": 1934,
+      "lengthM": 41,
+      "lon": -122.24225,
+      "lat": 37.48555
+    },
+    {
+      "edge": "417320423",
+      "name": "Marine Parkway",
+      "queued": 1769,
+      "lengthM": 60,
+      "lon": -122.24805,
+      "lat": 37.54076
+    },
+    {
+      "edge": "-416901081",
+      "name": "East Santa Clara Street",
+      "queued": 1712,
+      "lengthM": 40,
+      "lon": -121.88428,
+      "lat": 37.33919
+    },
+    {
+      "edge": "1455695592#0",
+      "name": "Whipple Avenue",
+      "queued": 1615,
+      "lengthM": 578,
+      "lon": -122.24152,
+      "lat": 37.48907
+    },
+    {
+      "edge": "279260142#0-AddedOffRampEdge",
+      "name": "Newark Boulevard",
+      "queued": 1539,
+      "lengthM": 95,
+      "lon": -122.03338,
+      "lat": 37.53913
+    },
+    {
+      "edge": "-417325794",
+      "name": "Jefferson Avenue",
+      "queued": 1467,
+      "lengthM": 271,
+      "lon": -122.23719,
+      "lat": 37.47687
+    },
+    {
+      "edge": "866530425",
+      "name": "Curtner Avenue",
+      "queued": 1437,
+      "lengthM": 308,
+      "lon": -121.89422,
+      "lat": 37.28755
+    },
+    {
+      "edge": "158245364",
+      "name": "I\u2011280",
+      "queued": 1385,
+      "lengthM": 180,
+      "lon": -121.88695,
+      "lat": 37.32504
+    },
+    {
+      "edge": "1448191169",
+      "name": "Marine Parkway",
+      "queued": 1211,
+      "lengthM": 243,
+      "lon": -122.24688,
+      "lat": 37.54256
+    }
+  ]
+}

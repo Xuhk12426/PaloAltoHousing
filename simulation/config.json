@@ -1,0 +1,23 @@
+{
+  "seed": 367,
+  "duration": 9900,
+  "generateUntil": 7800,
+  "warmup": 1800,
+  "windowEnd": 9000,
+  "interval": 900,
+  "sampleProbability": 0.025,
+  "sampleSeconds": 15,
+  "weekdayAttendance": 0.70,
+  "autoPersonShare": 0.70,
+  "autoOccupancy": 1.13,
+  "peakWindowShare": 0.19,
+  "nonWorkShareOfCommuteDemand": 0.12,
+  "homeOccupancy": 0.95,
+  "personsPerHome": 2.35,
+  "workersPerHome": 1.20,
+  "localJobShare": 0.35,
+  "localRelocationShare": 0.65,
+  "localVehicleConversion": 0.47,
+  "outboundVehicleConversion": 0.64,
+  "additionalLocalCarTripsPerOccupiedUnit": 0.11
+}

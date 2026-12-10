@@ -1,0 +1,170 @@
+"""Playwright smoke and regression checks for the actual standalone artifact."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import tempfile
+from time import perf_counter
+
+from playwright.sync_api import sync_playwright
+
+ROOT=Path(__file__).resolve().parents[1]
+OUT=ROOT/'dist'
+SIZES=[(1280,800),(1366,768),(1440,900),(1920,1080)]
+
+def capture(page, name):
+    page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+    page.screenshot(path=str(OUT/name))
+
+def check(browser, artifact, shots, engine, sizes, housing_only):
+    results=[]
+    for width,height in sizes:
+        # Linux WPE rejects file:// when offline emulation is enabled.
+        # Every HTTP(S) request is blocked before navigation in both engines.
+        context=browser.new_context(viewport={'width':width,'height':height},offline=engine!='webkit')
+        context.route('http*://**/*',lambda route:route.abort())
+        page=context.new_page()
+        errors,network=[],[]
+        page.on('pageerror',lambda error:errors.append(str(error)))
+        page.on('request',lambda request:network.append(request.url) if request.url.startswith(('http:','https:')) else None)
+        start=perf_counter()
+        page.goto(artifact.as_uri())
+        page.wait_for_selector('.project-row')
+        page.wait_for_function("atlas.painted && !atlas.dirty && !atlas.queued")
+        initial_ms=round((perf_counter()-start)*1000)
+        assert page.locator('.project-row').count()>=40
+        assert page.locator('#housing').is_visible()
+        assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
+        if shots and width==1440:capture(page,f'{engine}-housing.png')
+        page.locator('#query').fill('Acacia')
+        assert page.locator('.project-row').count()==1
+        page.locator('#stage').select_option('completed')
+        assert page.locator('.project-row').count()==1
+        page.locator('#affordability').select_option('restricted')
+        assert page.locator('.project-row').count()==1
+        page.locator('#unit-filter').select_option('50')
+        assert page.get_by_text('No projects match').is_visible()
+        page.locator('#unit-filter').select_option('0')
+        page.locator('.project-row').click()
+        assert '420 Acacia' in page.locator('#project-detail h2').inner_text()
+        assert '3/6/2025' in page.locator('#project-detail').inner_text() or '2025-03-06' in page.locator('#project-detail').inner_text()
+        assert page.locator('#project-detail a').count()>=2
+        old=page.evaluate('atlas.view.span')
+        page.locator('#atlas-map button[title="Zoom in"]').click()
+        assert page.evaluate('atlas.view.span')<old
+        pad=page.locator('#atlas-map canvas').bounding_box()
+        x,y=pad['x']+pad['width']*.28,pad['y']+pad['height']*.42
+        before=page.evaluate('atlas.view.x')
+        page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+35,y+10,steps=6);page.mouse.up()
+        assert page.evaluate('atlas.view.x')!=before
+        page.locator('#atlas-map button[title="Reset map view"]').click()
+        assert abs(page.evaluate('atlas.view.span')-.135)<.001
+        page.locator('.project-row').click()
+        page.locator('#project-detail button.close').click()
+        page.wait_for_function('atlas.hits.some(h=>h.projects[0].id==="cd38f0cf")')
+        coords=page.evaluate("""() => {
+            const mark=atlas.hits.find(h=>h.projects[0].id==='cd38f0cf');
+            const bounds=atlas.canvas.getBoundingClientRect();
+            return [mark.x+bounds.x,mark.y+bounds.y];
+        }""")
+        page.mouse.click(*coords)
+        assert '420 Acacia' in page.locator('#project-detail h2').inner_text()
+        page.locator('#potential-sites').check()
+        assert page.locator('#housing-legend').get_by_text('Potential site').is_visible()
+        page.locator('#potential-sites').uncheck()
+        if shots and width==1440:capture(page,f'{engine}-detail.png')
+        result={'viewport':f'{width}x{height}','offlineLoadMs':initial_ms}
+        if not housing_only:
+            page.locator('#locate-traffic').click()
+            page.wait_for_function('current?.trajectory?.length > 1')
+            assert page.locator('#second-wrap').is_visible()
+            assert page.locator('#traffic-data > table').count()==1
+            assert page.evaluate('current.allocation.units > 0')
+            if page.locator('#traffic-data summary').get_by_text('Corridor measurements').count():
+                page.locator('#traffic-data summary').get_by_text('Corridor measurements').click()
+                assert page.locator('[data-corridor]').count()==6
+                page.locator('#traffic-data summary').get_by_text('Corridor measurements').click()
+            assert page.evaluate('current.trajectory.some(f=>f.length>0)')
+            assert page.evaluate('Math.abs(first.view.x-second.view.x) < .0001')
+            page.locator('#first-map button[title="Zoom in"]').click()
+            assert page.evaluate('first.view.span===second.view.span')
+            page.locator('#first-map button[title="Reset map view"]').click()
+            page.wait_for_function('first.painted && !first.queued && !first.dirty')
+            road_location=page.evaluate("""() => {
+                const bounds=first.canvas.getBoundingClientRect();
+                for (const i of first.visibleRoads) {
+                    if (!first.traffic.seconds[i]) continue;
+                    const c=roads[i].coords;
+                    const [x,y]=first.screen((c[0]+c[2])/2,(c[1]+c[3])/2);
+                    if(x>70&&x<bounds.width-18&&y>70&&y<bounds.height-85
+                       &&first.hits.every(h=>Math.hypot(h.x-x,h.y-y)>20))return [x+bounds.x,y+bounds.y];
+                }
+                return null;
+            }""")
+            assert road_location
+            page.mouse.click(*road_location)
+            assert page.locator('#road-panel').is_visible()
+            assert 'Directional SUMO segment' in page.locator('#road-panel').inner_text()
+            page.locator('#road-panel button.close').click()
+            page.locator('#speed').select_option('120')
+            page.locator('#time').fill('1200')
+            time1=page.locator('#clock').inner_text()
+            page.locator('#play').click()
+            page.wait_for_function('(t)=>time>t',arg=3030)
+            page.locator('#play').click()
+            assert page.locator('#clock').inner_text()!=time1 or page.evaluate('time>3030')
+            page.locator('#scenario').select_option('am-0')
+            page.wait_for_function('current.id==="am-0"')
+            assert 'Existing housing' in page.locator('#second-tag').inner_text()
+            if page.locator('#scenario option[value="am-25"]').count():
+                page.locator('#scenario').select_option('am-25')
+                page.wait_for_function('current.id==="am-25"')
+                assert page.evaluate('current.allocation.units > 0 && current.allocation.units < 1000')
+            page.locator('#scenario').select_option('am-100')
+            page.wait_for_function('current.id==="am-100"')
+            page.locator('#mode button[data-mode="single"]').click()
+            assert not page.locator('#second-wrap').is_visible()
+            page.locator('#mode button[data-mode="diff"]').click()
+            assert 'Scenario minus' in page.locator('#first-tag').inner_text()
+            assert 'Within 5 pts' in page.locator('#traffic-legend').inner_text()
+            page.wait_for_function('first.painted && !first.queued && !first.dirty')
+            if shots and width==1440:capture(page,f'{engine}-difference.png')
+            page.locator('#mode button[data-mode="split"]').click()
+            assert page.locator('#second-wrap').is_visible()
+            page.wait_for_function('first.painted && second.painted && !first.queued && !second.queued && !first.dirty && !second.dirty')
+            if shots and width==1440:capture(page,f'{engine}-traffic.png')
+            if page.locator('#period option[value="pm"]').count():
+                page.locator('#period').select_option('pm')
+                page.wait_for_function('current.id==="pm-100"')
+                assert page.locator('#clock').inner_text().endswith('PM')
+            result['medianCanvasRenderMs']=page.evaluate('''() => {
+                const values=[];
+                for (let i=0;i<12;i++) {
+                    const t=performance.now();first.draw();second.draw();values.push(performance.now()-t);
+                }
+                return values.sort((a,b)=>a-b)[6];
+            }''')
+        page.locator('nav button[data-view="method"]').click()
+        assert page.get_by_role('heading',name='Housing, work and distance').is_visible()
+        assert page.locator('#methods a').count()>15
+        assert not errors,errors
+        assert not network,network
+        results.append(result)
+        context.close()
+    return results
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--housing-only',action='store_true')
+    parser.add_argument('--webkit',action='store_true')
+    args=parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix='palo-alto-offline-') as d:
+        artifact=Path(d)/'PaloAltoHousing.html'
+        shutil.copyfile(OUT/artifact.name,artifact)
+        with sync_playwright() as p:
+            engine='webkit' if args.webkit else 'chromium'
+            browser=p.webkit.launch() if args.webkit else p.chromium.launch(args=['--no-sandbox','--disable-dev-shm-usage'])
+            results=check(browser,artifact,True,engine,[(1440,900)] if args.webkit or args.housing_only else SIZES,args.housing_only)
+            print(json.dumps({'engine':engine,'version':browser.version,'checks':results},indent=2))
+            if not args.housing_only:(OUT/f'{engine}-verification.json').write_text(json.dumps({'engine':engine,'version':browser.version,'checks':results},indent=2))
+            browser.close()

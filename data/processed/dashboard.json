@@ -1,0 +1,458 @@
+{
+  "cards": {
+    "active": 3951,
+    "permitted": 265,
+    "asOf": "November 2026",
+    "completed": 338,
+    "proposed": 1991,
+    "approved": 1695
+  },
+  "projects": [
+    {
+      "address": "2731 Byron St",
+      "status": "proposed",
+      "gross": 3,
+      "veryLow": null,
+      "low": null,
+      "moderate": null,
+      "aboveModerate": 3,
+      "buildersRemedy": false
+    },
+    {
+      "address": "425-429 University Avenue",
+      "status": "permitted",
+      "gross": 3,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 0,
+      "aboveModerate": 3,
+      "buildersRemedy": false
+    },
+    {
+      "address": "640 Waverley",
+      "status": "approved",
+      "gross": 4,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 0,
+      "aboveModerate": 4,
+      "buildersRemedy": false
+    },
+    {
+      "address": "739 Sutter Avenue",
+      "status": "approved",
+      "gross": 4,
+      "veryLow": 0,
+      "low": 2,
+      "moderate": 0,
+      "aboveModerate": 2,
+      "buildersRemedy": false
+    },
+    {
+      "address": "4115 El Camino Real",
+      "status": "completed",
+      "gross": 7,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 1,
+      "aboveModerate": 6,
+      "buildersRemedy": false
+    },
+    {
+      "address": "3225 El Camino Real",
+      "status": "approved",
+      "gross": 8,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 0,
+      "aboveModerate": 8,
+      "buildersRemedy": false
+    },
+    {
+      "address": "4335 EL CAMINO REAL",
+      "status": "permitted",
+      "gross": 8,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 1,
+      "aboveModerate": 7,
+      "buildersRemedy": false
+    },
+    {
+      "address": "70 ENCINA AV",
+      "status": "approved",
+      "gross": 10,
+      "veryLow": null,
+      "low": 2,
+      "moderate": null,
+      "aboveModerate": 8,
+      "buildersRemedy": false
+    },
+    {
+      "address": "565, 571 Hamilton Avenue, 542 Webster Court",
+      "status": "completed",
+      "gross": 10,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 0,
+      "aboveModerate": 10,
+      "buildersRemedy": false
+    },
+    {
+      "address": "567-595 Maybell",
+      "status": "completed",
+      "gross": 12,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 0,
+      "aboveModerate": 12,
+      "buildersRemedy": false
+    },
+    {
+      "address": "4103 Old Trace Road",
+      "status": "proposed",
+      "gross": 16,
+      "veryLow": null,
+      "low": null,
+      "moderate": 3,
+      "aboveModerate": 13,
+      "buildersRemedy": false
+    },
+    {
+      "address": "420 Acacia Avenue",
+      "status": "completed",
+      "gross": 16,
+      "veryLow": 0,
+      "low": 2,
+      "moderate": 0,
+      "aboveModerate": 14,
+      "buildersRemedy": false
+    },
+    {
+      "address": "3877 El Camino Real",
+      "status": "completed",
+      "gross": 17,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 2,
+      "aboveModerate": 15,
+      "buildersRemedy": false
+    },
+    {
+      "address": "4345 EL CAMINO REAL",
+      "status": "permitted",
+      "gross": 21,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 3,
+      "aboveModerate": 18,
+      "buildersRemedy": false
+    },
+    {
+      "address": "824 San Antonio",
+      "status": "approved",
+      "gross": 28,
+      "veryLow": 0,
+      "low": 4,
+      "moderate": 0,
+      "aboveModerate": 24,
+      "buildersRemedy": false
+    },
+    {
+      "address": "2850-2870 W Bayshore Road",
+      "status": "permitted",
+      "gross": 48,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 7,
+      "aboveModerate": 41,
+      "buildersRemedy": false
+    },
+    {
+      "address": "525 East Charleston Road",
+      "status": "completed",
+      "gross": 50,
+      "veryLow": 33,
+      "low": 16,
+      "moderate": 0,
+      "aboveModerate": 1,
+      "buildersRemedy": false
+    },
+    {
+      "address": "3265 EL CAMINO REAL",
+      "status": "permitted",
+      "gross": 55,
+      "veryLow": 0,
+      "low": 14,
+      "moderate": 41,
+      "aboveModerate": 0,
+      "buildersRemedy": false
+    },
+    {
+      "address": "2755 El Camino Real",
+      "status": "completed",
+      "gross": 57,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 0,
+      "aboveModerate": 57,
+      "buildersRemedy": false
+    },
+    {
+      "address": "3705-3709 El Camino Real (Wilton Court)",
+      "status": "completed",
+      "gross": 59,
+      "veryLow": 33,
+      "low": 25,
+      "moderate": 0,
+      "aboveModerate": 1,
+      "buildersRemedy": false
+    },
+    {
+      "address": "2197 E Bayshore Road",
+      "status": "proposed",
+      "gross": 62,
+      "veryLow": null,
+      "low": 5,
+      "moderate": 4,
+      "aboveModerate": 53,
+      "buildersRemedy": false
+    },
+    {
+      "address": "690 San Antonio Road",
+      "status": "proposed",
+      "gross": 66,
+      "veryLow": null,
+      "low": 10,
+      "moderate": null,
+      "aboveModerate": 56,
+      "buildersRemedy": false
+    },
+    {
+      "address": "660 -680 UNIVERSITY AV, 511 BYRON ST.",
+      "status": "approved",
+      "gross": 70,
+      "veryLow": 2,
+      "low": 5,
+      "moderate": 7,
+      "aboveModerate": 56,
+      "buildersRemedy": true
+    },
+    {
+      "address": "450 Lytton Avenue",
+      "status": "proposed",
+      "gross": 72,
+      "veryLow": 43,
+      "low": 28,
+      "moderate": 0,
+      "aboveModerate": 1,
+      "buildersRemedy": false
+    },
+    {
+      "address": "3200 PARK BLVD.",
+      "status": "approved",
+      "gross": 74,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 0,
+      "aboveModerate": 74,
+      "buildersRemedy": false
+    },
+    {
+      "address": "200 Portage Ave",
+      "status": "approved",
+      "gross": 75,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 0,
+      "aboveModerate": 75,
+      "buildersRemedy": false
+    },
+    {
+      "address": "800 and 808 San Antonio",
+      "status": "approved",
+      "gross": 75,
+      "veryLow": 6,
+      "low": 6,
+      "moderate": 3,
+      "aboveModerate": 60,
+      "buildersRemedy": false
+    },
+    {
+      "address": "2455  EL CAMINO REAL ",
+      "status": "proposed",
+      "gross": 76,
+      "veryLow": 6,
+      "low": null,
+      "moderate": 6,
+      "aboveModerate": 64,
+      "buildersRemedy": false
+    },
+    {
+      "address": "332 Forest Avenue",
+      "status": "proposed",
+      "gross": 82,
+      "veryLow": null,
+      "low": null,
+      "moderate": null,
+      "aboveModerate": 82,
+      "buildersRemedy": false
+    },
+    {
+      "address": "788 San Antonio Road",
+      "status": "proposed",
+      "gross": 96,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 40,
+      "aboveModerate": 56,
+      "buildersRemedy": false
+    },
+    {
+      "address": "800/808/814 San Antonio Road",
+      "status": "proposed",
+      "gross": 100,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 20,
+      "aboveModerate": 80,
+      "buildersRemedy": false
+    },
+    {
+      "address": "788-796 San Antonio Avenue",
+      "status": "approved",
+      "gross": 102,
+      "veryLow": 0,
+      "low": 0,
+      "moderate": 16,
+      "aboveModerate": 86,
+      "buildersRemedy": false
+    },
+    {
+      "address": "231 Grant Avenue",
+      "status": "completed",
+      "gross": 110,
+      "veryLow": 0,
+      "low": 39,
+      "moderate": 0,
+      "aboveModerate": 71,
+      "buildersRemedy": false
+    },
+    {
+      "address": "3001-3007 El Camino Real",
+      "status": "permitted",
+      "gross": 130,
+      "veryLow": 130,
+      "low": 0,
+      "moderate": 0,
+      "aboveModerate": 0,
+      "buildersRemedy": false
+    },
+    {
+      "address": "2100-2200 GENG ROAD",
+      "status": "approved",
+      "gross": 145,
+      "veryLow": 0,
+      "low": 19,
+      "moderate": 0,
+      "aboveModerate": 126,
+      "buildersRemedy": true
+    },
+    {
+      "address": "3781 El Camino Real",
+      "status": "approved",
+      "gross": 183,
+      "veryLow": 0,
+      "low": 23,
+      "moderate": 0,
+      "aboveModerate": 160,
+      "buildersRemedy": true
+    },
+    {
+      "address": "3300 EL CAMINO REAL",
+      "status": "proposed",
+      "gross": 194,
+      "veryLow": null,
+      "low": 38,
+      "moderate": null,
+      "aboveModerate": 156,
+      "buildersRemedy": false
+    },
+    {
+      "address": "762 SAN ANTONIO RD",
+      "status": "approved",
+      "gross": 228,
+      "veryLow": null,
+      "low": 30,
+      "moderate": null,
+      "aboveModerate": 198,
+      "buildersRemedy": true
+    },
+    {
+      "address": "3350 West Bayshore",
+      "status": "proposed",
+      "gross": 269,
+      "veryLow": 14,
+      "low": null,
+      "moderate": null,
+      "aboveModerate": 255,
+      "buildersRemedy": false
+    },
+    {
+      "address": "3997 FABIAN WY",
+      "status": "proposed",
+      "gross": 273,
+      "veryLow": 12,
+      "low": 0,
+      "moderate": 0,
+      "aboveModerate": 261,
+      "buildersRemedy": false
+    },
+    {
+      "address": "3398, 3400, 3490  EL CAMINO REAL and 556 Matadero",
+      "status": "proposed",
+      "gross": 291,
+      "veryLow": null,
+      "low": 38,
+      "moderate": null,
+      "aboveModerate": 253,
+      "buildersRemedy": true
+    },
+    {
+      "address": "3606 EL CAMINO REAL",
+      "status": "approved",
+      "gross": 321,
+      "veryLow": 0,
+      "low": 37,
+      "moderate": 0,
+      "aboveModerate": 284,
+      "buildersRemedy": true
+    },
+    {
+      "address": "3128, 3150-3160 EL CAMINO REAL",
+      "status": "approved",
+      "gross": 368,
+      "veryLow": 0,
+      "low": 74,
+      "moderate": 0,
+      "aboveModerate": 294,
+      "buildersRemedy": true
+    },
+    {
+      "address": "156 CALIFORNIA AVE",
+      "status": "proposed",
+      "gross": 390,
+      "veryLow": 1,
+      "low": 50,
+      "moderate": 0,
+      "aboveModerate": 340,
+      "buildersRemedy": true
+    }
+  ],
+  "listedTotals": {
+    "proposed": 1990,
+    "permitted": 265,
+    "approved": 1695,
+    "completed": 338
+  }
+}
