@@ -16,8 +16,8 @@
     "reason": "No successful browser launch for this build was available in the restricted task environment."
   },
   "hosted": {
-    "status": "pending_deployment",
-    "reason": "Production browser checks require the new GitHub Pages deployment."
+    "status": "first_deployment_failed_visual_check",
+    "reason": "Live check found the application script tags had been removed by the hosted build. Builder and a static hosted-build assertion were fixed; production browser checks on the corrected deployment are pending."
   },
   "macosSafariOrIphoneSafari": "not tested"
 }

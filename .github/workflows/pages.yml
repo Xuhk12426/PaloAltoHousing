@@ -27,6 +27,7 @@ jobs:
         run: |
           python3 tools/build_standalone.py
           python3 tools/build_hosted.py
+          python3 tests/verify_hosted.py
           mkdir -p _site
           cp -R dist/site/. _site/
           cp dist/PaloAltoHousing.html _site/PaloAltoHousing.html

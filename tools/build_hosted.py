@@ -56,8 +56,6 @@ def main():
       'config':read(ROOT/'simulation/config.json'),'sources':read(ROOT/'research/sources.json'),'scenarios':manifest,
       'visualShare':1,'corridors':read(ROOT/'research/corridors.json')}
     page=(WEB/'index.html').read_text().replace('<style>/* STYLES */</style>','<link rel="stylesheet" href="./styles.css">')
-    for label,file in [('STYLES','styles.css'),('MAP','map.js'),('APP','app.js')]:
-        page=page.replace(f'/* {label} */','')
     page=page.replace('/* PAYLOAD */',json.dumps(core,separators=(',',':')).replace('<','\\u003c'))
     page=page.replace('<script>/* MAP */</script>','<script defer src="./map.js"></script>')
     page=page.replace('<script>/* APP */</script>','<script defer src="./app.js"></script><script defer src="./method.js"></script>')
