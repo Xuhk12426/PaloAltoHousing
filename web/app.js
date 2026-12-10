@@ -137,7 +137,7 @@ async function load(s){
     let frames=[],frameCounts=[];
     if(f){frames=await decodeFrameBytes(f.buffer,s.formatVersion);frameCounts=frames.map(f=>f.length/3)}else {frames=new Array(s.frames);frameCounts=s.frameCounts||[];s.trajectory=frames;s.chunkReady=[]}
     const intervals=[];
-    offset=0;
+    let offset=0;
     for(const start of s.times){
       const speed=new Uint16Array(roads.length),seconds=new Uint32Array(roads.length);
       const entered=new Uint32Array(roads.length),departed=new Uint32Array(roads.length);

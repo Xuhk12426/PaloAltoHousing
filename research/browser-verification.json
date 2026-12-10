@@ -16,8 +16,8 @@
     "reason": "No successful browser launch for this build was available in the restricted task environment."
   },
   "hosted": {
-    "status": "first_deployment_failed_visual_check",
-    "reason": "Live check found the application script tags had been removed by the hosted build. Builder and a static hosted-build assertion were fixed; production browser checks on the corrected deployment are pending."
+    "status": "partial_live_check",
+    "reason": "After correcting the first blank deployment, the live atlas rendered its project list and map. Opening the traffic view revealed a strict-mode edge-decoder ReferenceError; the offset declaration is fixed and awaits the next deployment. Full playback is not yet verified."
   },
   "macosSafariOrIphoneSafari": "not tested"
 }

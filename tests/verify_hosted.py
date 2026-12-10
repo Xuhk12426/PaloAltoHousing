@@ -10,6 +10,7 @@ assert 'src="./method.js?v=' in page
 assert 'href="./styles.css?v=' in page
 assert '/* MAP */' not in page and '/* APP */' not in page
 assert '<script defer' in page
+assert 'let offset=0;' in (ROOT/'web/app.js').read_text()
 for name in ('map.js','app.js','method.js','styles.css'):
     assert (SITE/name).is_file() and (SITE/name).stat().st_size>100
 manifest=json.loads((ROOT/'data/processed/playback/manifest.json').read_text())
