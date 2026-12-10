@@ -1,23 +1,33 @@
 {
-  "build": "coverage upgrade, December 10 2026",
+  "build": "coverage upgrade, December 10, 2026",
   "static": {
     "pythonCompilation": "passed",
     "javascriptSyntax": "passed",
     "dataValidation": "passed",
+    "hostedAssetAndChunkCheck": "passed: 8 scenarios, 133 files, 760468022 bytes",
     "gitDiffCheck": "passed"
   },
-  "chromium": {
-    "status": "not_completed",
-    "attempt": "Playwright launch attempted against standalone file in Cloud Linux",
-    "reason": "The container denied the Chromium sandbox operation with Operation not permitted before the browser opened."
+  "githubPages": {
+    "commit": "62db2c84392f436b6345b56e5516ed999d208739",
+    "workflowRun": "48666459397",
+    "result": "success",
+    "url": "https://xuhk12426.github.io/PaloAltoHousing/"
   },
-  "webkit": {
-    "status": "not_completed",
-    "reason": "No successful browser launch for this build was available in the restricted task environment."
+  "liveCloudChrome": {
+    "housingAtlas": "opened; 54 project rows and map rendered",
+    "projectDetail": "opened 3400 El Camino Real; status, 291 gross/net additions, 38 restricted units, sources and unavailable fields rendered",
+    "hostedTraffic": "baseline and verified full comparison loaded; play/pause worked; maximum rendering selected; difference map displayed",
+    "activeVehicleDisplay": "23,737 of 23,737 active trajectories shown in the captured frame; 100% display coverage",
+    "expandedScenario": "loaded and compared; 2,831 modeled homes, 20 sites, including 463 high-case estimated homes",
+    "observedFpsUi": "39 FPS in verified comparison and 42 FPS in expanded comparison on the remote Cloud Chrome browser; not a school-device benchmark",
+    "standaloneEdition": "Pages-served standalone HTML opened with atlas, project detail and traffic comparison; displayed 2.5% effective trajectory coverage for the offline subset"
   },
-  "hosted": {
-    "status": "partial_live_check",
-    "reason": "After correcting the first blank deployment, the live atlas rendered its project list and map. Opening the traffic view revealed a strict-mode edge-decoder ReferenceError; the offset declaration is fixed and awaits the next deployment. Full playback is not yet verified."
+  "directFileAndOffline": {
+    "standaloneArtifactBytes": 34469300,
+    "status": "not_verified_in_browser",
+    "reason": "Cloud Browser blocks file:// navigation and local Chromium startup was denied by the sandbox. The standalone HTML has no external script, stylesheet, font, image or map asset references; network-disabled browser playback was not tested."
   },
-  "macosSafariOrIphoneSafari": "not tested"
+  "webkit": "not run",
+  "macosSafariOrIphoneSafari": "not tested",
+  "mobileLayout": "not tested"
 }
