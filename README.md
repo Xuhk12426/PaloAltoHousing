@@ -2,7 +2,7 @@
 
 An offline development atlas and regional SUMO scenario viewer for an Ethnic Studies assignment.
 
-Open **dist/PaloAltoHousing.html** directly in a recent desktop browser. Housing Map is the first view. Every core asset, including the road network and vehicle playback, is embedded. The reference links open the original records when a connection is available.
+`dist/site/index.html` is the hosted multi-file edition. It downloads scenario data only after Traffic Simulation is opened and fetches vehicle positions in five-minute chunks as playback advances. `dist/PaloAltoHousing.html` is a self-contained offline edition that opens directly from a file URL. It keeps the complete research and full-run traffic statistics; where needed it deterministically retains 1 in 40 captured trajectories and identifies that offline display coverage in the viewer. The hosted edition is the high-density presentation.
 
 ## Research scope
 
@@ -15,6 +15,7 @@ The model uses 2024 California LODES job links, Census block geography, ACS cont
 | Location | Contents |
 | --- | --- |
 | `research/project_review.tsv` | Reviewed housing record values and decisions |
+| `research/housing_eligibility_audit.tsv` | Eligibility and bounded net-addition review for all atlas sites |
 | `research/sources.json` | Original source links, coverage, terms and limitations |
 | `research/dataset_manifest.json` | Cached input URLs, retrieval dates and checksums |
 | `research/*diagnostic.json` | Geographic checks on queued demand |
@@ -23,6 +24,7 @@ The model uses 2024 California LODES job links, Census block geography, ACS cont
 | `simulation/config.json` | Simulation windows, seed and demographic assumptions |
 | `simulation/gateways.json` | Road-reference-matched regional gateway anchors |
 | `tools/` | Acquisition, preparation, SUMO generation, binary export and validation |
+| `data/processed/playback/` | Versioned binary position chunks and per-scenario full metric summaries |
 | `web/` | Standalone viewer source |
 | `tests/verify_offline.py` | Filesystem, offline and interaction verification |
 
@@ -32,6 +34,13 @@ Python 3.12 was used. The export itself uses the standard library and does not n
 
 ```sh
 python3 tools/build_standalone.py
+python3 tools/build_hosted.py
+```
+
+After new SUMO runs, package their position files before building the two editions:
+
+```sh
+python3 tools/package_simulation_data.py --all
 ```
 
 ## Rebuild the research and simulations
@@ -81,4 +90,4 @@ PLAYWRIGHT_BROWSERS_PATH="$PWD/.browsers" python3 tests/verify_offline.py
 
 ## GitHub Pages
 
-The Pages workflow publishes the committed `dist/PaloAltoHousing.html` byte for byte as both `index.html` and `PaloAltoHousing.html`. Publishing uses the existing export and requires no simulation or build tooling.
+The Pages workflow rebuilds the hosted site from source and committed processed playback chunks, then publishes the offline HTML at `PaloAltoHousing.html` as a download. It does not run SUMO. The current full hosted deployment is about 725 MiB; the largest file is about 13 MB. The offline standalone file is about 33 MiB.

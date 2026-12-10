@@ -180,7 +180,7 @@ class AtlasMap{
     const ar=a.speed[n]/10/speed;
     if(this.difference){
       if(!b?.seconds[n]||a.entered[n]+a.departed[n]<5||b.entered[n]+b.departed[n]<5)return '';
-      const d=ar-b.speed[n]/10/speed;
+      const d=b.speed[n]/10/speed-ar;
       return DIFF_COLORS[d<=-.15?0:d<=-.05?1:d<.05?2:d<.15?3:4];
     }
     return SPEED_COLORS[ar>=.8?0:ar>=.6?1:ar>=.4?2:3];
@@ -290,6 +290,7 @@ class AtlasMap{
     this.hits=buckets;
   }
   drawVehicles(ctx){
+    const renderStart=performance.now();
     const f=this.frames;
     if(!f||this.difference)return;
     const i=Math.min(f.list.length-1,Math.max(0,Math.floor(f.pos)));
@@ -299,9 +300,12 @@ class AtlasMap{
     let j=0;
     const {network}=f;
     const [x0,y1]=this.geo(-3,-3),[x1,y0]=this.geo(this.w+3,this.h+3);
-    const radius=this.view.span<.12?1.65:1.25;
+    const quality=window.vehicleQuality?.()??1;
+    const radius=this.view.span<.012?2.7:this.view.span<.12?2.1:1.8;
+    let displayed=0;
     for(let k=0;k<current.length;k+=3){
       const id=current[k];
+      if(id%10000>=quality*10000)continue;
       let x=current[k+1],y=current[k+2];
       if(next){
         while(j<next.length&&next[j]<id)j+=3;
@@ -312,8 +316,11 @@ class AtlasMap{
       }
       x=x/network.scale+network.origin[0];y=y/network.scale+network.origin[1];
       if(x<x0||x>x1||y<y0||y>y1)continue;
-      const [a,b]=this.screen(x,y);ctx.fillRect(a-radius,b-radius,radius*2,radius*2);
+      const [a,b]=this.screen(x,y);
+      if(radius>2){ctx.beginPath();ctx.arc(a,b,radius,0,Math.PI*2);ctx.fill()}else ctx.fillRect(a-radius,b-radius,radius*2,radius*2);
+      displayed++;
     }
+    if(window.vehicleFrameShown){const fps=1000/Math.max(1,performance.now()-renderStart);this.vehicleFps=(this.vehicleFps||fps)*.9+fps*.1;this.vehicleSample=(this.vehicleSample||0)+1;if(window.vehicleQuality&&document.getElementById('quality')?.value==='auto'&&this.vehicleSample%30===0){autoQuality=this.vehicleFps<30?.1:this.vehicleFps<40?.25:this.vehicleFps<50?.5:1}window.vehicleFrameShown(current.length/3,displayed,this.vehicleFps,f.scenario,this);}
   }
   draw(){
     if(!this.w||!this.root.offsetWidth)return;

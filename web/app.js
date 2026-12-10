@@ -97,10 +97,13 @@ function selectProject(p,zoom=false){
 
 const scenarios=D.scenarios;
 const periods=[...new Set(scenarios.map(s=>s.id.split('-')[0]))];
-const percentage=s=>Number(s.id.split('-')[1]);
-const label=s=>percentage(s)===0?'Existing housing':percentage(s)+'% completion';
+const percentage=s=>Number(s.id.split('-').at(-1));
+const label=s=>s.id.includes('-expanded-')?'Expanded active pipeline · high case · '+percentage(s)+'%':percentage(s)===0?'Existing housing':'Verified active pipeline · '+percentage(s)+'%';
 let paintedLegend='',paintedClock='',lastRoadBin=-1;
 let mode='split',current=null,baseline=null,second=null,generation=0,time=3600,playing=false,lastTime=0,mapLink=false,segment=-1;
+let qualityValue='auto',frameDisplayed=0,frameAvailable=0,autoQuality=1;
+window.vehicleQuality=()=>qualityValue==='auto'?autoQuality:Number(qualityValue);
+window.vehicleFrameShown=(available,shown,fps,scenario,map)=>{if(map!==(mode==='split'?second:first))return;frameAvailable=available;frameDisplayed=shown;const frame=Math.max(0,Math.min((scenario?.frames||1)-1,Math.floor((time-(scenario?.first||0))/(scenario?.stride||1)))),known=scenario?.frameCounts?.[frame],capture=scenario?.captureProbability??.025,active=known??Math.round(available/capture),share=scenario?.trajectoryShare??1,effective=capture*share*window.vehicleQuality();$('vehicle-representation').textContent=`${fmt(scenario?.metrics.scheduled||0)} scheduled trips · ${fmt(scenario?.metrics.departed||0)} trips inserted total · ${fmt(active)} ${known===undefined?'estimated active vehicles':'active vehicles'} · ${fmt(frameAvailable)} trajectory records in frame · ${fmt(frameDisplayed)} shown in view · ${fmt(effective*100,2)}% effective display coverage`+(share<1?' · offline subset':' · full capture')+(qualityValue==='auto'?' · Auto':'')+(Number.isFinite(fps)?` · ${fmt(fps)} FPS`:'');};
 function sync(from,to,v){
   if(mode!=='split'||mapLink||!to)return;
   mapLink=true;to.move(v,false);mapLink=false;
@@ -113,33 +116,41 @@ async function unpack(source){
   const stream=new Blob([encoded]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new DataView(await new Response(stream).arrayBuffer());
 }
+async function decodeFrameBytes(buffer,version){
+  const f=new DataView(buffer),frames=[];let offset=0;
+  while(offset<f.byteLength){const count=version===2?f.getUint32(offset,true):f.getUint16(offset,true);offset+=version===2?4:2;const width=version===2?8:6;if(count>(f.byteLength-offset)/width)throw new Error('Corrupt trajectory chunk');const frame=new Uint32Array(count*3);for(let i=0;i<count;i++){if(version===2){frame[i*3]=f.getUint32(offset,true);frame[i*3+1]=f.getUint16(offset+4,true);frame[i*3+2]=f.getUint16(offset+6,true)}else{frame[i*3]=f.getUint16(offset,true);frame[i*3+1]=f.getUint16(offset+2,true);frame[i*3+2]=f.getUint16(offset+4,true)}offset+=width}frames.push(frame)}
+  return frames;
+}
+async function loadChunk(s,index){
+  if(!s.fcdChunks||index<0||index>=s.fcdChunks.length||s.chunkReady?.[index])return;
+  s.chunkReady??=[];s.chunkReady[index]=true;
+  try{const response=await fetch(s.fcdChunks[index].url);if(!response.ok)throw new Error('Trajectory chunk unavailable');const compressed=await response.arrayBuffer();const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));const frames=await decodeFrameBytes(await new Response(stream).arrayBuffer(),s.formatVersion);s.trajectory??=new Array(s.frames);frames.forEach((frame,i)=>s.trajectory[s.fcdChunks[index].first+i]=frame);for(let i=0;i<s.fcdChunks.length;i++)if(Math.abs(i-index)>1&&s.chunkReady[i]){const firstFrame=s.fcdChunks[i].first;for(let j=firstFrame;j<firstFrame+s.fcdChunks[i].count;j++)s.trajectory[j]=undefined;s.chunkReady[i]=false}first.schedule();second.schedule()}catch(error){s.chunkReady[index]=false;throw error}
+}
+function releaseTrajectory(s){if(s?.fcdChunks){s.trajectory=new Array(s.frames);s.chunkReady=[]}}
 async function load(s){
   if(s.ready)return s.ready;
   s.ready=(async()=>{
-    const [f,e]=await Promise.all([unpack(s.fcd),unpack(s.edgeData)]);
-    const frames=[];
-    let offset=0;
-    for(let n=0;n<s.frames;n++){
-      const size=f.getUint16(offset,true)*3;offset+=2;
-      frames.push(new Uint16Array(f.buffer,offset,size));
-      offset+=size*2;
-    }
+    if(s.asset){const response=await fetch(s.asset);if(!response.ok)throw new Error('Scenario data unavailable');const compressed=await response.arrayBuffer();const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));Object.assign(s,JSON.parse(await new Response(stream).text()))}
+    s.formatVersion??=1;s.edgeFormatVersion??=1;
+    const [f,e]=await Promise.all([s.fcd?unpack(s.fcd):Promise.resolve(null),unpack(s.edgeData)]);
+    if(s.formatVersion!==1&&s.formatVersion!==2)throw new Error('Unsupported trajectory format '+s.formatVersion);
+    let frames=[],frameCounts=[];
+    if(f){frames=await decodeFrameBytes(f.buffer,s.formatVersion);frameCounts=frames.map(f=>f.length/3)}else {frames=new Array(s.frames);frameCounts=s.frameCounts||[];s.trajectory=frames;s.chunkReady=[]}
     const intervals=[];
     offset=0;
     for(const start of s.times){
-      const speed=new Uint16Array(roads.length),seconds=new Uint16Array(roads.length);
-      const entered=new Uint16Array(roads.length),departed=new Uint16Array(roads.length);
+      const speed=new Uint16Array(roads.length),seconds=new Uint32Array(roads.length);
+      const entered=new Uint32Array(roads.length),departed=new Uint32Array(roads.length);
       const n=e.getUint16(offset,true);offset+=2;
-      for(let i=0;i<n;i++,offset+=10){
+      for(let i=0;i<n;i++,offset+=(s.edgeFormatVersion===2?16:10)){
         const id=e.getUint16(offset,true);
-        seconds[id]=e.getUint16(offset+2,true);
-        speed[id]=e.getUint16(offset+4,true);
-        entered[id]=e.getUint16(offset+6,true);
-        departed[id]=e.getUint16(offset+8,true);
+        if(id>=roads.length)throw new Error('Corrupt edge index');
+        if(s.edgeFormatVersion===2){seconds[id]=e.getUint32(offset+2,true);speed[id]=e.getUint16(offset+6,true);entered[id]=e.getUint32(offset+8,true);departed[id]=e.getUint32(offset+12,true)}
+        else {seconds[id]=e.getUint16(offset+2,true);speed[id]=e.getUint16(offset+4,true);entered[id]=e.getUint16(offset+6,true);departed[id]=e.getUint16(offset+8,true)}
       }
       intervals.push({start,speed,seconds,entered,departed});
     }
-    Object.assign(s,{trajectory:frames,intervals});
+    Object.assign(s,{trajectory:s.trajectory||frames,frameCounts:s.frameCounts||frameCounts,intervals});
   })();
   return s.ready;
 }
@@ -148,7 +159,7 @@ function scenarioOptions(){
   const el=$('scenario'),before=el.value;
   const options=scenarios.filter(s=>s.id.startsWith($('period').value+'-')).sort((a,b)=>percentage(a)-percentage(b));
   el.replaceChildren(...options.map(s=>new Option(label(s),s.id)));
-  el.value=options.some(s=>s.id===before)?before:options.at(-1)?.id||'';
+  el.value=options.some(s=>s.id===before)?before:(options.find(s=>s.id===$('period').value+'-100')?.id||options.at(-1)?.id||'');
 }
 scenarioOptions();
 async function setScenario(){
@@ -163,6 +174,7 @@ async function setScenario(){
   try{await Promise.all([load(next),load(base)])}
   catch(error){$('traffic-data').textContent='This browser could not decode the simulation playback. Use a current Chrome, Edge, or Safari version.';return}
   if(version!==generation)return;
+  for(const item of scenarios)if(item!==next&&item!==base)releaseTrajectory(item);
   current=next;baseline=base;lastRoadBin=-1;
   $('time').max=String(current.last-current.first);
   time=Math.max(current.first,Math.min(time,current.last));
@@ -173,6 +185,7 @@ async function setScenario(){
 $('period').onchange=()=>{scenarioOptions();setScenario()};
 $('scenario').onchange=setScenario;
 $('overlay').onchange=updateTrafficMaps;
+$('quality').onchange=()=>{qualityValue=$('quality').value;updateTrafficMaps()};
 $('mode').onclick=e=>{
   const button=e.target.closest('button[data-mode]');if(!button)return;
   mode=button.dataset.mode;
@@ -199,8 +212,10 @@ function updateTrafficMaps(){
     const measurement=intervalAt(s);
     const other=diff?intervalAt(baseline):null;
     if(prev!==measurement||map.difference!==diff||other!==map.comparison)map.invalidate();
+    const frameIndex=Math.max(0,Math.min(s.frames-1,Math.floor((time-s.first)/s.stride))),chunkIndex=Math.floor(frameIndex/(s.chunkFrameCount||60));
+    if(s.fcdChunks){loadChunk(s,chunkIndex).catch(error=>{$('vehicle-representation').textContent='Vehicle playback data failed to load. Check the connection and reload this scenario.'});if(s.fcdChunks[chunkIndex+1])loadChunk(s,chunkIndex+1).catch(()=>{})}
     Object.assign(map,{traffic:measurement,comparison:other,difference:diff,selected:selected?.id,markers:mark(s),
-      frames:{list:s.trajectory,pos:(time-s.first)/s.stride,network:D.network}});
+      frames:{list:s.trajectory,pos:(time-s.first)/s.stride,network:D.network,scenario:s}});
     tag.textContent=diff?'Scenario minus existing housing':label(s);
     map.schedule();
   }
@@ -212,9 +227,10 @@ function updateTrafficMaps(){
   if(paintedLegend!==mode){
     paintedLegend=mode;
     $('traffic-legend').innerHTML=mode==='diff'?
-    '<strong>Change in speed / road limit</strong>'+[['Slower ≥15 pts',0],['Slower 5–15 pts',1],['Within 5 pts',2],['Faster 5–15 pts',3],['Faster ≥15 pts',4]].map(([t,k])=>'<span>'+dot(DIFF_COLORS[k])+t+'</span>').join(''):
-    '<strong>15-minute speeds</strong>'+[['Free flow',0],['Moderate',1],['Significant',2],['Severe',3]].map(([t,k])=>'<span>'+dot(SPEED_COLORS[k])+t+'</span>').join('')+'<span>'+dot('#183a62')+'Sampled vehicles</span>';
+    '<strong>Future speed change vs. road limit · pp</strong>'+[['Slower ≥15',0],['Slower 5–15',1],['Within ±5',2],['Faster 5–15',3],['Faster ≥15',4]].map(([t,k])=>'<span>'+dot(DIFF_COLORS[k])+t+'</span>').join('')+'<small>Neutral if either 15-minute segment has fewer than 5 measured entries or starts.</small>':
+    '<strong>15-minute speed vs. road limit</strong>'+[['Free flow',0],['Moderate',1],['Significant',2],['Severe',3]].map(([t,k])=>'<span>'+dot(SPEED_COLORS[k])+t+'</span>').join('');
   }
+  if(mode==='diff')$('vehicle-representation').textContent='Vehicle marks are hidden in Difference mode · road colors show modeled speed change · select Scenario or Compare to view the recorded vehicle positions.';
   const bin=current?intervalAt(current).start:-1;
   if(segment>=0&&lastRoadBin!==bin)selectRoad(segment);
   lastRoadBin=bin;
@@ -258,16 +274,19 @@ function selectRoad(id){
 const metricRows=[
   ['Trips scheduled','scheduled',0],['Trips inserted','departed',0],['Trips arrived','arrived',0],['Unfinished at end','unfinished',0],
   ['Still queued outside','neverInserted',0],['Routing failures','routingFailures',0],['Teleports','teleports',0],
-  ['Mean trip minutes','meanTripMins',2],['Mean road speed · mph','speedMph',2],['Vehicle miles','vmt',0],['Vehicle hours','vht',0]
+  ['Mean completed-trip time · min','meanTripMins',2],['Mean completed-trip delay · min','meanDelayMins',2],['Mean road speed · mph','speedMph',2],['Vehicle miles','vmt',0],['Vehicle hours','vht',0]
 ];
 function corridorTable(){
   if(!baseline.corridors||!current.corridors)return '';
   const pair=(a,b,d=0)=>a===null||b===null?'—':fmt(a,d)+' → '+fmt(b,d);
+  const change=(a,b,d=0)=>a===null||b===null?'—':(b-a>0?'+':'')+fmt(b-a,d)+' · '+(a?(b-a>0?'+':'')+fmt((b-a)/a*100,1)+'%':'—');
   const rows=D.corridors.map(({label},i)=>{
     const a=baseline.corridors[i],b=current.corridors[i];
-    return '<tr><th><button class="corridor-link" data-corridor="'+i+'">'+safe(label)+'</button></th><td>'+pair(a.mph,b.mph,1)+'</td><td>'+pair(a.entries,b.entries)+'</td></tr>';
+    const reliable=a.entries!==null&&b.entries!==null&&a.entries>=10&&b.entries>=10;
+    return '<tr><th><button class="corridor-link" data-corridor="'+i+'">'+safe(label)+'</button></th><td>'+pair(a.mph,b.mph,1)+'</td><td>'+(reliable?change(a.mph,b.mph,1):'Low count')+'</td><td>'+pair(a.entries,b.entries)+'</td><td>'+(reliable?change(a.entries,b.entries):'Low count')+'</td></tr>';
   });
-  return '<details><summary>Corridor measurements</summary><p>Existing → selected. Two-hour readings at representative sections. Entries count both directions where defined.</p><table><thead><tr><th>Section</th><th>mph</th><th>Entries</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></details>';
+  const ranked=D.corridors.map((c,i)=>({label:c.label,a:baseline.corridors[i],b:current.corridors[i]})).filter(r=>r.a.mph!==null&&r.b.mph!==null&&r.a.entries>=10&&r.b.entries>=10).map(r=>({...r,delta:r.b.mph-r.a.mph})).sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta)).slice(0,3);
+  return '<details><summary>Corridor measurements</summary><p>Selected two-hour readings at defined road sections. Section entries must be at least 10 in each scenario before percentage changes are shown. Entries aggregate a paired directional section; they are not unique corridor trips.</p>'+(ranked.length?'<p><strong>Largest measured section speed changes</strong>: '+ranked.map(r=>safe(r.label)+' '+(r.delta>0?'faster ':'slower ')+fmt(Math.abs(r.delta),1)+' mph').join(' · ')+'. These are model outputs, not statistical significance tests.</p>':'')+'<table><thead><tr><th>Section</th><th>Speed · mph</th><th>Δ · %</th><th>Entries</th><th>Δ · %</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></details>';
 }
 $('traffic-data').addEventListener('click',e=>{
   const target=e.target.closest('button[data-corridor]');
@@ -277,8 +296,9 @@ function renderMetrics(){
   const a=baseline.metrics,b=current.metrics,{allocation:h}=current;
   $('traffic-headline').innerHTML=stat(fmt(h.units),'Modeled net homes')+stat(fmt(h.occupied),'Estimated occupied')+stat(fmt(h.residents),'Estimated site residents');
   $('traffic-data').innerHTML='<h2>Existing vs. '+safe(label(current).toLowerCase())+'</h2>'+
-    '<table><thead><tr><th>Measure</th><th>Existing</th><th>Selected</th></tr></thead><tbody>'+
-    metricRows.map(([label,key,dp])=>'<tr><th scope="row">'+label+'</th><td>'+fmt(a[key],dp)+'</td><td>'+fmt(b[key],dp)+'</td></tr>').join('')+
+    (h.units?'<p class="scenario-scope">'+fmt(h.projects.length)+' real development sites · '+fmt(h.verifiedUnits??h.units)+' verified modeled net homes'+(h.estimatedUnits? ' · '+fmt(h.estimatedUnits)+' high-case estimated net homes (gross units assumed net; prior housing unknown)':'')+'. Completion share is applied to documented site capacity; the expanded case is bounded, not an official forecast.</p>':'')+
+    '<table><thead><tr><th>Measure</th><th>Existing</th><th>Selected</th><th>Δ · %</th></tr></thead><tbody>'+
+    metricRows.map(([label,key,dp])=>{const delta=b[key]-a[key],pct=a[key]?delta/a[key]*100:null;return '<tr><th scope="row">'+label+'</th><td>'+fmt(a[key],dp)+'</td><td>'+fmt(b[key],dp)+'</td><td>'+(delta>0?'+':'')+fmt(delta,dp)+' · '+(pct===null?'—':(pct>0?'+':'')+fmt(pct,1)+'%')+'</td></tr>'}).join('')+
     '</tbody></table><p>Road speed, miles and hours cover the displayed window. Trip time averages completed trips over the full run. Queued and unfinished demand limits the comparison.</p>'+
     corridorTable()+'<details><summary>Housing and trip changes</summary><p>'+fmt(h.changes.redirected||0)+' existing modeled inbound-worker car trips changed origin or mode. '+fmt(h.changes.removed||0)+' of these shifted out of the car-trip model. The selected scenario adds '+fmt((h.changes.newLocalWork||0)+(h.changes.newOutboundWork||0)+(h.changes.newLocalOther||0))+' car trips.</p>'+
     (h.projects.length?'<ul>'+h.projects.map(([id,n])=>'<li>'+safe(projects.find(p=>p.id===id)?.name||id)+' · '+fmt(n)+'</li>').join('')+'</ul>':'<p>Baseline keeps existing housing.</p>')+'</details>';

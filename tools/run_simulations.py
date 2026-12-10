@@ -14,7 +14,7 @@ from scipy.sparse.csgraph import connected_components
 from sumolib import net as sumonet
 from acquire_data import ROOT
 from prepare_network import WORK
-from export_traffic import export_run, export_network
+from export_traffic import export_run, export_network,run_fingerprint
 from route_cache import cache_routes, complete
 from prepare_gateways import verified_portals
 
@@ -98,9 +98,10 @@ def build_baseline(net,allowed, evening=False, match_gateways=False):
         out.append([int(rng.uniform(0,CONFIG['generateUntil'])),s,t,a,b,'background'])
     return out,zones
 
-def housing_changes(baseline,zones,net,allowed,fraction,evening):
+def housing_changes(baseline,zones,net,allowed,fraction,evening,expanded=False):
     p=json.loads((PROCESSED/'housing.json').read_text())
-    eligible=[r for r in p['projects'] if r.get('scenarioUnits',0)>0]
+    eligible=[r for r in p['projects'] if r.get('scenarioUnits',0)>0 and
+        (r.get('scenarioGroup')=='verified-active' or (expanded and r.get('scenarioGroup')=='expanded-gross-as-net-estimate'))]
     planned=sum(r['scenarioUnits'] for r in eligible)
     rng=random.Random(CONFIG['seed']+800+int(evening))
     out=[row.copy() for row in baseline]
@@ -146,7 +147,11 @@ def housing_changes(baseline,zones,net,allowed,fraction,evening):
                     out.append([departure(rng),a,b,'housing','housing',kind])
                     changes[kind]+=1
     unit_count=sum(n for _,n in allocations)
-    return [r for r in out if r is not None],{'selectedCapacity':planned,'units':unit_count,
+    verified_capacity=sum(r['scenarioUnits'] for r in eligible if r.get('scenarioGroup')=='verified-active')
+    estimated_capacity=sum(r['scenarioUnits'] for r in eligible if r.get('scenarioGroup')=='expanded-gross-as-net-estimate')
+    chosen={id:n for id,n in allocations}
+    return [r for r in out if r is not None],{'scope':'expanded active pipeline: documented net plus a 0–463 net-home bounded estimate; high case treats gross as net' if expanded else 'verified active net additions','selectedCapacity':planned,'verifiedCapacity':verified_capacity,'estimatedCapacityHighCase':estimated_capacity,
+        'verifiedUnits':sum(chosen.get(r['id'],0) for r in eligible if r.get('scenarioGroup')=='verified-active'),'estimatedUnits':sum(chosen.get(r['id'],0) for r in eligible if r.get('scenarioGroup')=='expanded-gross-as-net-estimate'),'units':unit_count,
         'occupied':round(unit_count*CONFIG['homeOccupancy']),
         'residents':round(unit_count*CONFIG['homeOccupancy']*CONFIG['personsPerHome']),
         'projects':allocations,'changes':changes}
@@ -156,7 +161,7 @@ def command(args,log):
         result=subprocess.run(args,stdout=handle,stderr=subprocess.STDOUT)
     if result.returncode: raise RuntimeError(f'{args[0]} failed. See {log.name}')
 
-def simulate(name,network,rows,allocation,cfg,reuse_routes=False):
+def simulate(name,network,rows,allocation,cfg,reuse_routes=False,output_dir=None):
     path=WORK/name
     path.mkdir(exist_ok=True)
     start=time.monotonic()
@@ -180,7 +185,7 @@ def simulate(name,network,rows,allocation,cfg,reuse_routes=False):
         '--device.fcd.probability',str(cfg['sampleProbability']),'--device.fcd.deterministic','true',
         '--device.fcd.period',str(cfg['sampleSeconds']),'--fcd-output',str(path/'vehicles.xml.gz'),
         '--fcd-output.geo','true','--fcd-output.attributes','id,x,y','--precision.geo','6',*model_args],path/'sumo.log')
-    export_run(path,allocation,cfg,len(rows),time.monotonic()-start)
+    export_run(path,allocation,cfg,len(rows),time.monotonic()-start,output_dir)
 
 def main():
     parser=argparse.ArgumentParser()
@@ -189,6 +194,8 @@ def main():
     parser.add_argument('--matched-gateways',action='store_true',help='Use road-reference-matched external portals.')
     parser.add_argument('--evening',action='store_true')
     parser.add_argument('--reuse-routes',action='store_true',help='Reuse an intact route file generated for the same demand and configuration.')
+    parser.add_argument('--refresh-trajectories',action='store_true',help='Rerun matching cached scenarios to record higher-density FCD and replace their processed results.')
+    parser.add_argument('--expanded',action='store_true',help='Include two active City dashboard projects whose gross housing is treated as net only for a documented high case.')
     args=parser.parse_args()
     network='smoke' if args.smoke else 'region'
     net,allowed=load_network(network)
@@ -197,7 +204,7 @@ def main():
         points=[(-122.154,37.437),(-122.132,37.424),(-122.140,37.438)]
         e=[nearby(net,allowed,*xy,2) for xy in points]
         rows=[[t,e[t%3][0],e[(t+1)%3][1]] for t in range(0,480,4)]
-        config=CONFIG|dict(duration=900,warmup=0,windowEnd=900,interval=300,sampleProbability=.5)
+        config=CONFIG|dict(duration=930,warmup=0,windowEnd=900,interval=300,sampleProbability=1.0,sampleSeconds=5)
         export_network(net,network)
         simulate('smoke',network,rows,{},config)
         return
@@ -205,14 +212,21 @@ def main():
     baseline,zones=build_baseline(net,allowed,args.evening,args.matched_gateways)
     print('Baseline scheduled',len(baseline),'zones',len(zones),flush=True)
     period='pm' if args.evening else 'am'
+    output=PROCESSED/('high-fidelity' if args.refresh_trajectories or args.expanded else 'matched' if args.matched_gateways else '.')
+    output.mkdir(exist_ok=True)
     for pct in args.percent:
-        name=f'{period}-{pct}'
-        output=PROCESSED/'matched' if args.matched_gateways else PROCESSED
-        if (output/f'{name}.json').exists(): continue
-        if args.matched_gateways:name='matched-'+name
+        name=f'{period}-'+('expanded-' if args.expanded else '')+f'{pct}'
         allocation={'units':0,'occupied':0,'residents':0,'projects':[],'changes':{}}
         rows=baseline
-        if pct: rows,allocation=housing_changes(baseline,zones,net,allowed,pct/100,args.evening)
-        simulate(name,network,rows,allocation,CONFIG,args.reuse_routes)
+        if pct: rows,allocation=housing_changes(baseline,zones,net,allowed,pct/100,args.evening,args.expanded)
+        result_path=output/f'{name}.json'
+        route_path=WORK/(('matched-' if args.matched_gateways else '')+name)/'routes.xml'
+        if result_path.exists() and not args.refresh_trajectories and complete(route_path):
+            existing=json.loads(result_path.read_text())
+            expected=run_fingerprint(CONFIG,allocation,len(rows),WORK/'region.net.xml',route_path)
+            if existing.get('sourceFingerprint')==expected:
+                print(name,'cached result matches network, routes, demand, configuration and capture settings',flush=True);continue
+        work_name=('matched-' if args.matched_gateways else '')+name
+        simulate(work_name,network,rows,allocation,CONFIG,args.reuse_routes,output)
 
 if __name__=='__main__':main()

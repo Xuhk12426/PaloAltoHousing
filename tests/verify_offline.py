@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'dist'
-SIZES=[(1280,800),(1366,768),(1440,900),(1920,1080)]
+SIZES=[(1280,800),(1366,768),(1440,900),(1920,1080),(390,844),(844,390)]
 
 def capture(page, name):
     page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
@@ -106,6 +106,11 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
             assert page.locator('#road-panel').is_visible()
             assert 'Directional SUMO segment' in page.locator('#road-panel').inner_text()
             page.locator('#road-panel button.close').click()
+            page.locator('#quality').select_option('0.5')
+            assert page.evaluate('window.vehicleQuality()===0.5')
+            page.locator('#quality').select_option('1')
+            assert page.evaluate('window.vehicleQuality()===1')
+            assert 'effective display coverage' in page.locator('#vehicle-representation').inner_text()
             page.locator('#speed').select_option('120')
             page.locator('#time').fill('1200')
             time1=page.locator('#clock').inner_text()
@@ -120,13 +125,17 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
                 page.locator('#scenario').select_option('am-25')
                 page.wait_for_function('current.id==="am-25"')
                 assert page.evaluate('current.allocation.units > 0 && current.allocation.units < 1000')
-            page.locator('#scenario').select_option('am-100')
+            if page.locator('#scenario option[value="am-expanded-100"]').count():
+                page.locator('#scenario').select_option('am-expanded-100')
+                page.wait_for_function('current.id==="am-expanded-100"')
+                assert page.evaluate('current.allocation.units===2831 && current.allocation.estimatedUnits===463')
+                page.locator('#scenario').select_option('am-100')
             page.wait_for_function('current.id==="am-100"')
             page.locator('#mode button[data-mode="single"]').click()
             assert not page.locator('#second-wrap').is_visible()
             page.locator('#mode button[data-mode="diff"]').click()
             assert 'Scenario minus' in page.locator('#first-tag').inner_text()
-            assert 'Within 5 pts' in page.locator('#traffic-legend').inner_text()
+            assert 'Within ±5' in page.locator('#traffic-legend').inner_text()
             page.wait_for_function('first.painted && !first.queued && !first.dirty')
             if shots and width==1440:capture(page,f'{engine}-difference.png')
             page.locator('#mode button[data-mode="split"]').click()
@@ -147,6 +156,7 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
         page.locator('nav button[data-view="method"]').click()
         assert page.get_by_role('heading',name='Housing, work and distance').is_visible()
         assert page.locator('#methods a').count()>15
+        assert page.locator('#methods').get_by_text('Audit all 54 mapped housing projects').count()==1
         assert not errors,errors
         assert not network,network
         results.append(result)

@@ -1,0 +1,127 @@
+{
+  "scenario": "matched-am-expanded-100",
+  "totalQueued": 22372,
+  "uniqueOriginEdges": 40,
+  "largestQueues": [
+    {
+      "edge": "158245364",
+      "name": "I\u2011280",
+      "queued": 1342,
+      "lengthM": 180,
+      "lon": -121.88695,
+      "lat": 37.32504
+    },
+    {
+      "edge": "416157740",
+      "name": "SR\u2011237",
+      "queued": 1341,
+      "lengthM": 122,
+      "lon": -121.91364,
+      "lat": 37.42656
+    },
+    {
+      "edge": "520303720",
+      "name": "SR\u2011237",
+      "queued": 1321,
+      "lengthM": 138,
+      "lon": -121.91553,
+      "lat": 37.42604
+    },
+    {
+      "edge": "95709755#0",
+      "name": "SR\u201184",
+      "queued": 1241,
+      "lengthM": 187,
+      "lon": -122.22418,
+      "lat": 37.46684
+    },
+    {
+      "edge": "617259138",
+      "name": "Guadalupe Freeway",
+      "queued": 1183,
+      "lengthM": 1070,
+      "lon": -121.89102,
+      "lat": 37.32221
+    },
+    {
+      "edge": "417211390",
+      "name": "Mission Boulevard",
+      "queued": 1171,
+      "lengthM": 145,
+      "lon": -121.93841,
+      "lat": 37.54902
+    },
+    {
+      "edge": "28357317",
+      "name": "Guadalupe Freeway",
+      "queued": 1147,
+      "lengthM": 568,
+      "lon": -121.89664,
+      "lat": 37.33175
+    },
+    {
+      "edge": "1030019486#1",
+      "name": "SR\u201182",
+      "queued": 1082,
+      "lengthM": 416,
+      "lon": -122.24571,
+      "lat": 37.49472
+    },
+    {
+      "edge": "95709755#1",
+      "name": "SR\u201184",
+      "queued": 1063,
+      "lengthM": 166,
+      "lon": -122.22455,
+      "lat": 37.46518
+    },
+    {
+      "edge": "514307878",
+      "name": "SR\u201182",
+      "queued": 1032,
+      "lengthM": 167,
+      "lon": -122.24141,
+      "lat": 37.49144
+    },
+    {
+      "edge": "417330532",
+      "name": "SR\u201184",
+      "queued": 1031,
+      "lengthM": 211,
+      "lon": -122.22513,
+      "lat": 37.46268
+    },
+    {
+      "edge": "157811560",
+      "name": "SR\u2011237",
+      "queued": 933,
+      "lengthM": 403,
+      "lon": -121.90113,
+      "lat": 37.43222
+    },
+    {
+      "edge": "28358874#1",
+      "name": "I\u2011280",
+      "queued": 915,
+      "lengthM": 232,
+      "lon": -121.883,
+      "lat": 37.3264
+    },
+    {
+      "edge": "879560477",
+      "name": "US\u2011101",
+      "queued": 913,
+      "lengthM": 245,
+      "lon": -121.89482,
+      "lat": 37.36342
+    },
+    {
+      "edge": "417328331",
+      "name": "SR\u201182",
+      "queued": 896,
+      "lengthM": 178,
+      "lon": -122.23975,
+      "lat": 37.49036
+    }
+  ]
+}

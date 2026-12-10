@@ -55,6 +55,8 @@
       <div class="traffic-controls">
         <label>Time period<select id="period"></select></label>
         <label>Selected housing capacity<select id="scenario"></select></label>
+        <label>Vehicle rendering<select id="quality"><option value="auto">Auto</option><option value="0.1">Low · 10%</option><option value="0.25">Medium · 25%</option><option value="0.5">High · 50%</option><option value="1">Maximum · 100%</option></select></label>
+        <div id="vehicle-representation" class="representation" aria-live="polite">Open Traffic Simulation to load captured vehicles.</div>
         <div id="mode" class="segments" aria-label="Map comparison mode">
           <button data-mode="single">Scenario</button><button data-mode="split" aria-pressed="true">Compare</button><button data-mode="diff">Difference</button>
         </div>
@@ -79,7 +81,7 @@
       </div>
     </div>
   </div>
-  <div class="footnote"><span>Estimated demand · Sampled vehicles · © OpenStreetMap contributors · Scroll to zoom and drag to pan</span><button data-view="method">Read the simulation notes ↗</button></div>
+  <div class="footnote"><span>Estimated demand · © OpenStreetMap contributors · Scroll to zoom and drag to pan</span><span><button data-view="method">Read the simulation notes ↗</button> · <a href="./PaloAltoHousing.html" download>Download standalone offline edition</a></span></div>
 </section>
 <section id="method" class="view" aria-label="Data and methodology" hidden><div id="methods"></div></section>
 </main>

@@ -41,6 +41,7 @@ def main():
         for k,v in row.items():
             if k not in {'key','status','scenario'}: entry[k]=int(v) if k in {'gross','restricted','net','stories','buildings'} and v.strip() else (v.strip() or None)
         entry['scenarioUnits']=(entry['net'] or 0) if row['scenario']=='yes' else 0
+        entry['scenarioGroup']='verified-active' if row['scenario']=='yes' else 'excluded-pending-review'
         if row['key']=='780928da': entry['completed']='2025-12-11'
         if 'APR' in row['note']:
             y=23 if '2023 APR' in row['note'] else 24 if '2024 APR' in row['note'] else 25

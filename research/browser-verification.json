@@ -1,0 +1,23 @@
+{
+  "build": "coverage upgrade, December 10 2026",
+  "static": {
+    "pythonCompilation": "passed",
+    "javascriptSyntax": "passed",
+    "dataValidation": "passed",
+    "gitDiffCheck": "passed"
+  },
+  "chromium": {
+    "status": "not_completed",
+    "attempt": "Playwright launch attempted against standalone file in Cloud Linux",
+    "reason": "The container denied the Chromium sandbox operation with Operation not permitted before the browser opened."
+  },
+  "webkit": {
+    "status": "not_completed",
+    "reason": "No successful browser launch for this build was available in the restricted task environment."
+  },
+  "hosted": {
+    "status": "pending_deployment",
+    "reason": "Production browser checks require the new GitHub Pages deployment."
+  },
+  "macosSafariOrIphoneSafari": "not tested"
+}

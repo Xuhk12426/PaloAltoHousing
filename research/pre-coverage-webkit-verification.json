@@ -1,0 +1,11 @@
+{
+  "engine": "webkit",
+  "version": "26.5",
+  "checks": [
+    {
+      "viewport": "1440x900",
+      "offlineLoadMs": 2880,
+      "medianCanvasRenderMs": 1
+    }
+  ]
+}

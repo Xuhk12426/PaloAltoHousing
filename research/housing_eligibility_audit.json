@@ -1,0 +1,21 @@
+{
+  "snapshot": "December 10, 2026",
+  "projectsAudited": 54,
+  "verifiedSites": 18,
+  "verifiedNetHomes": 2368,
+  "expandedEstimateSites": 2,
+  "expandedGrossAsNetHighCaseHomes": 463,
+  "uncertainDashboardAggregateGap": 449,
+  "matchedActiveDashboardUnits": 3502,
+  "activeDashboardUnits": 3951,
+  "activeMatchedShare": 0.8863578840799797,
+  "excludedSites": 34,
+  "exclusionsByStatus": {
+    "approved": 11,
+    "completed": 9,
+    "permitted": 2,
+    "preliminary": 7,
+    "proposed": 5
+  },
+  "expandedNetBound": "0\u2013463; high case assumes no replacement dwellings for two dashboard-only active proposals; prior residential stock is not documented"
+}

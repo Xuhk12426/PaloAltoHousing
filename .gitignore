@@ -6,3 +6,5 @@ data/cache/
 simulation/work/
 dist/*.png
 dist/*.zip
+dist/site/
+data/processed/high-fidelity/

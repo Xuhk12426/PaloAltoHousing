@@ -1,0 +1,61 @@
+{
+  "formatVersion": 1,
+  "scenarios": [
+    {
+      "id": "am-0",
+      "frameCount": 1441,
+      "chunks": 25,
+      "captureProbability": 1.0,
+      "interval": 5
+    },
+    {
+      "id": "am-100",
+      "frameCount": 1441,
+      "chunks": 25,
+      "captureProbability": 1.0,
+      "interval": 5
+    },
+    {
+      "id": "am-25",
+      "frameCount": 481,
+      "chunks": 9,
+      "captureProbability": 0.025,
+      "interval": 15
+    },
+    {
+      "id": "am-50",
+      "frameCount": 481,
+      "chunks": 9,
+      "captureProbability": 0.025,
+      "interval": 15
+    },
+    {
+      "id": "am-75",
+      "frameCount": 481,
+      "chunks": 9,
+      "captureProbability": 0.025,
+      "interval": 15
+    },
+    {
+      "id": "am-expanded-100",
+      "frameCount": 1441,
+      "chunks": 25,
+      "captureProbability": 1.0,
+      "interval": 5
+    },
+    {
+      "id": "pm-0",
+      "frameCount": 481,
+      "chunks": 9,
+      "captureProbability": 0.025,
+      "interval": 15
+    },
+    {
+      "id": "pm-100",
+      "frameCount": 481,
+      "chunks": 9,
+      "captureProbability": 0.025,
+      "interval": 15
+    }
+  ]
+}

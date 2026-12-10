@@ -51,7 +51,7 @@ def update(housing):
                 links.append({'title':'City planning record for this location','url':meta['Link']})
             if not xy:continue
             p={'id':id,'name':name,'address':first['address'],'coordinates':xy,'gross':gross,'status':first['status'],
-               'scenarioUnits':0,'net':None,'restricted':None,'description':'Palo Alto lists this address in its November 2026 multifamily dashboard.',
+               'scenarioUnits':0,'scenarioGroup':'excluded-pending-review','net':None,'restricted':None,'description':'Palo Alto lists this address in its November 2026 multifamily dashboard.',
                'links':links,'docket':[],'note':None}
             projects[id]=p
         covered.update(indices)
@@ -59,6 +59,9 @@ def update(housing):
         p['status']=first['status']
         if id in CURRENT:p['gross']=gross
         if id=='ac3c4501':p['net']=130
+        if id in {'dashboard-36','dashboard-38'}:
+            p['scenarioUnits']=gross
+            p['scenarioGroup']='expanded-gross-as-net-estimate'
         aff={}
         for k in ('veryLow','low','moderate','aboveModerate'):
             counts=[r[k] for r in rows if r[k] is not None]

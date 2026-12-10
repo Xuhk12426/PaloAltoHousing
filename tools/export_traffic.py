@@ -1,11 +1,16 @@
 """Aggregate whole-network measurements and pack sampled FCD positions."""
 import base64
 import gzip
+import hashlib
 import json
 import math
 import re
 import struct
-import xml.etree.ElementTree as ET
+from pathlib import Path
+try:
+    from lxml import etree as ET
+except ImportError:  # stdlib fallback for a lightweight source-only setup
+    import xml.etree.ElementTree as ET
 
 from acquire_data import ROOT
 
@@ -23,6 +28,13 @@ def put(path,data):
 
 def pack(raw):
     return base64.b64encode(gzip.compress(raw,compresslevel=6,mtime=0)).decode()
+
+def run_fingerprint(cfg,allocation,requested,network_path,route_path):
+    def digest(path):
+        with open(path,'rb') as handle:return hashlib.file_digest(handle,'sha256').hexdigest()
+    signature={'config':cfg,'allocation':allocation,'requestedTrips':requested,'formatVersion':2,
+        'networkSha256':digest(network_path),'routesSha256':digest(route_path)}
+    return hashlib.sha256(json.dumps(signature,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
 def names_from_osm(path):
     names={}
@@ -62,12 +74,12 @@ def export_network(net,name):
     put(path,{'origin':ORIGIN,'scale':SCALE,'names':labels,'edges':out})
     put(ROOT/f'simulation/work/{name}-edge-ids.json',ids)
 
-def export_run(path,allocation,cfg,requested,elapsed):
+def export_run(path,allocation,cfg,requested,elapsed,output_dir=None):
     prefix='smoke' if path.name=='smoke' else 'region'
     index={i:n for n,i in enumerate(json.loads((path.parent/f'{prefix}-edge-ids.json').read_text()))}
     sampled={}
     binary=bytearray()
-    frames=0
+    frames=0; frame_counts=[]; discarded_positions=0
     with gzip.open(path/'vehicles.xml.gz') as raw:
         for _,el in ET.iterparse(raw,events=['end']):
             if el.tag!='timestep': continue
@@ -79,9 +91,15 @@ def export_run(path,allocation,cfg,requested,elapsed):
                     if 0<=x<=65535 and 0<=y<=65535:
                         id=sampled.setdefault(v.get('id'),len(sampled))
                         frame.append((id,x,y))
+                    else: discarded_positions+=1
                 frame.sort()
-                binary.extend(struct.pack('<H',len(frame)))
-                for p in frame: binary.extend(struct.pack('<HHH',*p))
+                frame_counts.append(len(frame))
+                if len(frame)>0xffffffff: raise OverflowError('frame vehicle count exceeds uint32')
+                binary.extend(struct.pack('<I',len(frame)))
+                for ident,x,y in frame:
+                    if not 0<=ident<=0xffffffff: raise OverflowError(f'vehicle identifier out of range: {ident}')
+                    if not 0<=x<=65535 or not 0<=y<=65535: raise OverflowError(f'coordinate out of range: {(x,y)}')
+                    binary.extend(struct.pack('<IHH',ident,x,y))
                 frames+=1
             el.clear()
     intervals=[]
@@ -101,9 +119,14 @@ def export_run(path,allocation,cfg,requested,elapsed):
             distance+=seconds*speed
             # Keep throughput and speed wherever SUMO measured a positive vehicle exposure.
             if seconds>0:
-                rows.append((id,min(65535,round(seconds)),max(0,round(speed*36)),entered,departed))
+                rows.append((id,round(seconds),max(0,round(speed*36)),entered,departed))
+        if len(rows)>65535: raise OverflowError('edge record count exceeds uint16')
+        for edge_id,seconds,speed,entered,departed in rows:
+            if not 0<=edge_id<=65535: raise OverflowError(f'edge index out of range: {edge_id}')
+            if not 0<=seconds<=0xffffffff or not 0<=speed<=65535 or not 0<=entered<=0xffffffff or not 0<=departed<=0xffffffff:
+                raise OverflowError(f'edge metric out of range: {(edge_id,seconds,speed,entered,departed)}')
         edge_data.extend(struct.pack('<H',len(rows)))
-        for row in rows:edge_data.extend(struct.pack('<HHHHH',*row))
+        for row in rows:edge_data.extend(struct.pack('<HIHII',*row))
         intervals.append(int(float(el.get('begin'))))
         el.clear()
     completed=running=0
@@ -119,14 +142,17 @@ def export_run(path,allocation,cfg,requested,elapsed):
             route_length+=float(el.get('routeLength'))
             time_loss+=float(el.get('timeLoss'))
         el.clear()
-    status=ET.parse(path/'summary.xml').getroot()[-1].attrib
+    status=dict(ET.parse(path/'summary.xml').getroot()[-1].attrib)
     teleport_log=(path/'sumo.log').read_text()
     teleports=len(re.findall('Teleporting vehicle',teleport_log))
     router_log=(path/'router.log').read_text()
     router_count=sum(1 for _,e in ET.iterparse(path/'routes.xml',events=['end']) if e.tag=='vehicle')
-    result={'id':path.name.removeprefix('matched-'),
+    fingerprint=run_fingerprint(cfg,allocation,requested,path.parent/f'{prefix}.net.xml',path/'routes.xml')
+    result={'id':path.name.removeprefix('matched-'),'sourceFingerprint':fingerprint,
         'gatewayMethod':'reference-matched' if path.name.startswith('matched-') else 'nearest directional','allocation':allocation,'first':cfg['warmup'],'last':cfg['windowEnd'],
-        'interval':cfg['interval'],'times':intervals,'stride':cfg['sampleSeconds'],'frames':frames,
+        'formatVersion':2,'edgeFormatVersion':2,'coordinateScale':SCALE,'coordinateOrigin':ORIGIN,'frameCounts':frame_counts,
+        'uniqueCapturedVehicles':len(sampled),'discardedPositions':discarded_positions,
+        'captureProbability':cfg['sampleProbability'],'interval':cfg['interval'],'times':intervals,'stride':cfg['sampleSeconds'],'frames':frames,
         'fcd':pack(binary),'edgeData':pack(edge_data),
         'metrics':{'scheduled':requested,'routed':router_count,'departed':completed+running,'arrived':completed,
          'unfinished':running,'neverInserted':router_count-completed-running,'routingFailures':requested-router_count,
@@ -134,9 +160,9 @@ def export_run(path,allocation,cfg,requested,elapsed):
          'meanTripMiles':round(route_length/max(completed,1)/1609.344,2),
          'meanDelayMins':round(time_loss/max(completed,1)/60,2),
          'vmt':round(distance/1609.344,1),'vht':round(sample_sum/3600,1),
-         'speedMph':round(distance/max(sample_sum,1)*2.236936,2),'elapsedSeconds':round(elapsed,1)}}
+         'speedMph':round(distance/max(sample_sum,1)*2.236936,2),'elapsedSeconds':None if elapsed is None else round(elapsed,1)}}
     assert frames==(cfg['windowEnd']-cfg['warmup'])//cfg['sampleSeconds']+1 and len(sampled)>0 and completed>0 and len(intervals)==(cfg['windowEnd']-cfg['warmup'])//cfg['interval'] and math.isfinite(distance)
-    dest=PROCESSED/'matched' if path.name.startswith('matched-') else PROCESSED
+    dest=Path(output_dir) if output_dir else (PROCESSED/'matched' if path.name.startswith('matched-') else PROCESSED)
     dest.mkdir(exist_ok=True)
     put(dest/f"{result['id']}.json",result)
     put(path/'checkpoint.json',{'sumoSummary':status,'result':result['metrics'],'settings':cfg})

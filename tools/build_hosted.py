@@ -1,0 +1,70 @@
+"""Build the hosted multi-file edition with lazy scenario and time-chunk loading."""
+import base64,csv,gzip,json,re,shutil,struct,subprocess
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1];DATA=ROOT/'data/processed/matched';OUT=ROOT/'dist/site';WEB=ROOT/'web'
+def read(path):return json.loads(path.read_text())
+def housing_data():
+    h=read(ROOT/'data/processed/housing.json')
+    with (ROOT/'research/housing_eligibility_audit.tsv').open() as f:
+        h['eligibilityAudit']=[{k:r[k] for k in ('id','name','address','status','gross','existingResidentialReplaced','verifiedNetAdditions','estimatedNetLow','estimatedNetHigh','scenarioGroup','decision','reason','confidence','supportingSources')} for r in csv.DictReader(f,delimiter='\t')]
+    return h
+def packed_network(n):
+    data=bytearray()
+    for name,cls,speed,length,coords in n.pop('edges'):
+        data.extend(struct.pack('<HBBHH',name,cls,speed,length,len(coords)));data.extend(struct.pack(f'<{len(coords)}H',*coords))
+    n['packedEdges']=base64.b64encode(data).decode('ascii');return n
+def frames(raw,version,count):
+    off=0;out=[]
+    for _ in range(count):
+        start=off;n=struct.unpack_from('<I' if version==2 else '<H',raw,off)[0];off+=4 if version==2 else 2
+        width=8 if version==2 else 6;off+=n*width
+        if off>len(raw):raise ValueError('truncated SUMO frame data')
+        out.append(raw[start:off])
+    if off!=len(raw):raise ValueError('unparsed SUMO frame bytes')
+    return out
+def main():
+    if OUT.exists():shutil.rmtree(OUT)
+    OUT.mkdir(parents=True);(OUT/'assets/scenarios').mkdir(parents=True)
+    release=read(ROOT/'simulation/release.json');c=read(ROOT/'data/processed/commutes.json')
+    try:version=subprocess.check_output(['git','rev-parse','--short','HEAD'],cwd=ROOT,text=True).strip()
+    except Exception:version='local'
+    play=ROOT/'data/processed/playback'
+    if (play/'manifest.json').exists():runs=[read(play/f"{s['id']}.json") for s in read(play/'manifest.json')['scenarios']]
+    else:runs=[read(p) for p in sorted((ROOT/'data/processed'/release['scenarioDirectory']).glob('*.json')) if re.fullmatch(r'(am|pm)-(?:expanded-)?\d+\.json',p.name)]
+    ids={s['id'] for s in runs}
+    if not {'pm-0','pm-100'}.issubset(ids):runs=[s for s in runs if not s['id'].startswith('pm-')]
+    manifest=[]
+    for s in runs:
+        s.setdefault('captureProbability',.025);s.setdefault('formatVersion',1);s.setdefault('edgeFormatVersion',1)
+        sid=s['id'];dest=OUT/'assets/scenarios'/sid;dest.mkdir();chunks=[]
+        if s.get('fcdChunks'):
+            for ch in s['fcdChunks']:
+                name=Path(ch.get('path',ch.get('url',''))).name;shutil.copy2(play/ch['path'],dest/name)
+                chunks.append({'url':f'./assets/scenarios/{sid}/{name}?v={version}','first':ch['first'],'count':ch['count']})
+            chunk_size=s.get('chunkFrameCount',60);payload=dict(s)
+        else:
+            raw=gzip.decompress(base64.b64decode(s['fcd']));fr=frames(raw,s['formatVersion'],s['frames']);chunk_size=60
+            for first in range(0,len(fr),chunk_size):
+                name=f'{first//chunk_size:04}.bin.gz';blob=b''.join(fr[first:first+chunk_size]);(dest/name).write_bytes(gzip.compress(blob,compresslevel=6,mtime=0));chunks.append({'url':f'./assets/scenarios/{sid}/{name}?v={version}','first':first,'count':len(fr[first:first+chunk_size])})
+            payload={k:v for k,v in s.items() if k!='fcd'}
+        payload['fcdChunks']=chunks;payload['chunkFrameCount']=chunk_size
+        (OUT/'assets/scenarios'/f'{sid}.json.gz').write_bytes(gzip.compress(json.dumps(payload,separators=(',',':')).encode(),compresslevel=6,mtime=0))
+        manifest.append({k:v for k,v in s.items() if k not in ('fcd','edgeData','fcdChunks','frameCounts','uniqueCapturedVehicles','discardedPositions')}|{'asset':f'./assets/scenarios/{sid}.json.gz?v={version}','edgeData':None})
+    # Compact summaries retain edge measures only in each lazy scenario asset.
+    core={'network':packed_network(read(ROOT/'data/processed/network.json')),'housing':housing_data(),
+      'context':read(ROOT/'data/processed/context.json'),'commuting':{'groups':c['groups'],'zoneCount':len(c['zones']),'homeCounties':c['homeCounties']},
+      'config':read(ROOT/'simulation/config.json'),'sources':read(ROOT/'research/sources.json'),'scenarios':manifest,
+      'visualShare':1,'corridors':read(ROOT/'research/corridors.json')}
+    page=(WEB/'index.html').read_text().replace('<style>/* STYLES */</style>','<link rel="stylesheet" href="./styles.css">')
+    for label,file in [('STYLES','styles.css'),('MAP','map.js'),('APP','app.js')]:
+        page=page.replace(f'/* {label} */','')
+    page=page.replace('/* PAYLOAD */',json.dumps(core,separators=(',',':')).replace('<','\\u003c'))
+    page=page.replace('<script>/* MAP */</script>','<script defer src="./map.js"></script>')
+    page=page.replace('<script>/* APP */</script>','<script defer src="./app.js"></script><script defer src="./method.js"></script>')
+    for asset in ('styles.css','map.js','app.js','method.js'):
+        page=page.replace(f'./{asset}',f'./{asset}?v={version}')
+    (OUT/'index.html').write_text(page)
+    for f in ('styles.css','map.js','app.js','method.js'):shutil.copy2(WEB/f,OUT/f)
+    total=sum(p.stat().st_size for p in OUT.rglob('*') if p.is_file())
+    print(json.dumps({'scenarios':len(runs),'files':sum(p.is_file() for p in OUT.rglob('*')),'deploymentBytes':total,'deploymentMiB':round(total/1048576,2),'trajectoryChunkFiles':sum(len(s['fcdChunks']) for s in runs)}))
+if __name__=='__main__':main()

@@ -1,0 +1,26 @@
+{
+  "engine": "chromium",
+  "version": "151.0.7922.34",
+  "checks": [
+    {
+      "viewport": "1280x800",
+      "offlineLoadMs": 2359,
+      "medianCanvasRenderMs": 0.6999999997206032
+    },
+    {
+      "viewport": "1366x768",
+      "offlineLoadMs": 1029,
+      "medianCanvasRenderMs": 0.20000000018626451
+    },
+    {
+      "viewport": "1440x900",
+      "offlineLoadMs": 871,
+      "medianCanvasRenderMs": 0.39999999990686774
+    },
+    {
+      "viewport": "1920x1080",
+      "offlineLoadMs": 734,
+      "medianCanvasRenderMs": 0.3000000002793968
+    }
+  ]
+}

@@ -30,7 +30,7 @@ for p in projects:
     assert p['links'] and p['gross']>0
     assert 0<=(p['restricted'] or 0)<=p['gross']
     assert 0<=(p['net'] or 0)<=p['gross']
-    assert p['scenarioUnits'] in (0,p['net']) or (p['id']=='ac3c4501' and p['scenarioUnits']==129 and p['net']==130)
+    assert p['scenarioUnits'] in (0,p['net']) or (p['id']=='ac3c4501' and p['scenarioUnits']==129 and p['net']==130) or (p.get('scenarioGroup')=='expanded-gross-as-net-estimate' and p['scenarioUnits']<=p['gross'])
     assert all(a['url'].startswith('https://') for a in p['links'])
     assert boundary.buffer(.00045).covers(Point(p['coordinates'])),p['name']
 n=load(DATA/'network.json')
@@ -45,19 +45,25 @@ def line_shape(row):
 tree=STRtree([line_shape(e) for e in n['edges']])
 report={}
 release=load(ROOT/'simulation/release.json')
-directory=DATA/('matched' if args.matched_gateways else release['scenarioDirectory'])
-for p in sorted(directory.glob('*.json')):
-    if not re.fullmatch(r'(am|pm)-\d+\.json',p.name):continue
+directories=[DATA/('matched' if args.matched_gateways else release['scenarioDirectory'])]
+if not args.matched_gateways and (DATA/'high-fidelity').exists():directories.append(DATA/'high-fidelity')
+for directory in directories:
+ for p in sorted(directory.glob('*.json')):
+    if not re.fullmatch(r'(am|pm)-(?:expanded-)?\d+\.json',p.name):continue
     run=load(p)
     assert run['frames']==(run['last']-run['first'])//run['stride']+1
     assert len(run['times'])==(run['last']-run['first'])//run['interval']
     fcd=gzip.decompress(base64.b64decode(run['fcd']))
     buf=memoryview(fcd);offset=0;points=0
-    distances=[]
+    distances=[];max_frame=0
     for _ in range(run['frames']):
-        size=struct.unpack_from('<H',buf,offset)[0];offset+=2
+        version=run.get('formatVersion',1)
+        size=struct.unpack_from('<I' if version==2 else '<H',buf,offset)[0];offset+=4 if version==2 else 2
+        max_frame=max(max_frame,size)
         last=-1
-        for j,(ident,x,y) in enumerate(struct.iter_unpack('<HHH',buf[offset:offset+size*6])):
+        width=8 if version==2 else 6
+        fmt='<IHH' if version==2 else '<HHH'
+        for j,(ident,x,y) in enumerate(struct.iter_unpack(fmt,buf[offset:offset+size*width])):
             assert ident>last
             assert -122.30<=n['origin'][0]+x/n['scale']<=-121.83
             assert 37.24<=n['origin'][1]+y/n['scale']<=37.58
@@ -65,15 +71,18 @@ for p in sorted(directory.glob('*.json')):
                 pos=Point(n['origin'][0]+x/n['scale'],n['origin'][1]+y/n['scale'])
                 distances.append(tree.geometries[tree.nearest(pos)].distance(pos)*95000)
             last=ident
-        points+=size;offset+=size*6
+        points+=size;offset+=size*width
     assert offset==len(fcd) and points>0
+    if version==2:assert max_frame<0x100000000 and run['uniqueCapturedVehicles']<0x100000000 and run['captureProbability']==1
     measures=gzip.decompress(base64.b64decode(run['edgeData']))
     offset=0
     for _ in run['times']:
         size=struct.unpack_from('<H',measures,offset)[0];offset+=2
-        for ident,seconds,speed,entered,departed in struct.iter_unpack('<HHHHH',measures[offset:offset+size*10]):
+        edge_v=run.get('edgeFormatVersion',1);edge_size=16 if edge_v==2 else 10
+        edge_fmt='<HIHII' if edge_v==2 else '<HHHHH'
+        for ident,seconds,speed,entered,departed in struct.iter_unpack(edge_fmt,measures[offset:offset+size*edge_size]):
             assert ident<len(n['edges']) and speed<2500
-        offset+=size*10
+        offset+=size*edge_size
     assert offset==len(measures)
     m=run['metrics']
     assert m['routed']==m['scheduled']-m['routingFailures']
@@ -82,5 +91,5 @@ for p in sorted(directory.glob('*.json')):
     assert m['arrived']>0 and m['vmt']>0
     assert sum(units for _,units in run['allocation']['projects'])==run['allocation']['units']
     assert sum(d<35 for d in distances)/len(distances)>.93
-    report[run['id']]=dict(m,positionSamples=points,medianSampleDistanceToRoadM=round(sorted(distances)[len(distances)//2],1),homes=run['allocation']['units'])
+    report[run['id']]=dict(m,positionSamples=points,maxVehiclesPerFrame=max_frame,uniqueCapturedVehicles=run.get('uniqueCapturedVehicles'),captureProbability=run.get('captureProbability',.025),positionIntervalSeconds=run['stride'],medianSampleDistanceToRoadM=round(sorted(distances)[len(distances)//2],1),homes=run['allocation']['units'])
 print(json.dumps({'housing':len(projects),'roads':len(n['edges']),'scenarios':report},indent=2))

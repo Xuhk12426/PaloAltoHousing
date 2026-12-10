@@ -1,8 +1,74 @@
 [
-  {"label":"US 101 · Palo Alto","route":"US‑101","edges":[10622,33689],"near":[-122.1138,37.4400]},
-  {"label":"I-280 · Los Altos Hills","route":"I‑280","edges":[19081,27353],"near":[-122.142,37.378]},
-  {"label":"I-880 · South Fremont","route":"I‑880","edges":[18726,18727],"near":[-121.928,37.468]},
-  {"label":"SR 237 · Sunnyvale","route":"SR‑237","edges":[11803,29668],"near":[-122.009,37.406]},
-  {"label":"SR 84 · Dumbarton Bridge","route":"SR‑84","edges":[26902,15388],"near":[-122.119,37.506]},
-  {"label":"El Camino Real · California Ave","route":"SR‑82","edges":[],"near":[-122.146,37.426]}
+  {
+    "label": "US 101 · Palo Alto",
+    "route": "US‑101",
+    "edges": [
+      10622,
+      33689
+    ],
+    "near": [
+      -122.1138,
+      37.44
+    ]
+  },
+  {
+    "label": "I-280 · Los Altos Hills",
+    "route": "I‑280",
+    "edges": [
+      19081,
+      27353
+    ],
+    "near": [
+      -122.142,
+      37.378
+    ]
+  },
+  {
+    "label": "I-880 · South Fremont",
+    "route": "I‑880",
+    "edges": [
+      18726,
+      18727
+    ],
+    "near": [
+      -121.928,
+      37.468
+    ]
+  },
+  {
+    "label": "SR 237 · Sunnyvale",
+    "route": "SR‑237",
+    "edges": [
+      11803,
+      29668
+    ],
+    "near": [
+      -122.009,
+      37.406
+    ]
+  },
+  {
+    "label": "SR 84 · Dumbarton Bridge",
+    "route": "SR‑84",
+    "edges": [
+      26902,
+      15388
+    ],
+    "near": [
+      -122.119,
+      37.506
+    ]
+  },
+  {
+    "label": "El Camino Real · California Ave",
+    "route": "SR‑82",
+    "edges": [
+      17666,
+      13805
+    ],
+    "near": [
+      -122.146,
+      37.426
+    ]
+  }
 ]
