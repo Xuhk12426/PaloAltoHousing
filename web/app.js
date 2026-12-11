@@ -16,6 +16,7 @@ const roads=geometry(D.network);
 const mapOptions={roads,water:D.context.water,places:D.context.places,boundary:house.boundary};
 const atlas=new AtlasMap($('atlas-map'),{...mapOptions,view:housingView,onPick:p=>p.status==='potential'?selectPotential(p):selectProject(p,true)});
 let selected=null,view='housing';
+
 $('housing-stats').textContent=fmt(projects.length)+' developments · '+fmt(count(projects,'gross'))+' gross homes';
 $('potential-sites').disabled=!potential.length;
 const present=Object.keys(STATUS).filter(k=>projects.some(p=>p.status===k));
@@ -37,7 +38,7 @@ function updateList(){
     const row=dom('button','project-row'+(p.id===selected?.id?' selected':''));
     row.dataset.project=p.id;
     row.innerHTML=dot(STATUS[p.status][1])+'<span><strong>'+safe(p.name)+'</strong><small>'+STATUS[p.status][0]+(p.restricted>0?' · '+fmt(p.restricted)+' restricted':'')+'</small></span><span class="amount">'+fmt(p.gross)+'</span>';
-    row.onclick=()=>{row.closest("details").open=false;selectProject(p,true)};
+    row.onclick=()=>{selectProject(p,true)};
     list.append(row);
   }
   if(!filtered.length)list.append(dom('div','empty','No projects match these filters.'));
@@ -358,6 +359,7 @@ function selectTrafficSite(p){
 }
 function selectRoad(id){
   segment=id;
+  first.selectedRoad=id;first.invalidate();
   const box=$('road-panel');box.hidden=id<0;
   if(id<0||!current)return;
   const r=roads[id],a=intervalAt(baseline),b=intervalAt(current),limit=fmt(r.speed*.621371)+' mph';

@@ -21,7 +21,10 @@
     <div class="atlas-toolbar">
       <label>Development stage<select id="stage"><option value="">All stages</option></select></label>
       <span id="housing-stats"></span>
-      <details class="toolbar-menu">
+    </div>
+    <div class="map-area" id="atlas-area">
+      <div id="atlas-map" class="map"></div>
+      <details id="project-menu" class="project-menu" open>
         <summary>Find a project</summary>
         <div class="toolbar-panel">
       <form id="filters" class="filters" role="search" onsubmit="return false">
@@ -35,9 +38,7 @@
       <div id="project-list" class="project-list"></div>
         </div>
       </details>
-    </div>
-    <div class="map-area" id="atlas-area">
-      <div id="atlas-map" class="map"></div>
+
       <div id="housing-legend" class="map-legend"></div>
       <aside id="project-detail" class="project-detail" aria-label="Project details" hidden></aside>
     </div>

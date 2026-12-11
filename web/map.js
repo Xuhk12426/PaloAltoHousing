@@ -257,18 +257,56 @@ class AtlasMap{
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    ctx.font='850 23px system-ui';
-    ctx.textAlign='center';ctx.textBaseline='middle';
-    const placed=[];
-    for(const id of labels.sort((a,b)=>Math.abs(results[b].delta)-Math.abs(results[a].delta))){
-      const road=this.roads[id],p=road.coords,i=2*Math.floor((p.length/2-1)/2);
-      const [x,y]=this.screen((p[i]+p[i+2])/2,(p[i+1]+p[i+3])/2);
-      if(x<85||x>this.w-85||y<65||y>this.h-95||placed.some(([a,b])=>Math.abs(x-a)<175&&Math.abs(y-b)<48))continue;
-      const label=delta(results[id]);
-      ctx.lineWidth=7;ctx.strokeStyle='#fff';ctx.strokeText(label,x,y-7);
-      ctx.fillStyle=results[id].benefit>0?'#075638':'#9a231b';ctx.fillText(label,x,y-7);
-      placed.push([x,y]);
-      if(placed.length===5)break;
+    this.layoutImpactLabels(labels);
+  }
+  layoutImpactLabels(ids){
+    const ctx=this.layer, results=this.impact.results;
+    const fontSize=this.w<600?15:18;
+    ctx.font=`800 ${fontSize}px system-ui`;
+    const old=new Map((this.impactLabels||[]).map(label=>[label.id,label]));
+    const chosen=[], obstacles=[], occupiedCells=new Set();
+    const cellWidth=this.w<600?145:200,cellHeight=this.w<600?100:125;
+    const candidates=ids.map(id=>{
+      const p=this.roads[id].coords;
+      let total=0;
+      for(let i=2;i<p.length;i+=2)total+=Math.hypot((p[i]-p[i-2])*ASPECT,p[i+1]-p[i-1]);
+      let remaining=total/2,x=p[0],y=p[1];
+      for(let i=2;i<p.length;i+=2){
+        const length=Math.hypot((p[i]-p[i-2])*ASPECT,p[i+1]-p[i-1]);
+        if(remaining<=length){const t=length?remaining/length:0;x=p[i-2]+t*(p[i]-p[i-2]);y=p[i-1]+t*(p[i+1]-p[i-1]);break}
+        remaining-=length;
+      }
+      const [sx,sy]=this.screen(x,y);
+      return {id,x:sx,y:sy,text:this.impact.delta(results[id]),priority:Math.abs(results[id].delta)};
+    });
+    candidates.sort((a,b)=>(b.id===this.selectedRoad)-(a.id===this.selectedRoad)||(old.has(b.id)?1:0)-(old.has(a.id)?1:0)||b.priority-a.priority||a.id-b.id);
+    for(const item of candidates){
+      const cell=Math.floor(item.x/cellWidth)+','+Math.floor(item.y/cellHeight);
+      if(occupiedCells.has(cell)&&item.id!==this.selectedRoad)continue;
+      const width=ctx.measureText(item.text).width+12,height=fontSize+8;
+      const offsets=[[0,-10],[0,14],[30,-14],[-30,-14]];
+      const prior=old.get(item.id);
+      if(prior&&prior.dx!==undefined)offsets.unshift([prior.dx,prior.dy]);
+      for(const [dx,dy] of offsets){
+        const x=item.x+dx,y=item.y+dy;
+        const box={left:x-width/2,right:x+width/2,top:y-height/2,bottom:y+height/2};
+        if(box.left<4||box.right>this.w-4||box.top<45||box.bottom>this.h-60)continue;
+        if(obstacles.some(b=>box.left<b.right+3&&box.right>b.left-3&&box.top<b.bottom+3&&box.bottom>b.top-3))continue;
+        obstacles.push(box);occupiedCells.add(cell);chosen.push({...item,dx,dy,box,fontSize});break;
+      }
+    }
+    this.impactLabels=chosen;
+  }
+  drawImpactLabels(ctx){
+    if(!this.impact)return;
+    for(const label of this.impactLabels||[]){
+      const result=this.impact.results[label.id];
+      if(!result||result.missing||result.neutral)continue;
+      const x=label.x+label.dx,y=label.y+label.dy;
+      if(Math.hypot(label.dx,label.dy)>18){ctx.strokeStyle='#586b68';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(label.x,label.y);ctx.lineTo(x,y);ctx.stroke()}
+      ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect(label.box.left,label.box.top,label.box.right-label.box.left,label.box.bottom-label.box.top);
+      ctx.font=`800 ${label.fontSize}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle=result.benefit>0?'#075638':'#9a231b';ctx.fillText(this.impact.delta(result),x,y);
     }
   }
   drawLabels(ctx){
@@ -363,6 +401,7 @@ class AtlasMap{
     ctx.setTransform(this.dpr,0,0,this.dpr,0,0);
     this.drawVehicles(ctx);
     this.drawMarkers(ctx);
+    this.drawImpactLabels(ctx);
     this.painted=true;
   }
 }
