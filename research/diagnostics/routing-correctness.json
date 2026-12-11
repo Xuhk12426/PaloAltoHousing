@@ -1,0 +1,12 @@
+{
+  "sampleQueries": 1000,
+  "reference": "SUMO 1.29 single-thread dijkstra",
+  "candidate": "SUMO 1.29 CHWrapper single-thread",
+  "networkSha256": "4c630d6ddb7d885b345bd4ccd4fa787760778b1c5734656e54b00996689f879e",
+  "endpointMismatches": 0,
+  "maxAbsoluteReportedCostDifferenceSeconds": 13.9,
+  "candidateHigherThanReferenceByMoreThan0_02Seconds": 150,
+  "candidateLowerByMoreThan0_02Seconds": 5,
+  "decision": "Use reference Dijkstra pending explanation of cost differences; route-level connection and vehicle-permission audit remains pending.",
+  "limitations": "One run per algorithm; costs from SUMO alternative output rounded to 0.01 seconds. Sample came from prior candidate origin placement; it is not a complete route validation."
+}

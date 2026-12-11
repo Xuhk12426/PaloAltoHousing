@@ -17,6 +17,7 @@ from acquire_data import ROOT
 from prepare_network import WORK
 from export_traffic import export_run, export_network,run_fingerprint,coordinate_system
 from route_cache import cache_routes, complete
+from resumable_routes import route_pairs
 from prepare_gateways import verified_portals
 
 CONFIG=json.loads((ROOT/'simulation/config.json').read_text())
@@ -236,8 +237,12 @@ def simulate(name,network,rows,allocation,cfg,reuse_routes=False,output_dir=None
         if not complete(path/'routes.xml'):
             raise ValueError(f'Route cache is missing or incomplete for {name}')
     else:
-        cache_routes(path,net,sorted(rows,key=lambda r:r[0]),cfg['seed'],command,
-            compatible_sources=compatible_route_sources)
+        if network=='expanded':
+            route_pairs(path,net,sorted(rows,key=lambda r:r[0]),cfg['seed'])
+            (path/'router.log').write_text('Dijkstra batch logs stored with route cache.\n')
+        else:
+            cache_routes(path,net,sorted(rows,key=lambda r:r[0]),cfg['seed'],command,
+                compatible_sources=compatible_route_sources)
     extra=ET.Element('additional')
     ET.SubElement(extra,'edgeData',id='atlas',period=str(cfg['interval']),begin=str(cfg['warmup']),
         end=str(cfg['windowEnd']),file='edges.xml',excludeEmpty='true',withInternal='false')
