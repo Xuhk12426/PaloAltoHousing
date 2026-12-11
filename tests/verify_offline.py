@@ -52,15 +52,20 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
         old=page.evaluate('atlas.view.span')
         page.locator('#atlas-map button[title="Zoom in"]').click()
         assert page.evaluate('atlas.view.span')<old
+        page.locator('#atlas-map canvas').scroll_into_view_if_needed()
         pad=page.locator('#atlas-map canvas').bounding_box()
         x,y=pad['x']+pad['width']*.28,pad['y']+pad['height']*.42
         before=page.evaluate('atlas.view.x')
-        page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+35,y+10,steps=6);page.mouse.up()
+        if width<=720 or height<600:
+            page.locator('#atlas-map canvas').press('ArrowLeft')
+        else:
+            page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+35,y+10,steps=6);page.mouse.up()
         assert page.evaluate('atlas.view.x')!=before
         page.locator('#atlas-map button[title="Reset map view"]').click()
         assert abs(page.evaluate('atlas.view.span')-.135)<.001
         page.locator('.project-row').click()
         page.locator('#project-detail button.close').click()
+        page.locator('#atlas-map canvas').scroll_into_view_if_needed()
         page.wait_for_function('atlas.hits.some(h=>h.projects[0].id==="cd38f0cf")')
         coords=page.evaluate("""() => {
             const mark=atlas.hits.find(h=>h.projects[0].id==='cd38f0cf');
@@ -80,16 +85,34 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
             assert page.locator('#second-wrap').is_visible()
             assert page.locator('#traffic-data > table').count()==1
             assert page.evaluate('current.allocation.units > 0')
-            if page.locator('#traffic-data summary').get_by_text('Corridor measurements').count():
-                page.locator('#traffic-data summary').get_by_text('Corridor measurements').click()
-                assert page.locator('[data-corridor]').count()==6
-                page.locator('#traffic-data summary').get_by_text('Corridor measurements').click()
+            page.get_by_text('Directional highway and arterial comparison', exact=True).click()
+            page.locator('#corridor').select_option('6')
+            assert 'CA 85' in page.locator('#corridor option:checked').inner_text()
+            assert page.locator('#corridor-results h3').count()==2
+            page.locator('#corridor-focus').click()
+            assert page.evaluate('first.view.x===second.view.x')
+            page.get_by_text('Directional highway and arterial comparison', exact=True).click()
+            page.get_by_text('Household demand and sensitivity', exact=True).click()
+            page.locator('#demand-homes').select_option('4000')
+            assert '13,956' in page.locator('#demand-results').inner_text()
+            page.get_by_text('Household demand and sensitivity', exact=True).click()
+            page.locator('#mode button[data-mode="swipe"]').click()
+            page.locator('#swipe-divider').fill('25')
+            assert page.evaluate('getComputedStyle(document.querySelector("#second-wrap")).clipPath.includes("25%")')
+            page.locator('#swipe-reset').click()
+            assert page.locator('#swipe-divider').input_value()=='50'
+            if shots and width==1440:capture(page,f'{engine}-swipe.png')
+            page.locator('#mode button[data-mode="split"]').click()
+            page.locator('#swap-maps').click()
+            assert 'Existing housing' in page.locator('#second-tag').inner_text()
+            page.locator('#swap-maps').click()
             assert page.evaluate('current.trajectory.some(f=>f.length>0)')
             assert page.evaluate('Math.abs(first.view.x-second.view.x) < .0001')
             page.locator('#first-map button[title="Zoom in"]').click()
             assert page.evaluate('first.view.span===second.view.span')
             page.locator('#first-map button[title="Reset map view"]').click()
             page.wait_for_function('first.painted && !first.queued && !first.dirty')
+            page.locator('#first-map canvas').scroll_into_view_if_needed()
             road_location=page.evaluate("""() => {
                 const bounds=first.canvas.getBoundingClientRect();
                 for (const i of first.visibleRoads) {

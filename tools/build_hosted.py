@@ -54,7 +54,7 @@ def main():
     core={'network':packed_network(read(ROOT/'data/processed/network.json')),'housing':housing_data(),
       'context':read(ROOT/'data/processed/context.json'),'commuting':{'groups':c['groups'],'zoneCount':len(c['zones']),'homeCounties':c['homeCounties']},
       'config':read(ROOT/'simulation/config.json'),'sources':read(ROOT/'research/sources.json'),'scenarios':manifest,
-      'visualShare':1,'corridors':read(ROOT/'research/corridors.json')}
+      'visualShare':1,'householdDemand':read(ROOT/'research/household-demand.json'),'corridors':read(ROOT/'research/corridors.json')}
     page=(WEB/'index.html').read_text().replace('<style>/* STYLES */</style>','<link rel="stylesheet" href="./styles.css">')
     page=page.replace('/* PAYLOAD */',json.dumps(core,separators=(',',':')).replace('<','\\u003c'))
     page=page.replace('<script>/* MAP */</script>','<script defer src="./map.js"></script>')

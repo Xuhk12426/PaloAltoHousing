@@ -1,6 +1,36 @@
 {
-  "build": "coverage upgrade, December 10 2026",
-  "status": "not_completed",
-  "reason": "The restricted Cloud Linux task environment denied Chromium startup before the standalone artifact could be opened.",
-  "browserTesting": "See research/browser-verification.json"
+  "engine": "chromium",
+  "version": "151.0.7922.34",
+  "checks": [
+    {
+      "viewport": "1280x800",
+      "offlineLoadMs": 1314,
+      "medianCanvasRenderMs": 0.6000000014901161
+    },
+    {
+      "viewport": "1366x768",
+      "offlineLoadMs": 770,
+      "medianCanvasRenderMs": 0.8999999985098839
+    },
+    {
+      "viewport": "1440x900",
+      "offlineLoadMs": 1004,
+      "medianCanvasRenderMs": 1.2000000029802322
+    },
+    {
+      "viewport": "1920x1080",
+      "offlineLoadMs": 1903,
+      "medianCanvasRenderMs": 0.6999999992549419
+    },
+    {
+      "viewport": "390x844",
+      "offlineLoadMs": 934,
+      "medianCanvasRenderMs": 0.8000000007450581
+    },
+    {
+      "viewport": "844x390",
+      "offlineLoadMs": 866,
+      "medianCanvasRenderMs": 0.5
+    }
+  ]
 }

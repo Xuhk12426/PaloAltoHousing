@@ -1,0 +1,35 @@
+[
+  {
+    "viewport": [
+      1440,
+      900
+    ],
+    "housingMs": 605,
+    "trafficMs": 2821,
+    "playbackFps": 60.0,
+    "playbackQuality": "Maximum",
+    "scenarioRequests": 6
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "housingMs": 467,
+    "trafficMs": 3446,
+    "playbackFps": 60.0,
+    "playbackQuality": "Maximum",
+    "scenarioRequests": 6
+  },
+  {
+    "viewport": [
+      844,
+      390
+    ],
+    "housingMs": 442,
+    "trafficMs": 3789,
+    "playbackFps": 43.0,
+    "playbackQuality": "Maximum",
+    "scenarioRequests": 6
+  }
+]

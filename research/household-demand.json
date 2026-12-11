@@ -1,0 +1,424 @@
+{
+  "local": {
+    "peoplePerHome": 2.56,
+    "amDepartureShare": 0.3195349431455219,
+    "onsiteAutoPersonShare": 0.7538328861632809,
+    "vehiclesPerOnsiteWorker": 0.7153594616703087,
+    "workFromHomeShare": 0.35352784488632844,
+    "noVehicleShare": 0.08481611006494755,
+    "vehiclesPerHomeLowerBound": 1.6862918412051804
+  },
+  "county": {
+    "peoplePerHome": 2.82,
+    "amDepartureShare": 0.3770718144823362,
+    "onsiteAutoPersonShare": 0.904596173779374,
+    "vehiclesPerOnsiteWorker": 0.8386730084483554,
+    "workFromHomeShare": 0.2387581248261725,
+    "noVehicleShare": 0.05983138015600142,
+    "vehiclesPerHomeLowerBound": 1.9063339364498229
+  },
+  "cases": {
+    "Lower relocation": {
+      "occupancy": 0.92,
+      "workers": 1.05,
+      "attendance": 0.6,
+      "local": 0.15,
+      "relocation": 0.35,
+      "nonwork_scale": 0.8,
+      "pm_share": 0.5,
+      "am_scale": 0.9
+    },
+    "Central": {
+      "occupancy": 0.95,
+      "workers": 1.2,
+      "attendance": 0.7,
+      "local": 0.25,
+      "relocation": 0.6,
+      "nonwork_scale": 1,
+      "pm_share": 0.62,
+      "am_scale": 1
+    },
+    "Higher relocation": {
+      "occupancy": 0.98,
+      "workers": 1.35,
+      "attendance": 0.8,
+      "local": 0.35,
+      "relocation": 0.8,
+      "nonwork_scale": 1.2,
+      "pm_share": 0.74,
+      "am_scale": 1.1
+    }
+  },
+  "purposes": {
+    "School and childcare": [
+      1.0,
+      0.28,
+      0.2,
+      1.65
+    ],
+    "Shopping and errands": [
+      1.6,
+      0.08,
+      0.23,
+      1.28
+    ],
+    "Medical and personal": [
+      1.3,
+      0.13,
+      0.2,
+      1.25
+    ],
+    "Social and other": [
+      1.5,
+      0.08,
+      0.18,
+      1.6
+    ]
+  },
+  "casesByHomes": {
+    "0": {
+      "Lower relocation": {
+        "homes": 0,
+        "occupiedHomes": 0.0,
+        "residents": 0.0,
+        "employedResidents": 0.0,
+        "onsiteWorkers": 0.0,
+        "vehicleAvailability": 0.9151838899350524,
+        "householdVehicles": 0.0,
+        "dailyPersonTrips": 0.0,
+        "dailyVehicleTrips": 0.0,
+        "am": {
+          "vehicleTrips": 0.0,
+          "localWork": 0.0,
+          "outbound": 0.0,
+          "other": 0.0,
+          "inboundReplaced": 0.0,
+          "netVehicleTrips": 0.0
+        },
+        "pm": {
+          "vehicleTrips": 0.0,
+          "localWork": 0.0,
+          "outbound": 0.0,
+          "other": 0.0,
+          "inboundReplaced": 0.0,
+          "netVehicleTrips": 0.0
+        },
+        "relocatingWorkers": 0.0
+      },
+      "Central": {
+        "homes": 0,
+        "occupiedHomes": 0.0,
+        "residents": 0.0,
+        "employedResidents": 0.0,
+        "onsiteWorkers": 0.0,
+        "vehicleAvailability": 0.9151838899350524,
+        "householdVehicles": 0.0,
+        "dailyPersonTrips": 0.0,
+        "dailyVehicleTrips": 0.0,
+        "am": {
+          "vehicleTrips": 0.0,
+          "localWork": 0.0,
+          "outbound": 0.0,
+          "other": 0.0,
+          "inboundReplaced": 0.0,
+          "netVehicleTrips": 0.0
+        },
+        "pm": {
+          "vehicleTrips": 0.0,
+          "localWork": 0.0,
+          "outbound": 0.0,
+          "other": 0.0,
+          "inboundReplaced": 0.0,
+          "netVehicleTrips": 0.0
+        },
+        "relocatingWorkers": 0.0
+      },
+      "Higher relocation": {
+        "homes": 0,
+        "occupiedHomes": 0.0,
+        "residents": 0.0,
+        "employedResidents": 0.0,
+        "onsiteWorkers": 0.0,
+        "vehicleAvailability": 0.9401686198439986,
+        "householdVehicles": 0.0,
+        "dailyPersonTrips": 0.0,
+        "dailyVehicleTrips": 0.0,
+        "am": {
+          "vehicleTrips": 0.0,
+          "localWork": 0.0,
+          "outbound": 0.0,
+          "other": 0.0,
+          "inboundReplaced": 0.0,
+          "netVehicleTrips": 0.0
+        },
+        "pm": {
+          "vehicleTrips": 0.0,
+          "localWork": 0.0,
+          "outbound": 0.0,
+          "other": 0.0,
+          "inboundReplaced": 0.0,
+          "netVehicleTrips": 0.0
+        },
+        "relocatingWorkers": 0.0
+      }
+    },
+    "2368": {
+      "Lower relocation": {
+        "homes": 2368,
+        "occupiedHomes": 2178.56,
+        "residents": 5577.1136,
+        "employedResidents": 2287.488,
+        "onsiteWorkers": 1372.4927999999998,
+        "vehicleAvailability": 0.9151838899350524,
+        "householdVehicles": 3673.6879535759576,
+        "dailyPersonTrips": 12156.364800000001,
+        "dailyVehicleTrips": 6287.027321612626,
+        "am": {
+          "vehicleTrips": 887.2137937432699,
+          "localWork": 49.97953829485985,
+          "outbound": 332.0383498577291,
+          "other": 505.19590559068087,
+          "inboundReplaced": 20.508251020624446,
+          "netVehicleTrips": 866.7055427226454
+        },
+        "pm": {
+          "vehicleTrips": 1389.7124784121092,
+          "localWork": 73.63692829157809,
+          "outbound": 489.20588290112534,
+          "other": 826.869667219406,
+          "inboundReplaced": 30.2156574733048,
+          "netVehicleTrips": 1359.4968209388044
+        },
+        "relocatingWorkers": 120.09311999999997
+      },
+      "Central": {
+        "homes": 2368,
+        "occupiedHomes": 2249.6,
+        "residents": 5758.976,
+        "employedResidents": 2699.52,
+        "onsiteWorkers": 1889.6639999999998,
+        "vehicleAvailability": 0.9151838899350524,
+        "householdVehicles": 3793.482125975174,
+        "dailyPersonTrips": 15927.168,
+        "dailyVehicleTrips": 8262.176745654202,
+        "am": {
+          "vehicleTrips": 1227.7079321952065,
+          "localWork": 127.43038480976075,
+          "outbound": 448.1904409844312,
+          "other": 652.0871064010146,
+          "inboundReplaced": 89.63808819688624,
+          "netVehicleTrips": 1138.0698439983203
+        },
+        "pm": {
+          "vehicleTrips": 2013.7550482567722,
+          "localWork": 209.5272983755531,
+          "outbound": 736.936739203997,
+          "other": 1067.2910106772222,
+          "inboundReplaced": 147.3873478407994,
+          "netVehicleTrips": 1866.3677004159726
+        },
+        "relocatingWorkers": 404.928
+      },
+      "Higher relocation": {
+        "homes": 2368,
+        "occupiedHomes": 2320.64,
+        "residents": 5940.8384,
+        "employedResidents": 3132.864,
+        "onsiteWorkers": 2506.2912,
+        "vehicleAvailability": 0.9401686198439986,
+        "householdVehicles": 4423.914786282917,
+        "dailyPersonTrips": 20050.329599999997,
+        "dailyVehicleTrips": 10611.891786713626,
+        "am": {
+          "vehicleTrips": 1656.233700400704,
+          "localWork": 260.2799144051156,
+          "outbound": 566.7014291689462,
+          "other": 829.2523568266421,
+          "inboundReplaced": 244.11753871893066,
+          "netVehicleTrips": 1412.1161616817733
+        },
+        "pm": {
+          "vehicleTrips": 2832.665868253169,
+          "localWork": 464.36087301784727,
+          "outbound": 1011.0421735415383,
+          "other": 1357.2628216937833,
+          "inboundReplaced": 435.5258593717395,
+          "netVehicleTrips": 2397.1400088814294
+        },
+        "relocatingWorkers": 877.20192
+      }
+    },
+    "2831": {
+      "Lower relocation": {
+        "homes": 2831,
+        "occupiedHomes": 2604.52,
+        "residents": 6667.5712,
+        "employedResidents": 2734.746,
+        "onsiteWorkers": 1640.8476,
+        "vehicleAvailability": 0.9151838899350524,
+        "householdVehicles": 4391.980826255716,
+        "dailyPersonTrips": 14533.2216,
+        "dailyVehicleTrips": 7516.289842688067,
+        "am": {
+          "vehicleTrips": 1060.6850718273636,
+          "localWork": 59.75171998004572,
+          "outbound": 396.95969951318887,
+          "other": 603.9736523341289,
+          "inboundReplaced": 24.518099087579312,
+          "netVehicleTrips": 1036.1669727397843
+        },
+        "pm": {
+          "vehicleTrips": 1661.4341327638015,
+          "localWork": 88.03468918642635,
+          "outbound": 584.857202066337,
+          "other": 988.5422415110381,
+          "inboundReplaced": 36.12353306880317,
+          "netVehicleTrips": 1625.3105996949982
+        },
+        "relocatingWorkers": 143.574165
+      },
+      "Central": {
+        "homes": 2831,
+        "occupiedHomes": 2689.45,
+        "residents": 6884.991999999999,
+        "employedResidents": 3227.3399999999997,
+        "onsiteWorkers": 2259.1379999999995,
+        "vehicleAvailability": 0.9151838899350524,
+        "householdVehicles": 4535.197592329272,
+        "dailyPersonTrips": 19041.305999999997,
+        "dailyVehicleTrips": 9877.627688744531,
+        "am": {
+          "vehicleTrips": 1467.7538665729012,
+          "localWork": 152.34603859646649,
+          "outbound": 535.822271295154,
+          "other": 779.5855566812805,
+          "inboundReplaced": 107.16445425903078,
+          "netVehicleTrips": 1360.5894123138705
+        },
+        "pm": {
+          "vehicleTrips": 2407.491782776572,
+          "localWork": 250.4948402454353,
+          "outbound": 881.0252992764001,
+          "other": 1275.9716432547366,
+          "inboundReplaced": 176.20505985527998,
+          "netVehicleTrips": 2231.286722921292
+        },
+        "relocatingWorkers": 484.10099999999994
+      },
+      "Higher relocation": {
+        "homes": 2831,
+        "occupiedHomes": 2774.38,
+        "residents": 7102.4128,
+        "employedResidents": 3745.4130000000005,
+        "onsiteWorkers": 2996.3304000000007,
+        "vehicleAvailability": 0.9401686198439986,
+        "householdVehicles": 5288.89474660766,
+        "dailyPersonTrips": 23970.6432,
+        "dailyVehicleTrips": 12686.767587916505,
+        "am": {
+          "vehicleTrips": 1980.0665565179024,
+          "localWork": 311.1707929395618,
+          "outbound": 677.5049602944624,
+          "other": 991.3908032838783,
+          "inboundReplaced": 291.84829058838375,
+          "netVehicleTrips": 1688.2182659295186
+        },
+        "pm": {
+          "vehicleTrips": 3386.5190342165215,
+          "localWork": 555.1544051999687,
+          "outbound": 1208.7248282500402,
+          "other": 1622.6398007665123,
+          "inboundReplaced": 520.6814644769404,
+          "netVehicleTrips": 2865.8375697395813
+        },
+        "relocatingWorkers": 1048.7156400000001
+      }
+    },
+    "4000": {
+      "Lower relocation": {
+        "homes": 4000,
+        "occupiedHomes": 3680.0,
+        "residents": 9420.800000000001,
+        "employedResidents": 3864.0,
+        "onsiteWorkers": 2318.4,
+        "vehicleAvailability": 0.9151838899350524,
+        "householdVehicles": 6205.553975635064,
+        "dailyPersonTrips": 20534.4,
+        "dailyVehicleTrips": 10619.97858380511,
+        "am": {
+          "vehicleTrips": 1498.6719488906585,
+          "localWork": 84.42489576834436,
+          "outbound": 560.8755909758939,
+          "other": 853.3714621464203,
+          "inboundReplaced": 34.642315913216976,
+          "netVehicleTrips": 1464.0296329774415
+        },
+        "pm": {
+          "vehicleTrips": 2347.48729461505,
+          "localWork": 124.38670319523328,
+          "outbound": 826.3612886843335,
+          "other": 1396.7393027354829,
+          "inboundReplaced": 51.03996194815001,
+          "netVehicleTrips": 2296.4473326669
+        },
+        "relocatingWorkers": 202.85999999999999
+      },
+      "Central": {
+        "homes": 4000,
+        "occupiedHomes": 3800.0,
+        "residents": 9728.0,
+        "employedResidents": 4560.0,
+        "onsiteWorkers": 3192.0,
+        "vehicleAvailability": 0.9151838899350524,
+        "householdVehicles": 6407.908996579686,
+        "dailyPersonTrips": 26904.0,
+        "dailyVehicleTrips": 13956.379637929393,
+        "am": {
+          "vehicleTrips": 2073.830966545957,
+          "localWork": 215.25402839486614,
+          "outbound": 757.0784476088365,
+          "other": 1101.498490542254,
+          "inboundReplaced": 151.4156895217673,
+          "netVehicleTrips": 1922.4152770241897
+        },
+        "pm": {
+          "vehicleTrips": 3401.613257190494,
+          "localWork": 353.93124725600194,
+          "outbound": 1244.825572979725,
+          "other": 1802.856436954767,
+          "inboundReplaced": 248.96511459594498,
+          "netVehicleTrips": 3152.648142594549
+        },
+        "relocatingWorkers": 684.0
+      },
+      "Higher relocation": {
+        "homes": 4000,
+        "occupiedHomes": 3920.0,
+        "residents": 10035.2,
+        "employedResidents": 5292.0,
+        "onsiteWorkers": 4233.6,
+        "vehicleAvailability": 0.9401686198439986,
+        "householdVehicles": 7472.829030883306,
+        "dailyPersonTrips": 33868.8,
+        "dailyVehicleTrips": 17925.492882962208,
+        "am": {
+          "vehicleTrips": 2797.6920614876753,
+          "localWork": 439.6620175762087,
+          "outbound": 957.2659276502468,
+          "other": 1400.7641162612197,
+          "inboundReplaced": 412.360707295491,
+          "netVehicleTrips": 2385.3313541921843
+        },
+        "pm": {
+          "vehicleTrips": 4784.908561238461,
+          "localWork": 784.3933665842015,
+          "outbound": 1707.8415093607066,
+          "other": 2292.673685293553,
+          "inboundReplaced": 735.6855732630736,
+          "netVehicleTrips": 4049.222987975387
+        },
+        "relocatingWorkers": 1481.76
+      }
+    }
+  }
+}

@@ -17,6 +17,9 @@ for p in h['projects']:
         decision='Excluded';reason='Prescreening or preliminary concept without a sufficiently established active development application.';lo=hi=0;confidence='medium'
     else:
         decision='Excluded pending evidence';reason='Active stage or net additional housing could not be established from the retained record; unknown is not treated as zero capacity.';lo=0;hi=p['gross'];confidence='low'
+    if p['id'] in ('75bde313','4805f7e9') and group=='excluded-pending-review':
+        reason='Current City case description confirms demolition of existing residential buildings. Replacement dwelling count could not be confirmed in the reviewed linked plans.'
+        hi=p['gross']-1
     source='; '.join(a['url'] for a in p.get('links',[])) or 'Unavailable in retained project record'
     rows.append({'id':p['id'],'name':p['name'],'address':p['address'],'status':p['status'],'gross':p['gross'],'existingResidentialReplaced':None if p.get('net') is None else p['gross']-p['net'],'verifiedNetAdditions':p.get('net'),'estimatedNetLow':lo,'estimatedNetHigh':hi,'affordabilityRestricted':p.get('restricted'),'existingScenarioEligibility':p.get('scenarioUnits',0)>0 and group=='verified-active','revisedScenarioEligibility':group in ('verified-active','expanded-gross-as-net-estimate'),'scenarioGroup':group,'decision':decision,'reason':reason,'confidence':confidence,'supportingSources':source})
 out=ROOT/'research/housing_eligibility_audit.tsv'

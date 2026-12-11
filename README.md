@@ -91,3 +91,9 @@ PLAYWRIGHT_BROWSERS_PATH="$PWD/.browsers" python3 tests/verify_offline.py
 ## GitHub Pages
 
 The Pages workflow rebuilds the hosted site from source and committed processed playback chunks, then publishes the offline HTML at `PaloAltoHousing.html` as a download. It does not run SUMO. The current full hosted deployment is about 725 MiB; the largest file is about 13 MB. The offline standalone file is about 33 MiB.
+
+### Household demand and road section comparisons
+
+Traffic Simulation offers Single Map, Side-by-Side, Before/After Slider and Difference views. Select a corridor to see directional SUMO edge counts, speed, estimated segment travel time and comparable time bins. Open Household demand and sensitivity to explore ACS-informed analytical estimates for 0, 2,368, 2,831 and a hypothetical 4,000 added homes. These estimates are separate from recorded playback.
+
+Reproduce the estimates with `python3 tools/household_demand.py` and run their accounting checks with `python3 tests/test_household_demand.py`. See [methodology](research/methodology.md) for source definitions and uncertainty.

@@ -1,6 +1,11 @@
 {
-  "build": "coverage upgrade, December 10 2026",
-  "status": "not_completed",
-  "reason": "WebKit was not successfully launched for this build in the restricted task environment.",
-  "browserTesting": "See research/browser-verification.json"
+  "engine": "webkit",
+  "version": "26.5",
+  "checks": [
+    {
+      "viewport": "1440x900",
+      "offlineLoadMs": 4171,
+      "medianCanvasRenderMs": 2
+    }
+  ]
 }

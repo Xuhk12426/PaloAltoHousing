@@ -15,3 +15,23 @@
 .representation{font-size:10px;line-height:1.4;color:#173b43;background:#edf5f1;border-left:3px solid #168174;padding:7px 8px;font-variant-numeric:tabular-nums}
 @media(max-width:720px){.traffic-main{min-height:790px}.traffic-maps{display:flex;flex-direction:column;overflow:auto}.traffic-maps .map-area{flex:0 0 375px;width:100%;height:375px}.traffic-maps .map-area+.map-area{border-left:0;border-top:2px solid white}}
 .eligibility-scroll{max-height:380px;overflow:auto;border:1px solid var(--rule);margin-top:8px}.eligibility-scroll table{border-collapse:collapse;font-size:10px}.eligibility-scroll th,.eligibility-scroll td{vertical-align:top;text-align:left;border-bottom:1px solid var(--rule);padding:5px 7px}.eligibility-scroll td:nth-child(4),.eligibility-scroll td:nth-child(5),.eligibility-scroll td:nth-child(6){text-align:right;white-space:nowrap}
+
+.traffic-options{display:flex;gap:8px;padding:0 14px}
+.traffic-options button,#swipe-reset{font-size:11px}
+.traffic-maps.swipe .map-area{position:absolute;inset:0;width:100%;height:100%;border:0}
+.traffic-maps.swipe #second-wrap{clip-path:inset(0 0 0 var(--divider,50%))}
+.traffic-maps.swipe #second-tag{left:auto;right:14px}
+.traffic-maps.swipe #second-map .map-controls,.traffic-maps.swipe #second-map .map-scale{visibility:hidden}
+#swipe-control{position:absolute;inset:0;z-index:2;pointer-events:none}
+#swipe-control::before{content:'';position:absolute;left:var(--divider,50%);height:100%;width:2px;background:white;box-shadow:0 0 3px #152d37}
+#swipe-divider{position:absolute;top:50%;left:0;width:100%;margin:0;pointer-events:auto;touch-action:none;cursor:ew-resize}
+#swipe-reset{position:absolute;right:12px;bottom:8px;pointer-events:auto}
+.traffic-maps.swipe .road-panel{z-index:3}
+@media(max-width:720px){.traffic-main:has(.traffic-maps.swipe){min-height:420px}.traffic-maps.swipe{min-height:375px}}
+.corridor-chart{height:64px;display:flex;align-items:stretch;gap:5px;border-bottom:1px solid var(--rule)}
+.corridor-chart div{flex:1;display:flex;gap:2px;align-items:end}
+.corridor-chart i{flex:1;background:#375878}
+.corridor-chart i+i{background:#188574}
+#swipe-divider{appearance:none;background:transparent}
+#swipe-divider::-webkit-slider-thumb{appearance:none;width:20px;height:44px;border:2px solid white;border-radius:6px;background:#167a70}
+#swipe-divider::-moz-range-thumb{width:18px;height:42px;border:2px solid white;border-radius:6px;background:#167a70}

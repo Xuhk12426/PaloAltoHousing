@@ -58,16 +58,18 @@
         <label>Vehicle rendering<select id="quality"><option value="auto">Auto</option><option value="0.1">Low · 10%</option><option value="0.25">Medium · 25%</option><option value="0.5">High · 50%</option><option value="1">Maximum · 100%</option></select></label>
         <div id="vehicle-representation" class="representation" aria-live="polite">Open Traffic Simulation to load captured vehicles.</div>
         <div id="mode" class="segments" aria-label="Map comparison mode">
-          <button data-mode="single">Scenario</button><button data-mode="split" aria-pressed="true">Compare</button><button data-mode="diff">Difference</button>
+          <button data-mode="single">Single Map</button><button data-mode="split" aria-pressed="true">Side-by-Side</button><button data-mode="swipe">Before/After Slider</button><button data-mode="diff">Difference</button>
         </div>
         <label class="check"><input type="checkbox" id="overlay" checked> Show selected housing sites</label>
       </div>
+      <div class="traffic-options"><button id="swap-maps" hidden>Swap maps</button><button id="palo-focus" aria-pressed="false">Palo Alto area</button></div>
       <div id="traffic-data" class="traffic-data" aria-live="polite"></div>
     </aside>
     <div class="traffic-main">
       <div id="traffic-maps" class="traffic-maps">
         <div class="map-area" id="first-wrap"><div class="map" id="first-map"></div><div class="map-tag" id="first-tag"></div></div>
         <div class="map-area" id="second-wrap"><div class="map" id="second-map"></div><div class="map-tag" id="second-tag"></div></div>
+        <div id="swipe-control" hidden><label class="sr-only" for="swipe-divider">Baseline map reveal</label><input id="swipe-divider" type="range" min="0" max="100" value="50"><button id="swipe-reset">Center divider</button></div>
         <div class="map-legend" id="traffic-legend"></div>
         <div class="road-panel" id="road-panel" hidden></div>
       </div>

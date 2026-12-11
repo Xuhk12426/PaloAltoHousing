@@ -9,6 +9,10 @@
     "near": [
       -122.1138,
       37.44
+    ],
+    "directions": [
+      "Southbound",
+      "Northbound"
     ]
   },
   {
@@ -21,6 +25,10 @@
     "near": [
       -122.142,
       37.378
+    ],
+    "directions": [
+      "Southbound",
+      "Northbound"
     ]
   },
   {
@@ -33,6 +41,10 @@
     "near": [
       -121.928,
       37.468
+    ],
+    "directions": [
+      "Southbound",
+      "Northbound"
     ]
   },
   {
@@ -45,6 +57,10 @@
     "near": [
       -122.009,
       37.406
+    ],
+    "directions": [
+      "Westbound",
+      "Eastbound"
     ]
   },
   {
@@ -57,6 +73,10 @@
     "near": [
       -122.119,
       37.506
+    ],
+    "directions": [
+      "Eastbound",
+      "Westbound"
     ]
   },
   {
@@ -69,6 +89,26 @@
     "near": [
       -122.146,
       37.426
+    ],
+    "directions": [
+      "Northbound",
+      "Southbound"
+    ]
+  },
+  {
+    "label": "CA 85 · Sunnyvale",
+    "route": "CA 85",
+    "edges": [
+      33563,
+      33569
+    ],
+    "directions": [
+      "Northbound",
+      "Southbound"
+    ],
+    "near": [
+      -122.065,
+      37.365
     ]
   }
 ]

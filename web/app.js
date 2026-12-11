@@ -100,12 +100,14 @@ const periods=[...new Set(scenarios.map(s=>s.id.split('-')[0]))];
 const percentage=s=>Number(s.id.split('-').at(-1));
 const label=s=>s.id.includes('-expanded-')?'Expanded active pipeline · high case · '+percentage(s)+'%':percentage(s)===0?'Existing housing':'Verified active pipeline · '+percentage(s)+'%';
 let paintedLegend='',paintedClock='',lastRoadBin=-1;
+let swapped=false,paloFocus=false,playbackFps=0;
+const pairedMode=()=>mode==='split'||mode==='swipe';
 let mode='split',current=null,baseline=null,second=null,generation=0,time=3600,playing=false,lastTime=0,mapLink=false,segment=-1;
 let qualityValue='auto',frameDisplayed=0,frameAvailable=0,autoQuality=1;
 window.vehicleQuality=()=>qualityValue==='auto'?autoQuality:Number(qualityValue);
-window.vehicleFrameShown=(available,shown,fps,scenario,map)=>{if(map!==(mode==='split'?second:first))return;frameAvailable=available;frameDisplayed=shown;const frame=Math.max(0,Math.min((scenario?.frames||1)-1,Math.floor((time-(scenario?.first||0))/(scenario?.stride||1)))),known=scenario?.frameCounts?.[frame],capture=scenario?.captureProbability??.025,active=known??Math.round(available/capture),share=scenario?.trajectoryShare??1,effective=capture*share*window.vehicleQuality();$('vehicle-representation').textContent=`${fmt(scenario?.metrics.scheduled||0)} scheduled trips · ${fmt(scenario?.metrics.departed||0)} trips inserted total · ${fmt(active)} ${known===undefined?'estimated active vehicles':'active vehicles'} · ${fmt(frameAvailable)} trajectory records in frame · ${fmt(frameDisplayed)} shown in view · ${fmt(effective*100,2)}% effective display coverage`+(share<1?' · offline subset':' · full capture')+(qualityValue==='auto'?' · Auto':'')+(Number.isFinite(fps)?` · ${fmt(fps)} FPS`:'');};
+window.vehicleFrameShown=(available,shown,fps,scenario,map)=>{if(map!==(pairedMode()&&!(mode==='split'&&swapped)?second:first))return;frameAvailable=available;frameDisplayed=shown;const frame=Math.max(0,Math.min((scenario?.frames||1)-1,Math.floor((time-(scenario?.first||0))/(scenario?.stride||1)))),known=scenario?.frameCounts?.[frame],capture=scenario?.captureProbability??.025,active=known??Math.round(available/capture),share=scenario?.trajectoryShare??1,effective=capture*share*window.vehicleQuality();$('vehicle-representation').textContent=`${fmt(scenario?.metrics.scheduled||0)} scheduled trips · ${fmt(scenario?.metrics.departed||0)} trips inserted total · ${fmt(active)} ${known===undefined?'estimated active vehicles':'active vehicles'} · ${fmt(frameAvailable)} trajectory records in frame · ${fmt(frameDisplayed)} shown in view · ${fmt(effective*100,2)}% effective display coverage`+(share<1?' · offline subset':capture<1?' · sampled SUMO recording':' · full capture')+(qualityValue==='auto'?' · Auto':'')+(playing&&playbackFps>0?` · ${fmt(playbackFps)} playback FPS`:'');};
 function sync(from,to,v){
-  if(mode!=='split'||mapLink||!to)return;
+  if(!pairedMode()||mapLink||!to)return;
   mapLink=true;to.move(v,false);mapLink=false;
 }
 const first=new AtlasMap($('first-map'),{...mapOptions,view:regionView,onView:v=>sync(first,second,v),onPick:p=>selectTrafficSite(p),onRoad:selectRoad});
@@ -189,10 +191,27 @@ $('quality').onchange=()=>{qualityValue=$('quality').value;updateTrafficMaps()};
 $('mode').onclick=e=>{
   const button=e.target.closest('button[data-mode]');if(!button)return;
   mode=button.dataset.mode;
-  if(mode==='split')second.move(first.view,false);
+  $('traffic-maps').classList.toggle('swipe',mode==='swipe');
+  $('swipe-control').hidden=mode!=='swipe';
+  $('swap-maps').hidden=mode!=='split';
+  if(pairedMode()){ $('second-wrap').hidden=false; second.move(first.view,false); }
+  first.resize(); second.resize();
   for(const b of $('mode').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button));
   updateTrafficMaps();
 };
+$('swap-maps').hidden=false;
+$('swap-maps').onclick=()=>{swapped=!swapped;updateTrafficMaps()};
+$('palo-focus').onclick=()=>{
+  paloFocus=!paloFocus;
+  $('palo-focus').textContent=paloFocus?'Regional view':'Palo Alto area';
+  $('palo-focus').setAttribute('aria-pressed',String(paloFocus));
+  first.move(paloFocus?housingView:regionView,true);
+};
+function revealBaseline(){
+  $('traffic-maps').style.setProperty('--divider',$('swipe-divider').value+'%');
+}
+$('swipe-divider').oninput=revealBaseline;
+$('swipe-reset').onclick=()=>{$('swipe-divider').value=50;revealBaseline();$('swipe-divider').focus()};
 function intervalAt(s){
   const i=Math.min(s.intervals.length-1,Math.max(0,Math.floor((time-s.first)/s.interval)));
   return s.intervals[i];
@@ -203,7 +222,8 @@ function readableClock(){
   return (hour%12||12)+':'+String(minute).padStart(2,'0')+(hour>=12?' PM':' AM');
 }
 function updateTrafficMaps(){
-  const compare=mode==='split';
+  const compare=pairedMode();
+  const reverse=mode==='split'&&swapped;
   $('second-wrap').hidden=!compare;
   const mark=(s)=>projects.filter(p=>p.id===selected?.id||($('overlay').checked&&s?.allocation.projects.some(([id])=>id===p.id)));
   function paint(map,s,tag,diff){
@@ -219,8 +239,8 @@ function updateTrafficMaps(){
     tag.textContent=diff?'Scenario minus existing housing':label(s);
     map.schedule();
   }
-  paint(first,compare?baseline:current,$('first-tag'),mode==='diff');
-  if(compare)paint(second,current,$('second-tag'),false);
+  paint(first,compare&&!reverse?baseline:current,$('first-tag'),mode==='diff');
+  if(compare)paint(second,reverse?baseline:current,$('second-tag'),false);
   $('time').value=time-(current?.first||1800);
   const stamp=readableClock();
   if(paintedClock!==stamp){$('clock').textContent=stamp;paintedClock=stamp}
@@ -242,13 +262,16 @@ function togglePlay(force){
   $('play').setAttribute('aria-label',playing?'Pause simulation':'Play simulation');
   if(playing){
     if(time>=current.last)time=current.first;
-    lastTime=performance.now();requestAnimationFrame(tick);
+    playbackFps=0;lastTime=0;requestAnimationFrame(tick);
   }
 }
 function tick(now){
   if(!playing||!current)return;
+  if(!lastTime){lastTime=now;requestAnimationFrame(tick);return}
   const speed=Number($('speed').value);
   time=Math.min(current.last,time+Math.min((now-lastTime)/1000,.12)*speed);
+  const fps=1000/Math.max(1,now-lastTime);
+  playbackFps=playbackFps?playbackFps*.9+fps*.1:fps;
   lastTime=now;updateTrafficMaps();
   if(time>=current.last)togglePlay(false);
   else requestAnimationFrame(tick);
@@ -276,22 +299,90 @@ const metricRows=[
   ['Still queued outside','neverInserted',0],['Routing failures','routingFailures',0],['Teleports','teleports',0],
   ['Mean completed-trip time · min','meanTripMins',2],['Mean completed-trip delay · min','meanDelayMins',2],['Mean road speed · mph','speedMph',2],['Vehicle miles','vmt',0],['Vehicle hours','vht',0]
 ];
-function corridorTable(){
-  if(!baseline.corridors||!current.corridors)return '';
-  const pair=(a,b,d=0)=>a===null||b===null?'—':fmt(a,d)+' → '+fmt(b,d);
-  const change=(a,b,d=0)=>a===null||b===null?'—':(b-a>0?'+':'')+fmt(b-a,d)+' · '+(a?(b-a>0?'+':'')+fmt((b-a)/a*100,1)+'%':'—');
-  const rows=D.corridors.map(({label},i)=>{
-    const a=baseline.corridors[i],b=current.corridors[i];
-    const reliable=a.entries!==null&&b.entries!==null&&a.entries>=10&&b.entries>=10;
-    return '<tr><th><button class="corridor-link" data-corridor="'+i+'">'+safe(label)+'</button></th><td>'+pair(a.mph,b.mph,1)+'</td><td>'+(reliable?change(a.mph,b.mph,1):'Low count')+'</td><td>'+pair(a.entries,b.entries)+'</td><td>'+(reliable?change(a.entries,b.entries):'Low count')+'</td></tr>';
-  });
-  const ranked=D.corridors.map((c,i)=>({label:c.label,a:baseline.corridors[i],b:current.corridors[i]})).filter(r=>r.a.mph!==null&&r.b.mph!==null&&r.a.entries>=10&&r.b.entries>=10).map(r=>({...r,delta:r.b.mph-r.a.mph})).sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta)).slice(0,3);
-  return '<details><summary>Corridor measurements</summary><p>Selected two-hour readings at defined road sections. Section entries must be at least 10 in each scenario before percentage changes are shown. Entries aggregate a paired directional section; they are not unique corridor trips.</p>'+(ranked.length?'<p><strong>Largest measured section speed changes</strong>: '+ranked.map(r=>safe(r.label)+' '+(r.delta>0?'faster ':'slower ')+fmt(Math.abs(r.delta),1)+' mph').join(' · ')+'. These are model outputs, not statistical significance tests.</p>':'')+'<table><thead><tr><th>Section</th><th>Speed · mph</th><th>Δ · %</th><th>Entries</th><th>Δ · %</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></details>';
+function sectionSummary(scenario,id){
+  const road=roads[id];
+  const bins=scenario.intervals.map(bin=>({
+    entries:bin.entered[id], starts:bin.departed[id],
+    seconds:bin.seconds[id], speed:bin.speed[id]/36
+  }));
+  const sum=key=>bins.reduce((total,bin)=>total+bin[key],0);
+  const seconds=sum('seconds');
+  const distance=bins.reduce((total,bin)=>total+bin.speed*bin.seconds,0);
+  const speed=seconds?distance/seconds:null;
+  const travel=speed>0?road.length/speed:null;
+  const limit=road.speed/3.6;
+  return {bins,entries:sum('entries'),starts:sum('starts'),mph:speed===null?null:speed*2.236936,
+    travel,delay:travel===null?null:Math.max(0,travel-road.length/limit),miles:distance/1609.344,
+    slow:bins.filter(bin=>bin.seconds>0&&bin.speed<limit*.6).length*scenario.interval/60};
 }
-$('traffic-data').addEventListener('click',e=>{
-  const target=e.target.closest('button[data-corridor]');
-  if(target)first.focus(D.corridors[Number(target.dataset.corridor)].near,.095);
-});
+let corridorIndex=0;
+function corridorTable(){
+  return '<details><summary>Directional highway and arterial comparison</summary>'+
+    '<label for="corridor">Road section</label><select id="corridor">'+
+    D.corridors.map((c,i)=>'<option value="'+i+'">'+safe(c.label)+'</option>').join('')+
+    '</select> <button id="corridor-focus">Zoom to section</button><div id="corridor-results"></div></details>';
+}
+function renderCorridor(){
+  const target=$('corridor-results');
+  if(!target)return;
+  const corridor=D.corridors[corridorIndex];
+  const hourCount=(current.last-current.first)/3600;
+  const metrics=[['Entries','entries',0],['Entries/hour','rate',0],['Mean speed (mph)','mph',1],
+    ['Estimated section time (sec)','travel',1],['Estimated delay (sec)','delay',1],
+    ['Measured minutes below 60% of limit','slow',0],['Section vehicle miles','miles',1]];
+  const values=corridor.edges.map(id=>[sectionSummary(baseline,id),sectionSummary(current,id)]);
+  const chartMax=Math.max(1,...values.flat(2).flatMap(result=>result.bins.map(bin=>bin.entries)));
+  target.innerHTML=values.map(([a,b],i)=>{
+    a.rate=a.entries/hourCount;
+    b.rate=b.entries/hourCount;
+    const rows=metrics.map(([name,key,dp])=>{
+      const x=a[key],y=b[key],valid=x!==null&&y!==null;
+      const delta=valid?y-x:null;
+      const value=n=>n===null?'—':fmt(n,dp);
+      return '<tr><th scope="row">'+name+'</th><td>'+value(x)+'</td><td>'+value(y)+'</td><td>'+
+        (valid?(delta>0?'+':'')+fmt(delta,dp)+(x>0?' / '+fmt(delta/x*100,1)+'%':''):'—')+'</td></tr>';
+    }).join('');
+    const bars=a.bins.map((bin,k)=>{
+      const after=b.bins[k].entries;
+      return '<div title="Bin '+(k+1)+': '+bin.entries+' → '+after+'"><i style="height:'+100*bin.entries/chartMax+'%"></i>'+
+        '<i style="height:'+100*after/chartMax+'%"></i></div>';
+    }).join('');
+    return '<h3>'+safe(corridor.directions[i])+'</h3><table><thead><tr><th>Measure</th><th>Before</th><th>After</th><th>Δ / %</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+      '<p>Entries per '+current.interval/60+' min, shared scale 0–'+fmt(chartMax)+'. Blue baseline, teal selected.</p>'+
+      '<div class="corridor-chart" aria-hidden="true">'+bars+'</div><details><summary>Chart values</summary><ol>'+
+      a.bins.map((bin,k)=>'<li>'+fmt(bin.entries)+' → '+fmt(b.bins[k].entries)+'</li>').join('')+'</ol></details>';
+  }).join('')+'<p>One directed SUMO edge per direction. Counts mark entries at its upstream end and omit starts on the edge. Opposing edges may differ in length and are compared only with the same edge in the other run. Section time uses length ÷ mean speed. Delay is relative to the posted model speed. Minutes without speed measurements are excluded. Trip purpose and Palo Alto entry or exit cannot be inferred from these counts.</p>';
+}
+function householdPanel(){
+  return '<details><summary>Household demand and sensitivity</summary>'+
+    '<p>These calculations estimate travel demand independently of the SUMO runs above. The three cases vary several assumptions together and are illustrative, without probability bounds.</p>'+
+    '<label for="demand-homes">Additional homes</label><select id="demand-homes">'+
+    Object.keys(D.householdDemand.casesByHomes).map(n=>'<option value="'+n+'">'+fmt(n)+
+      (n==='4000'?' · hypothetical':n==='2831'?' · expanded high case':n==='2368'?' · verified':' · baseline')+'</option>').join('')+
+    '</select><div id="demand-results"></div>'+
+    '<p>Occupied homes = homes × occupancy. Peak commute vehicles = employed residents × attendance × departure share × vehicles per onsite worker. The vehicle conversion counts solo drivers and divides carpoolers by group size. Daily work travel includes two legs. Non-work legs are estimated separately by purpose.</p>'+
+    '<p>Morning timing uses ACS home departure counts. Evening return timing, future job location, relocation, and non-work rates are sensitivity assumptions. Household vehicles are estimated availability and do not determine how many vehicles are on the road simultaneously.</p>'+
+    '<p>'+link('https://censusreporter.org/tables/B08302/','ACS departure times')+' · '+
+    link('https://censusreporter.org/tables/B08301/','ACS commute modes')+' · '+
+    link('https://bats2019-2023.mtcanalytics.org/','MTC travel diary dashboard')+'</p></details>';
+}
+function renderHousehold(){
+  const cases=D.householdDemand.casesByHomes[$('demand-homes').value];
+  const measures=[
+    ['Occupied homes',x=>x.occupiedHomes],['Estimated residents',x=>x.residents],
+    ['Employed residents',x=>x.employedResidents],['Household vehicles (lower bound)',x=>x.householdVehicles],
+    ['Daily person-trip legs',x=>x.dailyPersonTrips],['Daily vehicle-trip legs',x=>x.dailyVehicleTrips],
+    ['Morning vehicle departures',x=>x.am.vehicleTrips],['Evening vehicle departures',x=>x.pm.vehicleTrips],
+    ['Existing inbound workers relocating',x=>x.relocatingWorkers],
+    ['Morning inbound vehicle legs replaced',x=>x.am.inboundReplaced],
+    ['Morning local work vehicle legs',x=>x.am.localWork],['Morning outbound work vehicle legs',x=>x.am.outbound],
+    ['Morning non-work vehicle legs',x=>x.am.other],['Morning net regional vehicle legs',x=>x.am.netVehicleTrips],
+    ['Evening net regional vehicle legs',x=>x.pm.netVehicleTrips]
+  ];
+  $('demand-results').innerHTML='<table><thead><tr><th>Estimated measure</th><th>Lower</th><th>Central</th><th>Higher</th></tr></thead><tbody>'+
+    measures.map(([name,get])=>'<tr><th scope="row">'+name+'</th>'+Object.values(cases).map(x=>'<td>'+fmt(get(x))+'</td>').join('')+'</tr>').join('')+
+    '</tbody></table><p>Replacement assumes an existing long-distance commute is removed and counts shorter local auto work legs in the new household total. The 4,000-home case is a citywide sensitivity total with no assigned sites or simulated traffic results.</p>';
+}
 function renderMetrics(){
   const a=baseline.metrics,b=current.metrics,{allocation:h}=current;
   $('traffic-headline').innerHTML=stat(fmt(h.units),'Modeled net homes')+stat(fmt(h.occupied),'Estimated occupied')+stat(fmt(h.residents),'Estimated site residents');
@@ -300,8 +391,15 @@ function renderMetrics(){
     '<table><thead><tr><th>Measure</th><th>Existing</th><th>Selected</th><th>Δ · %</th></tr></thead><tbody>'+
     metricRows.map(([label,key,dp])=>{const delta=b[key]-a[key],pct=a[key]?delta/a[key]*100:null;return '<tr><th scope="row">'+label+'</th><td>'+fmt(a[key],dp)+'</td><td>'+fmt(b[key],dp)+'</td><td>'+(delta>0?'+':'')+fmt(delta,dp)+' · '+(pct===null?'—':(pct>0?'+':'')+fmt(pct,1)+'%')+'</td></tr>'}).join('')+
     '</tbody></table><p>Road speed, miles and hours cover the displayed window. Trip time averages completed trips over the full run. Queued and unfinished demand limits the comparison.</p>'+
-    corridorTable()+'<details><summary>Housing and trip changes</summary><p>'+fmt(h.changes.redirected||0)+' existing modeled inbound-worker car trips changed origin or mode. '+fmt(h.changes.removed||0)+' of these shifted out of the car-trip model. The selected scenario adds '+fmt((h.changes.newLocalWork||0)+(h.changes.newOutboundWork||0)+(h.changes.newLocalOther||0))+' car trips.</p>'+
+    corridorTable()+householdPanel()+'<details><summary>Housing and trip changes</summary><p>'+fmt(h.changes.redirected||0)+' existing modeled inbound-worker car trips changed origin or mode. '+fmt(h.changes.removed||0)+' of these shifted out of the car-trip model. The selected scenario adds '+fmt((h.changes.newLocalWork||0)+(h.changes.newOutboundWork||0)+(h.changes.newLocalOther||0))+' car trips.</p>'+
     (h.projects.length?'<ul>'+h.projects.map(([id,n])=>'<li>'+safe(projects.find(p=>p.id===id)?.name||id)+' · '+fmt(n)+'</li>').join('')+'</ul>':'<p>Baseline keeps existing housing.</p>')+'</details>';
+  $('corridor').value=String(corridorIndex);
+  $('corridor').onchange=()=>{corridorIndex=Number($('corridor').value);renderCorridor()};
+  $('corridor-focus').onclick=()=>first.focus(D.corridors[corridorIndex].near,.075);
+  renderCorridor();
+  $('demand-homes').value=String(D.householdDemand.casesByHomes[h.units]?h.units:2368);
+  $('demand-homes').onchange=renderHousehold;
+  renderHousehold();
 }
 async function switchView(name){
   if(view!==name&&playing)togglePlay(false);

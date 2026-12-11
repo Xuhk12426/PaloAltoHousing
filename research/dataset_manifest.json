@@ -628,6 +628,35 @@
       "bytes": 66797,
       "sha256": "32a86f8cf31c1611eb44e20ff551c0a1c45dbe525c219e2efc415e07d9486527",
       "reference": "https://www.paloalto.gov/Departments/Planning-Development-Services/Current-Planning/Projects"
+    },
+    {
+      "key": "household_acs",
+      "agency": "US Census Bureau via Census Reporter",
+      "title": "2020–2024 ACS five-year household and commute tables",
+      "url": "https://api.censusreporter.org/1.0/data/show/acs2024_5yr?table_ids=B08302,B08201,B08301,B25010&geo_ids=16000US0655282,05000US06085",
+      "date": "2024 ACS five-year release",
+      "coverage": "Palo Alto and Santa Clara County",
+      "format": "JSON",
+      "kind": "Estimates and margins of error",
+      "usage": "Public aggregate Census data",
+      "limitation": "Departure table covers workers who left home for work. It has no evening return distribution. Household vehicle availability is not trip count.",
+      "file": "research/household-acs.json",
+      "retrieved": "2026-12-11",
+      "bytes": 10101,
+      "sha256": "3ff56e9cee9409554199950ed010a37c0381260b69148d7ca6b0e10ad04415db"
+    },
+    {
+      "key": "mtc_bats",
+      "agency": "Metropolitan Transportation Commission",
+      "title": "2019 and 2023 Bay Area Travel Study dashboard",
+      "url": "https://bats2019-2023.mtcanalytics.org/",
+      "date": "2026-02-10 announcement",
+      "coverage": "Nine-county Bay Area",
+      "format": "Interactive dashboard",
+      "kind": "Household travel diaries",
+      "usage": "Public dashboard",
+      "limitation": "Around 4500 households in 2019 and 8000 in 2023, up to seven days. No machine-readable weighted departure-by-purpose distribution was obtained.",
+      "retrieved": "2026-12-11"
     }
   ],
   "processed": [

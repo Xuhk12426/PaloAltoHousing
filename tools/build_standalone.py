@@ -75,7 +75,7 @@ def main():
         'network':pack_network(read(DATA/'network.json')),'housing':housing_data(),
         'context':read(DATA/'context.json'),'commuting':{'groups':c['groups'],'zoneCount':len(c['zones']),'homeCounties':c['homeCounties']},
         'config':read(ROOT/'simulation/config.json'),'sources':read(ROOT/'research/sources.json'),
-        'scenarios':scenarios,'corridors':read(ROOT/'research/corridors.json'),
+        'scenarios':scenarios,'householdDemand':read(ROOT/'research/household-demand.json'),'corridors':read(ROOT/'research/corridors.json'),
     }
     page=(WEB/'index.html').read_text()
     for label,file in [('STYLES','styles.css'),('MAP','map.js'),('APP','app.js')]:
