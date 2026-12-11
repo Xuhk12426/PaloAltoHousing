@@ -1,3 +1,5 @@
+https://xuhk12426.github.io/PaloAltoHousing/
+
 # Palo Alto Housing
 
 An offline development atlas and regional SUMO scenario viewer for an Ethnic Studies assignment.
@@ -103,3 +105,5 @@ Traffic Simulation offers Single Map, Side-by-Side, Before/After Slider and Diff
 Reproduce the estimates with `python3 tools/household_demand.py` and run their accounting checks with `python3 tests/test_household_demand.py`. See [methodology](research/methodology.md) for source definitions and uncertainty.
 
 The classroom edition opens directly to the housing map. Use **Find a project** to search or apply additional filters. Traffic opens to speed change in mph with vehicle markers off for new visitors. **Advanced Options** holds extra display and scenario settings, **Details** holds numerical comparisons, and **About** contains sources, methods and the offline download. The focused Chromium check is `tests/verify_submission.py` and accepts the hosted URL through `PAH_TEST_URL`.
+
+The regional congestion audit checkpoint and reproducible edge inspection are in `research/diagnostics/regional-audit.md` and `tools/audit_impact.py`.
