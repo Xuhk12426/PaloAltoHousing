@@ -30,6 +30,12 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
         start=perf_counter()
         page.goto(artifact.as_uri())
         page.wait_for_selector('.project-row')
+        assert page.title()=='Palo Alto Housing & Traffic Atlas'
+        assert page.locator('.identity strong').inner_text()=='Palo Alto Housing & Traffic Atlas'
+        assert page.locator('.identity small').inner_text()=='Housing development · Regional traffic analysis'
+        assert page.locator('.brand-mark').count()==0 and page.locator('.course').count()==0
+        assert page.locator('#mode button').all_inner_texts()==['Traffic Impact','Side-by-Side','Before/After Slider','Single Map']
+        assert page.locator('#mode button[aria-pressed="true"]').get_attribute('data-mode')=='diff'
         page.wait_for_function("atlas.painted && !atlas.dirty && !atlas.queued")
         initial_ms=round((perf_counter()-start)*1000)
         assert page.locator('.project-row').count()>=40
@@ -82,6 +88,7 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
         if not housing_only:
             page.evaluate("document.querySelector('#show-vehicles').checked=false; document.querySelector('#show-vehicles').dispatchEvent(new Event('change',{bubbles:true}))")
             page.locator('#locate-traffic').click()
+            page.locator('#mode button[data-mode="split"]').click()
             page.wait_for_function('current?.intervals?.length > 0 && baseline?.intervals?.length > 0')
             assert not page.evaluate('current.trajectory?.some(frame=>frame?.length>0) || baseline.trajectory?.some(frame=>frame?.length>0)')
             assert 'Vehicle markers hidden' in page.locator('#vehicle-representation').inner_text()
@@ -170,6 +177,7 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
             page.locator('#mode button[data-mode="single"]').click()
             assert not page.locator('#second-wrap').is_visible()
             page.locator('#mode button[data-mode="diff"]').click()
+            assert page.locator('#mode button[data-mode="diff"]').get_attribute('aria-pressed')=='true'
             assert 'Traffic impact' in page.locator('#first-tag').inner_text()
             assert 'insufficient data' in page.locator('#traffic-legend').inner_text()
             page.locator('#show-vehicles').uncheck()

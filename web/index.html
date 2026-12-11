@@ -3,18 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Palo Alto Housing | Development Atlas</title>
+<title>Palo Alto Housing &amp; Traffic Atlas</title>
 <style>/* STYLES */</style>
 </head>
 <body>
 <header class="mast">
-  <div class="identity"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>Palo Alto Housing</strong><small>HOUSING &amp; THE REGIONAL COMMUTE</small></div></div>
+  <div class="identity"><div><strong>Palo Alto Housing &amp; Traffic Atlas</strong><small>Housing development · Regional traffic analysis</small></div></div>
   <nav aria-label="Main navigation">
     <button data-view="housing" aria-current="page">Housing Map</button>
     <button data-view="traffic">Traffic Simulation</button>
     <button data-view="method">Data &amp; Methodology</button>
   </nav>
-  <span class="course">ETHNIC STUDIES</span>
 </header>
 <main>
 <section id="housing" class="view" aria-label="Housing atlas">
@@ -59,7 +58,7 @@
         <label class="check"><input type="checkbox" id="show-vehicles" checked> Show vehicles</label>
         <div id="vehicle-representation" class="representation" aria-live="polite">Open Traffic Simulation to load captured vehicles.</div>
         <div id="mode" class="segments" aria-label="Map comparison mode">
-          <button data-mode="single">Single Map</button><button data-mode="split" aria-pressed="true">Side-by-Side</button><button data-mode="swipe">Before/After Slider</button><button data-mode="diff">Traffic Impact</button>
+          <button data-mode="diff" aria-pressed="true">Traffic Impact</button><button data-mode="split">Side-by-Side</button><button data-mode="swipe">Before/After Slider</button><button data-mode="single">Single Map</button>
         </div>
         <div id="impact-controls" hidden>
           <label>Impact measure<select id="impact-metric"><option value="speed">Speed change (mph)</option><option value="percent">Speed change (%)</option><option value="volume">Directional vehicle volume</option><option value="travel">Estimated segment travel time</option></select></label>

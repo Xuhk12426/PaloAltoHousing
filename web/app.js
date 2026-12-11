@@ -102,7 +102,7 @@ const label=s=>s.id.includes('-expanded-')?'Expanded active pipeline · high cas
 let paintedLegend='',paintedClock='',lastRoadBin=-1;
 let swapped=false,paloFocus=false,playbackFps=0;
 const pairedMode=()=>mode==='split'||mode==='swipe';
-let mode='split',current=null,baseline=null,second=null,generation=0,time=3600,playing=false,lastTime=0,mapLink=false,segment=-1;
+let mode='diff',current=null,baseline=null,second=null,generation=0,time=3600,playing=false,lastTime=0,mapLink=false,segment=-1;
 let qualityValue='auto',frameDisplayed=0,frameAvailable=0,autoQuality=1;
 const vehiclePreferenceKey='paloaltohousing.showVehicles.v1';
 let vehiclesVisible=true;

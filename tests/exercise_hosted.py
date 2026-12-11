@@ -20,6 +20,12 @@ with sync_playwright() as playwright:
         start = perf_counter()
         page.goto(os.environ.get("PAH_TEST_URL", "http://127.0.0.1:8876/"))
         page.wait_for_selector(".project-row")
+        assert page.title() == "Palo Alto Housing & Traffic Atlas"
+        assert page.locator(".identity strong").inner_text() == "Palo Alto Housing & Traffic Atlas"
+        assert page.locator(".identity small").inner_text() == "Housing development · Regional traffic analysis"
+        assert page.locator(".brand-mark").count() == 0 and page.locator(".course").count() == 0
+        assert page.locator('#mode button').all_inner_texts() == ["Traffic Impact", "Side-by-Side", "Before/After Slider", "Single Map"]
+        assert page.locator('#mode button[aria-pressed="true"]').get_attribute("data-mode") == "diff"
         housing_ms = round(1000*(perf_counter()-start))
         assert len(page.locator(".project-row").all()) == 54
         assert not any("/assets/scenarios/" in url for url in requests)
@@ -29,6 +35,8 @@ with sync_playwright() as playwright:
         page.evaluate("document.querySelector('#show-vehicles').checked=false; document.querySelector('#show-vehicles').dispatchEvent(new Event('change',{bubbles:true}))")
         start = perf_counter()
         page.get_by_role("button", name="Traffic Simulation", exact=True).click()
+        assert page.locator('#mode button[aria-pressed="true"]').get_attribute("data-mode") == "diff"
+        page.locator('#mode [data-mode="split"]').click()
         page.wait_for_function("current?.intervals?.length>0 && baseline?.intervals?.length>0", timeout=45000)
         assert not page.evaluate("current.trajectory?.some(frame=>frame?.length>0) || baseline.trajectory?.some(frame=>frame?.length>0)")
         assert not any(".bin.gz" in url for url in requests), "hidden vehicles should not request trajectory chunks"
