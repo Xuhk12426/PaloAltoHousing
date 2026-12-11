@@ -257,15 +257,15 @@ class AtlasMap{
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    ctx.font='700 11px system-ui';
+    ctx.font='850 23px system-ui';
     ctx.textAlign='center';ctx.textBaseline='middle';
     const placed=[];
     for(const id of labels.sort((a,b)=>Math.abs(results[b].delta)-Math.abs(results[a].delta))){
       const road=this.roads[id],p=road.coords,i=2*Math.floor((p.length/2-1)/2);
       const [x,y]=this.screen((p[i]+p[i+2])/2,(p[i+1]+p[i+3])/2);
-      if(x<60||x>this.w-60||y<65||y>this.h-95||placed.some(([a,b])=>Math.abs(x-a)<105&&Math.abs(y-b)<30))continue;
+      if(x<85||x>this.w-85||y<65||y>this.h-95||placed.some(([a,b])=>Math.abs(x-a)<175&&Math.abs(y-b)<48))continue;
       const label=delta(results[id]);
-      ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(label,x,y-7);
+      ctx.lineWidth=7;ctx.strokeStyle='#fff';ctx.strokeText(label,x,y-7);
       ctx.fillStyle=results[id].benefit>0?'#075638':'#9a231b';ctx.fillText(label,x,y-7);
       placed.push([x,y]);
       if(placed.length===5)break;
@@ -353,7 +353,7 @@ class AtlasMap{
       if(radius>2){ctx.beginPath();ctx.arc(a,b,radius,0,Math.PI*2);ctx.fill()}else ctx.fillRect(a-radius,b-radius,radius*2,radius*2);
       displayed++;
     }
-    if(window.vehicleFrameShown){const fps=1000/Math.max(1,performance.now()-renderStart);this.vehicleFps=(this.vehicleFps||fps)*.9+fps*.1;this.vehicleSample=(this.vehicleSample||0)+1;if(window.vehicleQuality&&document.getElementById('quality')?.value==='auto'&&this.vehicleSample%30===0){autoQuality=this.vehicleFps<30?.1:this.vehicleFps<40?.25:this.vehicleFps<50?.5:1}window.vehicleFrameShown(current.length/3,displayed,this.vehicleFps,f.scenario,this);}
+    if(window.vehicleQuality){const fps=1000/Math.max(1,performance.now()-renderStart);this.vehicleFps=(this.vehicleFps||fps)*.9+fps*.1;this.vehicleSample=(this.vehicleSample||0)+1;if(window.vehicleQuality&&document.getElementById('quality')?.value==='auto'&&this.vehicleSample%30===0){autoQuality=this.vehicleFps<30?.1:this.vehicleFps<40?.25:this.vehicleFps<50?.5:1}}
   }
   draw(){
     if(!this.w||!this.root.offsetWidth)return;

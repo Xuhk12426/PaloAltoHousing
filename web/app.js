@@ -16,8 +16,7 @@ const roads=geometry(D.network);
 const mapOptions={roads,water:D.context.water,places:D.context.places,boundary:house.boundary};
 const atlas=new AtlasMap($('atlas-map'),{...mapOptions,view:housingView,onPick:p=>p.status==='potential'?selectPotential(p):selectProject(p,true)});
 let selected=null,view='housing';
-$('snapshot').textContent='Atlas records checked '+house.snapshot+(dashboard?' · City dashboard '+dashboard.cards.asOf+' · '+fmt(dashboard.activeCoverage*100,1)+'% active unit coverage':'')+' · Marker locations only · © OpenStreetMap contributors';
-$('housing-stats').innerHTML=stat(fmt(projects.length),'Mapped projects')+stat(fmt(count(projects,'gross')),'Gross homes in atlas')+(dashboard?stat(fmt(dashboard.cards.active),'City multifamily pipeline')+stat(fmt(dashboard.cards.completed),'City multifamily completed'):stat(fmt(annualTotals.completed),'Citywide certificates · 2023–25')+stat(fmt(house.rhna),'RHNA target · 2023–31'));
+$('housing-stats').textContent=fmt(projects.length)+' developments · '+fmt(count(projects,'gross'))+' gross homes';
 $('potential-sites').disabled=!potential.length;
 const present=Object.keys(STATUS).filter(k=>projects.some(p=>p.status===k));
 for(const k of present)$('stage').add(new Option(STATUS[k][0],k));
@@ -38,7 +37,7 @@ function updateList(){
     const row=dom('button','project-row'+(p.id===selected?.id?' selected':''));
     row.dataset.project=p.id;
     row.innerHTML=dot(STATUS[p.status][1])+'<span><strong>'+safe(p.name)+'</strong><small>'+STATUS[p.status][0]+(p.restricted>0?' · '+fmt(p.restricted)+' restricted':'')+'</small></span><span class="amount">'+fmt(p.gross)+'</span>';
-    row.onclick=()=>selectProject(p,true);
+    row.onclick=()=>{row.closest("details").open=false;selectProject(p,true)};
     list.append(row);
   }
   if(!filtered.length)list.append(dom('div','empty','No projects match these filters.'));
@@ -98,19 +97,21 @@ function selectProject(p,zoom=false){
 const scenarios=D.scenarios;
 const periods=[...new Set(scenarios.map(s=>s.id.split('-')[0]))];
 const percentage=s=>Number(s.id.split('-').at(-1));
-const label=s=>s.id.includes('-expanded-')?'Expanded active pipeline · high case · '+percentage(s)+'%':percentage(s)===0?'Existing housing':'Verified active pipeline · '+percentage(s)+'%';
+const label=s=>s.id.includes('-expanded-')?'Expanded active pipeline · high case · '+percentage(s)+'%':percentage(s)===0?'Existing housing':percentage(s)+'% of verified homes';
 let paintedLegend='',paintedClock='',lastRoadBin=-1;
 let swapped=false,paloFocus=false,playbackFps=0;
 const pairedMode=()=>mode==='split'||mode==='swipe';
 let mode='diff',current=null,baseline=null,second=null,generation=0,time=3600,playing=false,lastTime=0,mapLink=false,segment=-1;
-let qualityValue='auto',frameDisplayed=0,frameAvailable=0,autoQuality=1;
+let qualityValue='auto',autoQuality=1;
 const vehiclePreferenceKey='paloaltohousing.showVehicles.v1';
-let vehiclesVisible=true;
-try{vehiclesVisible=localStorage.getItem(vehiclePreferenceKey)!=='false'}catch{}
+let vehiclesVisible=false;
+try{vehiclesVisible=localStorage.getItem(vehiclePreferenceKey)==='true'}catch{}
 $('show-vehicles').checked=vehiclesVisible;
 window.vehicleQuality=()=>qualityValue==='auto'?autoQuality:Number(qualityValue);
-function representationText(){if(!vehiclesVisible){const s=current;$('vehicle-representation').textContent=`Vehicle markers hidden · ${fmt(s?.metrics.scheduled||0)} scheduled trips · road colors, playback and statistics remain active.`;return}if(!current){$('vehicle-representation').textContent='Open Traffic Simulation to load captured vehicles.';return}const s=current,frame=Math.max(0,Math.min((s.frames||1)-1,Math.floor((time-(s.first||0))/(s.stride||1)))),known=s.frameCounts?.[frame],capture=s.captureProbability??.025,active=known??(frameAvailable?Math.round(frameAvailable/capture):0),share=s.trajectoryShare??1,effective=capture*share*window.vehicleQuality();$('vehicle-representation').textContent=`${fmt(s.metrics.scheduled||0)} scheduled trips · ${fmt(s.metrics.departed||0)} trips inserted total · ${fmt(active)} ${known===undefined?'estimated active vehicles':'active vehicles'} · ${fmt(frameAvailable)} trajectory records in frame · ${fmt(frameDisplayed)} shown in view · ${fmt(effective*100,2)}% effective display coverage`+(share<1?' · offline subset':capture<1?' · sampled SUMO recording':' · full capture')+(qualityValue==='auto'?' · Auto':'')+(playing&&playbackFps>0?` · ${fmt(playbackFps)} playback FPS`:'')}
-window.vehicleFrameShown=(available,shown,fps,scenario,map)=>{if(map!==(pairedMode()&&!(mode==='split'&&swapped)?second:first))return;frameAvailable=available;frameDisplayed=shown;const estimate=Number.isFinite(fps)?fps:0;if(estimate)playbackFps=playbackFps||estimate;representationText()};
+function trafficStatus(message=''){
+  $('traffic-status').textContent=message;
+  $('traffic-status').hidden=!message;
+}
 function sync(from,to,v){
   if(!pairedMode()||mapLink||!to)return;
   mapLink=true;to.move(v,false);mapLink=false;
@@ -165,7 +166,7 @@ async function load(s){
 for(const p of periods)$('period').add(new Option(p==='am'?'Morning · 6:30–8:30 AM':'Evening · 3:30–5:30 PM',p));
 function scenarioOptions(){
   const el=$('scenario'),before=el.value;
-  const options=scenarios.filter(s=>s.id.startsWith($('period').value+'-')).sort((a,b)=>percentage(a)-percentage(b));
+  const options=scenarios.filter(s=>s.id.startsWith($('period').value+'-')&&($('expanded-scenarios').checked||!s.id.includes('-expanded-'))).sort((a,b)=>percentage(a)-percentage(b));
   el.replaceChildren(...options.map(s=>new Option(label(s),s.id)));
   el.value=options.some(s=>s.id===before)?before:(options.find(s=>s.id===$('period').value+'-100')?.id||options.at(-1)?.id||'');
 }
@@ -173,15 +174,16 @@ scenarioOptions();
 async function setScenario(){
   const next=scenarios.find(s=>s.id===$('scenario').value);
   if(!next){
-    $('traffic-data').textContent='The regional SUMO results are unavailable in this export.';
+    trafficStatus('The regional SUMO results are unavailable in this export.');
     $('play').disabled=true;return;
   }
   const version=++generation;
-  $('traffic-data').textContent='Loading the precomputed SUMO results…';
+  trafficStatus('Loading the precomputed SUMO results…');
   const base=scenarios.find(s=>s.id===$('period').value+'-0')||next;
   try{await Promise.all([load(next),load(base)])}
-  catch(error){$('traffic-data').textContent='This browser could not decode the simulation playback. Use a current Chrome, Edge, or Safari version.';return}
+  catch(error){trafficStatus('This browser could not decode the simulation playback. Use a current Chrome, Edge, or Safari version.');return}
   if(version!==generation)return;
+  trafficStatus();
   for(const item of scenarios)if(item!==next&&item!==base)releaseTrajectory(item);
   current=next;baseline=base;lastRoadBin=-1;
   $('time').max=String(current.last-current.first);
@@ -190,11 +192,12 @@ async function setScenario(){
   renderMetrics();
   updateTrafficMaps();
 }
+$('expanded-scenarios').onchange=()=>{const previous=$('scenario').value;scenarioOptions();if(previous!==$('scenario').value)setScenario()};
 $('period').onchange=()=>{scenarioOptions();setScenario()};
 $('scenario').onchange=setScenario;
 $('overlay').onchange=updateTrafficMaps;
 $('quality').onchange=()=>{qualityValue=$('quality').value;updateTrafficMaps()};
-$('show-vehicles').onchange=()=>{vehiclesVisible=$('show-vehicles').checked;try{localStorage.setItem(vehiclePreferenceKey,String(vehiclesVisible))}catch{}if(!vehiclesVisible)for(const item of scenarios)releaseTrajectory(item);representationText();updateTrafficMaps()};
+$('show-vehicles').onchange=()=>{vehiclesVisible=$('show-vehicles').checked;try{localStorage.setItem(vehiclePreferenceKey,String(vehiclesVisible))}catch{}if(!vehiclesVisible)for(const item of scenarios)releaseTrajectory(item);updateTrafficMaps()};
 $('mode').onclick=e=>{
   const button=e.target.closest('button[data-mode]');if(!button)return;
   mode=button.dataset.mode;
@@ -275,11 +278,11 @@ function updateImpact(){
   }).join('')+'<small>Ranks fixed directional corridor sections.</small>';
   ranking.querySelectorAll('button').forEach(button=>button.onclick=()=>{
     const id=Number(button.dataset.edge),p=roads[id].coords;
-    first.focus([p[0],p[1]],.028);selectRoad(id);
+    first.focus([p[0],p[1]],.028);selectRoad(id);button.closest("details").open=false;
   });
   const [scale,unit]=impactScales[metric];
   $('traffic-legend').innerHTML='<strong>Future minus baseline · '+(peak?'entire peak':'15 minutes')+'</strong>'+
-    '<span class="impact-gradient"></span><small>'+ (metric==='volume'?'Green: fewer entries · red: more entries. Volume alone does not measure congestion.':'Green: improves · red: worsens. Speed cutoff: '+threshold+' mph.')+
+    '<span class="impact-gradient"></span><small>'+ (metric==='volume'?'Green: fewer entries · red: more entries. Volume alone does not measure congestion.':'Green: faster · red: slower.')+
     ' Color and width cap at '+scale+' '+unit+'. Gray: unchanged or below cutoff · dashed: insufficient data. Modeled differences only.</small>';
   if(segment>=0)selectRoad(segment);
 }
@@ -287,6 +290,7 @@ for(const id of ['impact-metric','impact-window','impact-threshold'])$(id).oncha
 function updateTrafficMaps(){
   const compare=pairedMode();
   $('impact-controls').hidden=mode!=='diff';
+  $('impact-ranking').hidden=mode!=='diff';
   if(mode==='diff'&&current)updateImpact();
   else impactState=null;
   const reverse=mode==='split'&&swapped;
@@ -300,8 +304,8 @@ function updateTrafficMaps(){
     if(prev!==measurement||map.impact!==(diff?impactState:null)||map.difference!==diff||other!==map.comparison)map.invalidate();
     const showFrames=vehiclesVisible;
     const frameIndex=Math.max(0,Math.min(s.frames-1,Math.floor((time-s.first)/s.stride))),chunkIndex=Math.floor(frameIndex/(s.chunkFrameCount||60));
-    if(showFrames&&s.fcdChunks){loadChunk(s,chunkIndex).catch(error=>{$('vehicle-representation').textContent='Vehicle playback data failed to load. Check the connection and reload this scenario.'});if(s.fcdChunks[chunkIndex+1])loadChunk(s,chunkIndex+1).catch(()=>{})}
-    if(showFrames&&s.fcd&&!s.fcdChunks)loadInlineTrajectory(s).catch(error=>{$('vehicle-representation').textContent='Vehicle playback data failed to decode in this browser.'});
+    if(showFrames&&s.fcdChunks){loadChunk(s,chunkIndex).catch(error=>{trafficStatus('Vehicle positions could not load.')});if(s.fcdChunks[chunkIndex+1])loadChunk(s,chunkIndex+1).catch(()=>{})}
+    if(showFrames&&s.fcd&&!s.fcdChunks)loadInlineTrajectory(s).catch(error=>{trafficStatus('Vehicle positions could not load.')});
     Object.assign(map,{traffic:measurement,comparison:other,difference:diff,impact:diff?impactState:null,selected:selected?.id,markers:mark(s),
       frames:showFrames?{list:s.trajectory||[],pos:(time-s.first)/s.stride,network:D.network,scenario:s}:null});
     tag.textContent=diff?'Traffic impact · future vs. baseline':label(s);
@@ -317,7 +321,7 @@ function updateTrafficMaps(){
     if(mode!=='diff')$('traffic-legend').innerHTML=
     '<strong>15-minute speed vs. road limit</strong>'+[['Free flow',0],['Moderate',1],['Significant',2],['Severe',3]].map(([t,k])=>'<span>'+dot(SPEED_COLORS[k])+t+'</span>').join('');
   }
-  representationText();
+
   const bin=current?intervalAt(current).start:-1;
   if(segment>=0&&lastRoadBin!==bin)selectRoad(segment);
   lastRoadBin=bin;
@@ -493,6 +497,17 @@ async function switchView(name){
   }
   if(name==='housing')atlas.resize();
   if(name==='method')window.scrollTo(0,0);
+}
+const toolbarMenus=document.querySelectorAll('.toolbar-menu');
+document.addEventListener('click',event=>{
+  for(const menu of toolbarMenus){
+    if(!menu.contains(event.target))menu.open=false;
+  }
+});
+for(const menu of toolbarMenus){
+  menu.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){menu.open=false;menu.querySelector('summary').focus()}
+  });
 }
 document.addEventListener('click',e=>{const btn=e.target.closest('button[data-view]');if(btn)switchView(btn.dataset.view)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='housing'&&selected)selectProject(null)});

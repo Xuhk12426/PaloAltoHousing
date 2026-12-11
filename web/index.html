@@ -10,67 +10,68 @@
 <header class="mast">
   <div class="identity"><div><strong>Palo Alto Housing &amp; Traffic Atlas</strong><small>Housing development · Regional traffic analysis</small></div></div>
   <nav aria-label="Main navigation">
-    <button data-view="housing" aria-current="page">Housing Map</button>
-    <button data-view="traffic">Traffic Simulation</button>
-    <button data-view="method">Data &amp; Methodology</button>
+    <button data-view="housing" aria-current="page">Housing</button>
+    <button data-view="traffic">Traffic</button>
+    <button data-view="method">About</button>
   </nav>
 </header>
 <main>
 <section id="housing" class="view" aria-label="Housing atlas">
-  <div class="titlebar">
-    <div><p class="kicker">Development atlas</p><h1>Where is Palo Alto building?</h1><p>Explore which homes have been proposed, approved, or completed, and who may be able to afford them.</p></div>
-    <div id="housing-stats" class="headline-stats"></div>
-  </div>
   <div class="atlas-body">
-    <aside class="inventory">
+    <div class="atlas-toolbar">
+      <label>Development stage<select id="stage"><option value="">All stages</option></select></label>
+      <span id="housing-stats"></span>
+      <details class="toolbar-menu">
+        <summary>Find a project</summary>
+        <div class="toolbar-panel">
       <form id="filters" class="filters" role="search" onsubmit="return false">
         <label for="query">Find a development</label>
         <input type="search" id="query" placeholder="Search address or project name" autocomplete="off">
-        <div class="filter-row">
-          <label>Stage<select id="stage"><option value="">All stages</option></select></label>
-          <label>Affordability<select id="affordability"><option value="">All records</option><option value="restricted">Restricted</option><option value="unknown">Count unavailable</option><option value="market">Market-rate only</option></select></label>
-        </div>
+        <label>Affordability<select id="affordability"><option value="">All records</option><option value="restricted">Restricted</option><option value="unknown">Count unavailable</option><option value="market">Market-rate only</option></select></label>
         <label>Minimum homes<select id="unit-filter"><option value="0">Any size</option><option value="10">10+ homes</option><option value="50">50+ homes</option><option value="100">100+ homes</option><option value="200">200+ homes</option></select></label>
         <label class="check"><input type="checkbox" id="potential-sites"> Show Housing Element site examples</label>
       </form>
       <div class="list-title"><strong>Developments</strong><span id="results-count" aria-live="polite"></span></div>
       <div id="project-list" class="project-list"></div>
-    </aside>
+        </div>
+      </details>
+    </div>
     <div class="map-area" id="atlas-area">
       <div id="atlas-map" class="map"></div>
       <div id="housing-legend" class="map-legend"></div>
       <aside id="project-detail" class="project-detail" aria-label="Project details" hidden></aside>
     </div>
   </div>
-  <div class="footnote"><span id="snapshot"></span><button data-view="method">Read the data notes ↗</button></div>
+  <div class="footnote"><span>© OpenStreetMap contributors</span></div>
 </section>
 <section id="traffic" class="view" aria-label="Traffic simulation" hidden>
-  <div class="titlebar">
-    <div><p class="kicker">Regional traffic simulation</p><h1>What changes when homes open?</h1><p>Compare estimated traffic on real roads using precomputed Eclipse SUMO runs.</p></div>
-    <div class="headline-stats" id="traffic-headline"></div>
-  </div>
   <div class="traffic-layout">
-    <aside class="traffic-side">
-      <div class="traffic-controls">
-        <label>Time period<select id="period"></select></label>
-        <label>Selected housing capacity<select id="scenario"></select></label>
-        <label>Vehicle rendering<select id="quality"><option value="auto">Auto</option><option value="0.1">Low · 10%</option><option value="0.25">Medium · 25%</option><option value="0.5">High · 50%</option><option value="1">Maximum · 100%</option></select></label>
-        <label class="check"><input type="checkbox" id="show-vehicles" checked> Show vehicles</label>
-        <div id="vehicle-representation" class="representation" aria-live="polite">Open Traffic Simulation to load captured vehicles.</div>
+    <div class="traffic-controls">
         <div id="mode" class="segments" aria-label="Map comparison mode">
-          <button data-mode="diff" aria-pressed="true">Traffic Impact</button><button data-mode="split">Side-by-Side</button><button data-mode="swipe">Before/After Slider</button><button data-mode="single">Single Map</button>
+          <button data-mode="diff" aria-pressed="true">Traffic Impact</button><button data-mode="split">Side-by-Side</button><button data-mode="swipe">Before/After Slider</button>
         </div>
+      <label>Homes completed<select id="scenario"></select></label>
+      <label>Time of day<select id="period"></select></label>
+      <label class="check"><input type="checkbox" id="show-vehicles"> Show vehicles</label>
+      <details class="toolbar-menu"><summary>Advanced Options</summary><div class="toolbar-panel advanced-panel">
+        <label class="check"><input type="checkbox" id="expanded-scenarios"> Include expanded housing estimate</label>
+        <label>Vehicle rendering<select id="quality"><option value="auto">Auto</option><option value="0.1">Low · 10%</option><option value="0.25">Medium · 25%</option><option value="0.5">High · 50%</option><option value="1">Maximum · 100%</option></select></label>
+        <label for="speed" class="sr-only">Playback speed</label>
+        <select id="speed"><option value="15">15×</option><option value="30" selected>30×</option><option value="60">60×</option><option value="120">120×</option></select>
         <div id="impact-controls" hidden>
           <label>Impact measure<select id="impact-metric"><option value="speed">Speed change (mph)</option><option value="percent">Speed change (%)</option><option value="volume">Directional vehicle volume</option><option value="travel">Estimated segment travel time</option></select></label>
           <label>Measurement window<select id="impact-window"><option value="interval">Current 15-minute interval</option><option value="peak">Entire peak period</option></select></label>
           <label>Speed sensitivity<select id="impact-threshold"><option value="1">1 mph</option><option value="3">3 mph</option><option value="5">5 mph</option></select></label>
-          <div id="impact-ranking"></div>
         </div>
         <label class="check"><input type="checkbox" id="overlay" checked> Show selected housing sites</label>
-      </div>
-      <div class="traffic-options"><button id="swap-maps" hidden>Swap maps</button><button id="palo-focus" aria-pressed="false">Palo Alto area</button></div>
-      <div id="traffic-data" class="traffic-data" aria-live="polite"></div>
-    </aside>
+        <button id="swap-maps" hidden>Swap maps</button><button id="palo-focus" aria-pressed="false">Palo Alto area</button>
+      </div></details>
+      <details class="toolbar-menu"><summary>Details</summary><div class="toolbar-panel traffic-data">
+        <div id="impact-ranking"></div>
+        <div id="traffic-headline"></div><div id="traffic-data"></div>
+      </div></details>
+    </div>
+    <p id="traffic-status" role="status" hidden></p>
     <div class="traffic-main">
       <div id="traffic-maps" class="traffic-maps">
         <div class="map-area" id="first-wrap"><div class="map" id="first-map"></div><div class="map-tag" id="first-tag"></div></div>
@@ -80,18 +81,16 @@
         <div class="road-panel" id="road-panel" hidden></div>
       </div>
       <div class="playback">
-        <button id="play" aria-label="Play simulation">▸ <span>Play</span></button>
+        <button id="play" aria-label="Play simulation" disabled>▸ <span>Play</span></button>
         <label class="sr-only" for="time">Simulation timeline</label>
         <input type="range" id="time" min="0" max="7200" step="1" value="1800">
         <output id="clock" for="time"></output>
-        <label for="speed" class="sr-only">Playback speed</label>
-        <select id="speed"><option value="15">15×</option><option value="30" selected>30×</option><option value="60">60×</option><option value="120">120×</option></select>
       </div>
     </div>
   </div>
-  <div class="footnote"><span>Estimated demand · © OpenStreetMap contributors · Scroll to zoom and drag to pan</span><span><button data-view="method">Read the simulation notes ↗</button> · <a href="./PaloAltoHousing.html" download>Download standalone offline edition</a></span></div>
+  <div class="footnote"><span>Modeled estimates · Actual traffic may differ.</span><span>© OpenStreetMap contributors</span></div>
 </section>
-<section id="method" class="view" aria-label="Data and methodology" hidden><div id="methods"></div></section>
+<section id="method" class="view" aria-label="Data and methodology" hidden><div id="methods"></div><p class="about-download"><a href="./PaloAltoHousing.html" download>Download standalone offline edition</a></p></section>
 </main>
 <noscript>Enable JavaScript to explore the offline maps.</noscript>
 <script id="payload" type="application/json">/* PAYLOAD */</script>
