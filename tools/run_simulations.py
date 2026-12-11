@@ -289,20 +289,22 @@ def main():
     use_matched_gateways=args.matched_gateways or network=='expanded'
     baseline,zones=build_baseline(net,allowed,args.evening,use_matched_gateways,census_path,network)
     print('Baseline scheduled',len(baseline),'zones',len(zones),flush=True)
-    if args.percent == [0]:
-        # The network object is only needed for demand placement. Releasing it
-        # before duarouter/SUMO avoids retaining the 167k-edge Python graph
-        # while those separate processes load the same network.
-        del net, allowed, zones
-        gc.collect()
     period='pm' if args.evening else 'am'
     output=PROCESSED/('regional-candidate' if network=='expanded' else 'high-fidelity' if args.refresh_trajectories or args.expanded else 'matched' if args.matched_gateways else '.')
     output.mkdir(exist_ok=True)
+    prepared=[]
     for pct in args.percent:
         name=f'{period}-'+('expanded-' if args.expanded else '')+f'{pct}'
         allocation={'units':0,'occupied':0,'residents':0,'projects':[],'changes':{}}
         rows=baseline
         if pct: rows,allocation=housing_changes(baseline,zones,net,allowed,pct/100,args.evening,args.expanded,census_path)
+        prepared.append((pct,name,allocation,rows))
+    # Route generation and SUMO each load their own network representation.
+    # Drop the Python graph and edge references first to keep the expanded
+    # 167k-edge candidate below the cloud memory limit.
+    del net, allowed, zones, baseline
+    gc.collect()
+    for pct,name,allocation,rows in prepared:
         result_path=output/f'{name}.json'
         work_name=(('matched-' if args.matched_gateways else '')+name) if network=='region' else ('expanded-'+name)
         route_path=WORK/work_name/'routes.xml'
