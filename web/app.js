@@ -366,13 +366,14 @@ function selectRoad(id){
   const v=m=>m.seconds[id]?fmt(m.speed[id]/10*.621371,1)+' mph · '+fmt(m.entered[id]+m.departed[id])+' entries':'No vehicle measurement';
   if(mode==='diff'&&impactState){
     const {metric,peak,results}=impactState,result=results[id];
+    const observedBaseline=impactValue(baseline,id,peak,a),observedFuture=impactValue(current,id,peak,b);
     const unit=metric==='percent'?'mph':impactScales[metric][1];
     const value=n=>n===null?'Unavailable':fmt(n,metric==='volume'?0:2)+' '+unit;
     const note=metric==='travel'?'Estimated from segment length and exposure-weighted speed.':metric==='volume'?'Directional entries, excluding vehicles that start on this segment.':'Speed weighted by vehicle exposure.';
     box.innerHTML='<button class="close" aria-label="Close road information">×</button><strong>'+safe(r.name||'Unnamed simulated road')+
       '</strong><dl><dt>Baseline</dt><dd>'+value(result.before)+'</dd><dt>Future</dt><dd>'+value(result.after)+'</dd><dt>Change</dt><dd>'+
       (result.missing?'Insufficient data':impactDelta(result,metric)+(result.neutral&&result.delta!==0?' · below display cutoff':''))+
-      '</dd></dl><small>Directional SUMO segment · '+(peak?'entire peak period':'current 15-minute interval')+'. '+note+'</small>';
+      '</dd><dt>Speed · baseline / future</dt><dd>'+[observedBaseline.speed,observedFuture.speed].map(n=>n===null?'Unavailable':fmt(n,1)+' mph').join(' / ')+'</dd><dt>Entries · baseline / future</dt><dd>'+fmt(observedBaseline.entries)+' / '+fmt(observedFuture.entries)+'</dd><dt>Exposure · baseline / future</dt><dd>'+fmt(observedBaseline.exposure)+' / '+fmt(observedFuture.exposure)+' vehicle-seconds</dd></dl><small>Directional SUMO segment · '+(peak?'entire peak period':'current 15-minute interval')+'. '+note+' Exposure and entries are modeled measurements, not independent observations. Small exposure and queues can make comparisons unstable.</small>';
     box.querySelector('.close').onclick=()=>selectRoad(-1);
     return;
   }

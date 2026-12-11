@@ -1,0 +1,27 @@
+{
+  "scheduled": 119743,
+  "tripsChanged": 6121,
+  "origins": [
+    {
+      "old": "961214972",
+      "new": "508479355",
+      "trips": 1936
+    },
+    {
+      "old": "1030019486#1",
+      "new": "395251344",
+      "trips": 1502
+    },
+    {
+      "old": "95709755#1",
+      "new": "95709755#0",
+      "trips": 1497
+    },
+    {
+      "old": "417212312#1",
+      "new": "258988646",
+      "trips": 1186
+    }
+  ],
+  "note": "Exploratory physical insertion sensitivity. Not established as representative external demand."
+}
