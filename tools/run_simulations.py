@@ -1,7 +1,10 @@
 """Generate paired commute demand, run SUMO, and retain offline outputs."""
 import argparse
 import gc
+import gzip
+import hashlib
 from collections import Counter
+from pathlib import Path
 import json
 import math
 import random
@@ -273,8 +276,25 @@ def main():
     parser.add_argument('--expanded',action='store_true',help='Include two active City dashboard projects whose gross housing is treated as net only for a documented high case.')
     parser.add_argument('--network',choices=['region','expanded'],default='region',help='Use stable or expanded candidate SUMO network.')
     parser.add_argument('--diagnostic',action='store_true',help='Use the diagnostic no-trajectory configuration; results are not production playback data.')
+    parser.add_argument('--resume-prepared',action='store_true',help='Resume a previously saved expanded baseline demand without rebuilding zone assignments.')
     args=parser.parse_args()
     network='smoke' if args.smoke else args.network
+    prepared_path=WORK/'expanded-baseline-demand.json.gz'
+    def prepared_fingerprint():
+        files=[network_file('expanded'),PROCESSED/'commutes-expanded.json',ROOT/'simulation/gateways-expanded.json',ROOT/'tools/prepare_gateways.py',ROOT/'tools/run_simulations.py']
+        h=hashlib.sha256(json.dumps(CONFIG,sort_keys=True).encode())
+        for p in files:
+            with p.open('rb') as f:
+                while chunk:=f.read(1024*1024):h.update(chunk)
+        return h.hexdigest()
+    if args.resume_prepared:
+        if network!='expanded' or args.percent!=[0] or args.evening or args.expanded:parser.error('--resume-prepared requires expanded-network morning baseline only')
+        with gzip.open(prepared_path,'rt') as f:saved=json.load(f)
+        if saved['fingerprint']!=prepared_fingerprint():raise RuntimeError('Prepared demand inputs changed; regenerate demand before resuming')
+        rows=saved['rows'];print('Resuming saved baseline demand:',len(rows),'scheduled',flush=True)
+        cfg=CONFIG|({'sampleProbability':0.0,'sampleSeconds':15} if args.diagnostic else {})
+        simulate('expanded-am-0','expanded',rows,{'units':0,'occupied':0,'residents':0,'projects':[],'changes':{}},cfg,args.reuse_routes,PROCESSED/'regional-candidate')
+        return
     net,allowed=load_network(network)
     print(network,len(net.getEdges()),'strongly connected passenger edges',len(allowed),flush=True)
     if args.smoke:
@@ -294,6 +314,10 @@ def main():
     use_matched_gateways=args.matched_gateways or network=='expanded'
     baseline,zones=build_baseline(net,allowed,args.evening,use_matched_gateways,census_path,network)
     print('Baseline scheduled',len(baseline),'zones',len(zones),flush=True)
+    if network=='expanded' and not args.evening:
+        with gzip.open(str(prepared_path)+'.tmp','wt',compresslevel=6) as f:json.dump({'fingerprint':prepared_fingerprint(),'rows':baseline},f,separators=(',',':'))
+        Path(str(prepared_path)+'.tmp').replace(prepared_path)
+        print('Saved fingerprinted baseline demand:',prepared_path,flush=True)
     period='pm' if args.evening else 'am'
     output=PROCESSED/('regional-candidate' if network=='expanded' else 'high-fidelity' if args.refresh_trajectories or args.expanded else 'matched' if args.matched_gateways else '.')
     output.mkdir(exist_ok=True)

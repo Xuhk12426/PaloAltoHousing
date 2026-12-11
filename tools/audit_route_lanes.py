@@ -27,6 +27,15 @@ with gzip.open(a.network,'rb') as f:
   e.clear()
   while e.getprevious() is not None:del e.getparent()[0]
 missing_edges=ids-lanes.keys()
-bad={pair for pair in pairs if not any(x in lanes.get(pair[0],()) and y in lanes.get(pair[1],()) for x,y,_ in connections.get(pair,()))}
-result={'checkedRoutes':len(paths),'endpointMismatches':endpoint_errors,'edgesWithoutPassengerLane':len(missing_edges),'transitionsWithoutPassengerLanePair':len(bad),'affectedRoutes':sum(any(pair in bad for pair in zip(path,path[1:])) for path in paths),'sampleBadTransitions':[list(x) for x in sorted(bad)[:20]],'limitation':'Checks existence of passenger-permitted from/to lanes per network connection. Does not prove lane changes are feasible, inspect via-lane permissions, or establish completeness of mapped OSM restrictions.'}
+via_ids={via for cs in connections.values() for _,_,via in cs if via}
+permitted_vias=set()
+with gzip.open(a.network,'rb') as f:
+ for _,lane in etree.iterparse(f,events=['end'],huge_tree=True):
+  if lane.tag=='lane' and lane.get('id') in via_ids:
+   allow=lane.get('allow');deny=lane.get('disallow','').split()
+   if (not allow or 'passenger' in allow.split()) and 'passenger' not in deny and 'all' not in deny:permitted_vias.add(lane.get('id'))
+  lane.clear()
+  while lane.getparent() is not None and lane.getprevious() is not None:del lane.getparent()[0]
+bad={pair for pair in pairs if not any(x in lanes.get(pair[0],()) and y in lanes.get(pair[1],()) and (not via or via in permitted_vias) for x,y,via in connections.get(pair,()))}
+result={'checkedRoutes':len(paths),'endpointMismatches':endpoint_errors,'edgesWithoutPassengerLane':len(missing_edges),'transitionsWithoutPassengerLanePair':len(bad),'affectedRoutes':sum(any(pair in bad for pair in zip(path,path[1:])) for path in paths),'sampleBadTransitions':[list(x) for x in sorted(bad)[:20]],'limitation':'Checks existence of passenger-permitted from/to and via lanes per network connection. Does not prove lane changes are feasible or establish completeness of mapped OSM restrictions.'}
 open(a.output,'w').write(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2))
