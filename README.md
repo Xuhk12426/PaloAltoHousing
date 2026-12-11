@@ -1,3 +1,5 @@
+**[Open the live website](https://xuhk12426.github.io/PaloAltoHousing/)**
+
 # Palo Alto Housing
 
 An offline development atlas and regional SUMO scenario viewer for an Ethnic Studies assignment.
