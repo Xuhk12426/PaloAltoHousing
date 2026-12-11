@@ -26,9 +26,23 @@ with sync_playwright() as playwright:
         page.locator(".project-row").first.click()
         assert page.locator("#project-detail").is_visible()
         page.locator("#project-detail .close").click()
+        page.evaluate("document.querySelector('#show-vehicles').checked=false; document.querySelector('#show-vehicles').dispatchEvent(new Event('change',{bubbles:true}))")
         start = perf_counter()
         page.get_by_role("button", name="Traffic Simulation", exact=True).click()
+        page.wait_for_function("current?.intervals?.length>0 && baseline?.intervals?.length>0", timeout=45000)
+        assert not page.evaluate("current.trajectory?.some(frame=>frame?.length>0) || baseline.trajectory?.some(frame=>frame?.length>0)")
+        assert not any(".bin.gz" in url for url in requests), "hidden vehicles should not request trajectory chunks"
+        base_measure = page.evaluate("JSON.stringify({entries:baseline.intervals[0].entered.reduce((a,b)=>a+b,0),speed:baseline.intervals[0].speed.reduce((a,b)=>a+b,0),scheduled:baseline.metrics.scheduled,departed:baseline.metrics.departed})")
+        previous = page.evaluate("time")
+        page.locator("#play").click()
+        page.wait_for_function("(previous)=>time>previous+30", arg=previous)
+        assert page.evaluate("first.view.x===second.view.x && first.view.span===second.view.span")
+        page.locator("#play").click()
+        assert page.evaluate("JSON.stringify({entries:baseline.intervals[0].entered.reduce((a,b)=>a+b,0),speed:baseline.intervals[0].speed.reduce((a,b)=>a+b,0),scheduled:baseline.metrics.scheduled,departed:baseline.metrics.departed})") == base_measure
+        assert "Vehicle markers hidden" in page.locator("#vehicle-representation").inner_text()
+        page.locator('#show-vehicles').check()
         page.wait_for_function("current?.trajectory?.some(frame=>frame?.length>0)", timeout=45000)
+        assert page.evaluate("localStorage.getItem('paloaltohousing.showVehicles.v1')") == "true"
         traffic_ms = round(1000*(perf_counter()-start))
         page.locator('#mode [data-mode="swipe"]').click()
         page.locator("#swipe-divider").fill("35")
@@ -66,6 +80,9 @@ with sync_playwright() as playwright:
         if width in (1440, 390):
             page.screenshot(path=str(root/f"dist/hosted-palo-alto-{width}.png"))
         assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
+        page.reload()
+        page.wait_for_selector('.project-row')
+        assert page.locator('#show-vehicles').is_checked(), "vehicle visibility preference should survive reload"
         assert not errors, errors
         results.append(dict(viewport=[width,height], housingMs=housing_ms, trafficMs=traffic_ms,
                             playbackFps=round(median(fps),1), playbackQuality="Maximum",

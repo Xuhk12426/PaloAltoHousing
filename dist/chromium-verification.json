@@ -4,33 +4,33 @@
   "checks": [
     {
       "viewport": "1280x800",
-      "offlineLoadMs": 1314,
-      "medianCanvasRenderMs": 0.6000000014901161
+      "offlineLoadMs": 1653,
+      "medianCanvasRenderMs": 0.10000000149011612
     },
     {
       "viewport": "1366x768",
-      "offlineLoadMs": 770,
-      "medianCanvasRenderMs": 0.8999999985098839
+      "offlineLoadMs": 948,
+      "medianCanvasRenderMs": 0
     },
     {
       "viewport": "1440x900",
-      "offlineLoadMs": 1004,
-      "medianCanvasRenderMs": 1.2000000029802322
+      "offlineLoadMs": 1064,
+      "medianCanvasRenderMs": 0
     },
     {
       "viewport": "1920x1080",
-      "offlineLoadMs": 1903,
-      "medianCanvasRenderMs": 0.6999999992549419
+      "offlineLoadMs": 905,
+      "medianCanvasRenderMs": 0
     },
     {
       "viewport": "390x844",
-      "offlineLoadMs": 934,
-      "medianCanvasRenderMs": 0.8000000007450581
+      "offlineLoadMs": 869,
+      "medianCanvasRenderMs": 0
     },
     {
       "viewport": "844x390",
-      "offlineLoadMs": 866,
-      "medianCanvasRenderMs": 0.5
+      "offlineLoadMs": 1421,
+      "medianCanvasRenderMs": 0
     }
   ]
 }

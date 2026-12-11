@@ -4,6 +4,8 @@ An offline development atlas and regional SUMO scenario viewer for an Ethnic Stu
 
 `dist/site/index.html` is the hosted multi-file edition. It downloads scenario data only after Traffic Simulation is opened and fetches vehicle positions in five-minute chunks as playback advances. `dist/PaloAltoHousing.html` is a self-contained offline edition that opens directly from a file URL. It keeps the complete research and full-run traffic statistics; where needed it deterministically retains 1 in 40 captured trajectories and identifies that offline display coverage in the viewer. The hosted edition is the high-density presentation.
 
+The traffic controls include a persistent **Show vehicles** preference. Turning it off leaves SUMO road congestion colors, playback, statistics, and comparison maps active while skipping trajectory downloads and decoding. The same setting applies to both comparison views and is stored locally by the browser.
+
 ## Research scope
 
 The atlas combines Palo Alto’s November 2026 multifamily dashboard, public planning project map, individual applications and approved plans, Annual Progress Reports, the certified Housing Element, and City GIS. The dashboard reports 3,951 active units and 338 construction-complete units. The atlas matches 3,502 active units, or 88.6% of the dashboard total. The broader calendar-year APRs for 2023–2025 record 4,119 proposed homes in applications and 503 units issued occupancy certificates. These are separate milestone counts and use a different scope.

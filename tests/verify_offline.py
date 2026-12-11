@@ -80,8 +80,21 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
         if shots and width==1440:capture(page,f'{engine}-detail.png')
         result={'viewport':f'{width}x{height}','offlineLoadMs':initial_ms}
         if not housing_only:
+            page.evaluate("document.querySelector('#show-vehicles').checked=false; document.querySelector('#show-vehicles').dispatchEvent(new Event('change',{bubbles:true}))")
             page.locator('#locate-traffic').click()
+            page.wait_for_function('current?.intervals?.length > 0 && baseline?.intervals?.length > 0')
+            assert not page.evaluate('current.trajectory?.some(frame=>frame?.length>0) || baseline.trajectory?.some(frame=>frame?.length>0)')
+            assert 'Vehicle markers hidden' in page.locator('#vehicle-representation').inner_text()
+            hidden_stats=page.evaluate("JSON.stringify({metrics:current.metrics,entries:current.intervals[0].entered.reduce((a,b)=>a+b,0),speeds:current.intervals[0].speed.reduce((a,b)=>a+b,0)})")
+            before=page.evaluate('time')
+            page.locator('#play').click()
+            page.wait_for_function('(t)=>time>t',arg=before)
+            assert page.evaluate('first.view.x===second.view.x && first.view.span===second.view.span')
+            page.locator('#play').click()
+            assert page.evaluate("JSON.stringify({metrics:current.metrics,entries:current.intervals[0].entered.reduce((a,b)=>a+b,0),speeds:current.intervals[0].speed.reduce((a,b)=>a+b,0)})") == hidden_stats
+            page.locator('#show-vehicles').check()
             page.wait_for_function('current?.trajectory?.length > 1')
+            assert page.evaluate("localStorage.getItem('paloaltohousing.showVehicles.v1')==='true'")
             assert page.locator('#second-wrap').is_visible()
             assert page.locator('#traffic-data > table').count()==1
             assert page.evaluate('current.allocation.units > 0')
@@ -180,6 +193,10 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
         assert page.get_by_role('heading',name='Housing, work and distance').is_visible()
         assert page.locator('#methods a').count()>15
         assert page.locator('#methods').get_by_text('Audit all 54 mapped housing projects').count()==1
+        if not housing_only:
+            page.reload()
+            page.wait_for_selector('.project-row')
+            assert page.locator('#show-vehicles').is_checked(), 'vehicle visibility preference should survive a file:// reload'
         assert not errors,errors
         assert not network,network
         results.append(result)

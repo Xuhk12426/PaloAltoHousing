@@ -93,6 +93,7 @@
         <label>Time period<select id="period"></select></label>
         <label>Selected housing capacity<select id="scenario"></select></label>
         <label>Vehicle rendering<select id="quality"><option value="auto">Auto</option><option value="0.1">Low · 10%</option><option value="0.25">Medium · 25%</option><option value="0.5">High · 50%</option><option value="1">Maximum · 100%</option></select></label>
+        <label class="check"><input type="checkbox" id="show-vehicles" checked> Show vehicles</label>
         <div id="vehicle-representation" class="representation" aria-live="polite">Open Traffic Simulation to load captured vehicles.</div>
         <div id="mode" class="segments" aria-label="Map comparison mode">
           <button data-mode="single">Single Map</button><button data-mode="split" aria-pressed="true">Side-by-Side</button><button data-mode="swipe">Before/After Slider</button><button data-mode="diff">Difference</button>
@@ -568,8 +569,13 @@ let swapped=false,paloFocus=false,playbackFps=0;
 const pairedMode=()=>mode==='split'||mode==='swipe';
 let mode='split',current=null,baseline=null,second=null,generation=0,time=3600,playing=false,lastTime=0,mapLink=false,segment=-1;
 let qualityValue='auto',frameDisplayed=0,frameAvailable=0,autoQuality=1;
+const vehiclePreferenceKey='paloaltohousing.showVehicles.v1';
+let vehiclesVisible=true;
+try{vehiclesVisible=localStorage.getItem(vehiclePreferenceKey)!=='false'}catch{}
+$('show-vehicles').checked=vehiclesVisible;
 window.vehicleQuality=()=>qualityValue==='auto'?autoQuality:Number(qualityValue);
-window.vehicleFrameShown=(available,shown,fps,scenario,map)=>{if(map!==(pairedMode()&&!(mode==='split'&&swapped)?second:first))return;frameAvailable=available;frameDisplayed=shown;const frame=Math.max(0,Math.min((scenario?.frames||1)-1,Math.floor((time-(scenario?.first||0))/(scenario?.stride||1)))),known=scenario?.frameCounts?.[frame],capture=scenario?.captureProbability??.025,active=known??Math.round(available/capture),share=scenario?.trajectoryShare??1,effective=capture*share*window.vehicleQuality();$('vehicle-representation').textContent=`${fmt(scenario?.metrics.scheduled||0)} scheduled trips · ${fmt(scenario?.metrics.departed||0)} trips inserted total · ${fmt(active)} ${known===undefined?'estimated active vehicles':'active vehicles'} · ${fmt(frameAvailable)} trajectory records in frame · ${fmt(frameDisplayed)} shown in view · ${fmt(effective*100,2)}% effective display coverage`+(share<1?' · offline subset':capture<1?' · sampled SUMO recording':' · full capture')+(qualityValue==='auto'?' · Auto':'')+(playing&&playbackFps>0?` · ${fmt(playbackFps)} playback FPS`:'');};
+function representationText(){if(!vehiclesVisible){const s=current;$('vehicle-representation').textContent=`Vehicle markers hidden · ${fmt(s?.metrics.scheduled||0)} scheduled trips · road colors, playback and statistics remain active.`;return}if(mode==='diff'){$('vehicle-representation').textContent='Vehicle marks are hidden in Difference mode · road colors show modeled speed change · select Scenario or Compare to view the recorded vehicle positions.';return}if(!current){$('vehicle-representation').textContent='Open Traffic Simulation to load captured vehicles.';return}const s=current,frame=Math.max(0,Math.min((s.frames||1)-1,Math.floor((time-(s.first||0))/(s.stride||1)))),known=s.frameCounts?.[frame],capture=s.captureProbability??.025,active=known??(frameAvailable?Math.round(frameAvailable/capture):0),share=s.trajectoryShare??1,effective=capture*share*window.vehicleQuality();$('vehicle-representation').textContent=`${fmt(s.metrics.scheduled||0)} scheduled trips · ${fmt(s.metrics.departed||0)} trips inserted total · ${fmt(active)} ${known===undefined?'estimated active vehicles':'active vehicles'} · ${fmt(frameAvailable)} trajectory records in frame · ${fmt(frameDisplayed)} shown in view · ${fmt(effective*100,2)}% effective display coverage`+(share<1?' · offline subset':capture<1?' · sampled SUMO recording':' · full capture')+(qualityValue==='auto'?' · Auto':'')+(playing&&playbackFps>0?` · ${fmt(playbackFps)} playback FPS`:'')}
+window.vehicleFrameShown=(available,shown,fps,scenario,map)=>{if(map!==(pairedMode()&&!(mode==='split'&&swapped)?second:first))return;frameAvailable=available;frameDisplayed=shown;const estimate=Number.isFinite(fps)?fps:0;if(estimate)playbackFps=playbackFps||estimate;representationText()};
 function sync(from,to,v){
   if(!pairedMode()||mapLink||!to)return;
   mapLink=true;to.move(v,false);mapLink=false;
@@ -588,20 +594,21 @@ async function decodeFrameBytes(buffer,version){
   return frames;
 }
 async function loadChunk(s,index){
-  if(!s.fcdChunks||index<0||index>=s.fcdChunks.length||s.chunkReady?.[index])return;
+  if(!vehiclesVisible||!s.fcdChunks||index<0||index>=s.fcdChunks.length||s.chunkReady?.[index])return;
   s.chunkReady??=[];s.chunkReady[index]=true;
-  try{const response=await fetch(s.fcdChunks[index].url);if(!response.ok)throw new Error('Trajectory chunk unavailable');const compressed=await response.arrayBuffer();const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));const frames=await decodeFrameBytes(await new Response(stream).arrayBuffer(),s.formatVersion);s.trajectory??=new Array(s.frames);frames.forEach((frame,i)=>s.trajectory[s.fcdChunks[index].first+i]=frame);for(let i=0;i<s.fcdChunks.length;i++)if(Math.abs(i-index)>1&&s.chunkReady[i]){const firstFrame=s.fcdChunks[i].first;for(let j=firstFrame;j<firstFrame+s.fcdChunks[i].count;j++)s.trajectory[j]=undefined;s.chunkReady[i]=false}first.schedule();second.schedule()}catch(error){s.chunkReady[index]=false;throw error}
+  try{const response=await fetch(s.fcdChunks[index].url);if(!response.ok)throw new Error('Trajectory chunk unavailable');const compressed=await response.arrayBuffer();const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));const frames=await decodeFrameBytes(await new Response(stream).arrayBuffer(),s.formatVersion);if(!vehiclesVisible){s.chunkReady[index]=false;return}s.trajectory??=new Array(s.frames);frames.forEach((frame,i)=>s.trajectory[s.fcdChunks[index].first+i]=frame);for(let i=0;i<s.fcdChunks.length;i++)if(Math.abs(i-index)>1&&s.chunkReady[i]){const firstFrame=s.fcdChunks[i].first;for(let j=firstFrame;j<firstFrame+s.fcdChunks[i].count;j++)s.trajectory[j]=undefined;s.chunkReady[i]=false}first.schedule();second.schedule()}catch(error){s.chunkReady[index]=false;throw error}
 }
-function releaseTrajectory(s){if(s?.fcdChunks){s.trajectory=new Array(s.frames);s.chunkReady=[]}}
+function releaseTrajectory(s){if(s?.fcdChunks){s.trajectory=new Array(s.frames);s.chunkReady=[]}else if(s?.fcd){s.trajectory=undefined;s.inlineReady=null}}
+async function loadInlineTrajectory(s){if(!vehiclesVisible||!s?.fcd||s.trajectory?.some(Boolean))return;if(s.inlineReady)return s.inlineReady;s.inlineReady=(async()=>{const f=await unpack(s.fcd);const frames=await decodeFrameBytes(f.buffer,s.formatVersion);if(!vehiclesVisible){s.inlineReady=null;return}if(frames.length!==s.frames)throw new Error('Trajectory frame count mismatch');s.trajectory=frames;s.frameCounts=frames.map(frame=>frame.length/3);first.schedule();second.schedule()})();return s.inlineReady}
 async function load(s){
   if(s.ready)return s.ready;
   s.ready=(async()=>{
     if(s.asset){const response=await fetch(s.asset);if(!response.ok)throw new Error('Scenario data unavailable');const compressed=await response.arrayBuffer();const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));Object.assign(s,JSON.parse(await new Response(stream).text()))}
     s.formatVersion??=1;s.edgeFormatVersion??=1;
-    const [f,e]=await Promise.all([s.fcd?unpack(s.fcd):Promise.resolve(null),unpack(s.edgeData)]);
+    const e=await unpack(s.edgeData);
     if(s.formatVersion!==1&&s.formatVersion!==2)throw new Error('Unsupported trajectory format '+s.formatVersion);
-    let frames=[],frameCounts=[];
-    if(f){frames=await decodeFrameBytes(f.buffer,s.formatVersion);frameCounts=frames.map(f=>f.length/3)}else {frames=new Array(s.frames);frameCounts=s.frameCounts||[];s.trajectory=frames;s.chunkReady=[]}
+    let frameCounts=s.frameCounts||[];
+    if(!s.fcdChunks){s.trajectory=undefined;s.chunkReady=[]}
     const intervals=[];
     let offset=0;
     for(const start of s.times){
@@ -616,7 +623,7 @@ async function load(s){
       }
       intervals.push({start,speed,seconds,entered,departed});
     }
-    Object.assign(s,{trajectory:s.trajectory||frames,frameCounts:s.frameCounts||frameCounts,intervals});
+    Object.assign(s,{frameCounts:s.frameCounts||frameCounts,intervals});
   })();
   return s.ready;
 }
@@ -652,6 +659,7 @@ $('period').onchange=()=>{scenarioOptions();setScenario()};
 $('scenario').onchange=setScenario;
 $('overlay').onchange=updateTrafficMaps;
 $('quality').onchange=()=>{qualityValue=$('quality').value;updateTrafficMaps()};
+$('show-vehicles').onchange=()=>{vehiclesVisible=$('show-vehicles').checked;try{localStorage.setItem(vehiclePreferenceKey,String(vehiclesVisible))}catch{}if(!vehiclesVisible)for(const item of scenarios)releaseTrajectory(item);representationText();updateTrafficMaps()};
 $('mode').onclick=e=>{
   const button=e.target.closest('button[data-mode]');if(!button)return;
   mode=button.dataset.mode;
@@ -696,10 +704,12 @@ function updateTrafficMaps(){
     const measurement=intervalAt(s);
     const other=diff?intervalAt(baseline):null;
     if(prev!==measurement||map.difference!==diff||other!==map.comparison)map.invalidate();
+    const showFrames=vehiclesVisible&&!diff&&mode!=='diff';
     const frameIndex=Math.max(0,Math.min(s.frames-1,Math.floor((time-s.first)/s.stride))),chunkIndex=Math.floor(frameIndex/(s.chunkFrameCount||60));
-    if(s.fcdChunks){loadChunk(s,chunkIndex).catch(error=>{$('vehicle-representation').textContent='Vehicle playback data failed to load. Check the connection and reload this scenario.'});if(s.fcdChunks[chunkIndex+1])loadChunk(s,chunkIndex+1).catch(()=>{})}
+    if(showFrames&&s.fcdChunks){loadChunk(s,chunkIndex).catch(error=>{$('vehicle-representation').textContent='Vehicle playback data failed to load. Check the connection and reload this scenario.'});if(s.fcdChunks[chunkIndex+1])loadChunk(s,chunkIndex+1).catch(()=>{})}
+    if(showFrames&&s.fcd&&!s.fcdChunks)loadInlineTrajectory(s).catch(error=>{$('vehicle-representation').textContent='Vehicle playback data failed to decode in this browser.'});
     Object.assign(map,{traffic:measurement,comparison:other,difference:diff,selected:selected?.id,markers:mark(s),
-      frames:{list:s.trajectory,pos:(time-s.first)/s.stride,network:D.network,scenario:s}});
+      frames:showFrames?{list:s.trajectory||[],pos:(time-s.first)/s.stride,network:D.network,scenario:s}:null});
     tag.textContent=diff?'Scenario minus existing housing':label(s);
     map.schedule();
   }
@@ -714,7 +724,7 @@ function updateTrafficMaps(){
     '<strong>Future speed change vs. road limit · pp</strong>'+[['Slower ≥15',0],['Slower 5–15',1],['Within ±5',2],['Faster 5–15',3],['Faster ≥15',4]].map(([t,k])=>'<span>'+dot(DIFF_COLORS[k])+t+'</span>').join('')+'<small>Neutral if either 15-minute segment has fewer than 5 measured entries or starts.</small>':
     '<strong>15-minute speed vs. road limit</strong>'+[['Free flow',0],['Moderate',1],['Significant',2],['Severe',3]].map(([t,k])=>'<span>'+dot(SPEED_COLORS[k])+t+'</span>').join('');
   }
-  if(mode==='diff')$('vehicle-representation').textContent='Vehicle marks are hidden in Difference mode · road colors show modeled speed change · select Scenario or Compare to view the recorded vehicle positions.';
+  representationText();
   const bin=current?intervalAt(current).start:-1;
   if(segment>=0&&lastRoadBin!==bin)selectRoad(segment);
   lastRoadBin=bin;
