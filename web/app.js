@@ -145,6 +145,7 @@ async function load(s){
     s.formatVersion??=1;s.edgeFormatVersion??=1;
     const e=await unpack(s.edgeData);
     if(s.formatVersion!==1&&s.formatVersion!==2)throw new Error('Unsupported trajectory format '+s.formatVersion);
+    if(s.edgeFormatVersion!==1&&s.edgeFormatVersion!==2&&s.edgeFormatVersion!==3)throw new Error('Unsupported edge measurement format '+s.edgeFormatVersion);
     let frameCounts=s.frameCounts||[];
     if(!s.fcdChunks){s.trajectory=undefined;s.chunkReady=[]}
     const intervals=[];
@@ -152,11 +153,12 @@ async function load(s){
     for(const start of s.times){
       const speed=new Uint16Array(roads.length),seconds=new Uint32Array(roads.length);
       const entered=new Uint32Array(roads.length),departed=new Uint32Array(roads.length);
-      const n=e.getUint16(offset,true);offset+=2;
-      for(let i=0;i<n;i++,offset+=(s.edgeFormatVersion===2?16:10)){
-        const id=e.getUint16(offset,true);
+      const n=s.edgeFormatVersion===3?e.getUint32(offset,true):e.getUint16(offset,true);offset+=s.edgeFormatVersion===3?4:2;
+      for(let i=0;i<n;i++,offset+=(s.edgeFormatVersion===3?18:s.edgeFormatVersion===2?16:10)){
+        const id=s.edgeFormatVersion===3?e.getUint32(offset,true):e.getUint16(offset,true);
         if(id>=roads.length)throw new Error('Corrupt edge index');
-        if(s.edgeFormatVersion===2){seconds[id]=e.getUint32(offset+2,true);speed[id]=e.getUint16(offset+6,true);entered[id]=e.getUint32(offset+8,true);departed[id]=e.getUint32(offset+12,true)}
+        if(s.edgeFormatVersion===3){seconds[id]=e.getUint32(offset+4,true);speed[id]=e.getUint16(offset+8,true);entered[id]=e.getUint32(offset+10,true);departed[id]=e.getUint32(offset+14,true)}
+        else if(s.edgeFormatVersion===2){seconds[id]=e.getUint32(offset+2,true);speed[id]=e.getUint16(offset+6,true);entered[id]=e.getUint32(offset+8,true);departed[id]=e.getUint32(offset+12,true)}
         else {seconds[id]=e.getUint16(offset+2,true);speed[id]=e.getUint16(offset+4,true);entered[id]=e.getUint16(offset+6,true);departed[id]=e.getUint16(offset+8,true)}
       }
       intervals.push({start,speed,seconds,entered,departed});
@@ -248,15 +250,18 @@ function impactValue(scenario,id,peak,interval){
 }
 function impactResult(id,base,future,peak,metric,threshold){
   const a=impactValue(baseline,id,peak,base),b=impactValue(current,id,peak,future);
+  const bins=scenario=>peak?scenario.intervals:[intervalAt(scenario)];
+  const exposureFloor=(scenario,value)=>20*bins(scenario).filter(bin=>bin.seconds[id]>0).length;
+  const usable=(scenario,value)=>value.exposure>=exposureFloor(scenario,value)&&value.entries+value.starts>=5;
   let before=a.speed,after=b.speed;
   if(metric==='travel'){before=a.travel;after=b.travel}
-  if(metric==='volume'){before=a.entries;after=b.entries}
+  if(metric==='volume'){before=a.entries+a.starts;after=b.entries+b.starts}
   if(before===null||after===null||(metric==='percent'&&before<=0)||
-    (metric==='volume'?!a.exposure||!b.exposure||Math.max(before,after)<5:a.entries+a.starts<5||b.entries+b.starts<5))return {before,after,missing:true};
+    !usable(baseline,a)||!usable(current,b))return {before,after,missing:true,a,b};
   const delta=metric==='percent'?100*(after-before)/before:after-before;
   const benefit=metric==='volume'||metric==='travel'?-delta:delta;
   const neutral=metric==='volume'?delta===0:Math.abs(b.speed-a.speed)<threshold;
-  return {before,after,delta,benefit,neutral};
+  return {before,after,delta,benefit,neutral,a,b};
 }
 function impactDelta(result,metric){
   const d=result.delta;
@@ -369,11 +374,11 @@ function selectRoad(id){
     const {metric,peak,results}=impactState,result=results[id];
     const unit=metric==='percent'?'mph':impactScales[metric][1];
     const value=n=>n===null?'Unavailable':fmt(n,metric==='volume'?0:2)+' '+unit;
-    const note=metric==='travel'?'Estimated from segment length and exposure-weighted speed.':metric==='volume'?'Directional entries, excluding vehicles that start on this segment.':'Speed weighted by vehicle exposure.';
+    const note=metric==='travel'?'Estimated from segment length and exposure-weighted speed.':metric==='volume'?'Directional edge entries plus vehicles that start on this segment.':'Speed weighted by vehicle exposure.';
     box.innerHTML='<button class="close" aria-label="Close road information">×</button><strong>'+safe(r.name||'Unnamed simulated road')+
       '</strong><dl><dt>Baseline</dt><dd>'+value(result.before)+'</dd><dt>Future</dt><dd>'+value(result.after)+'</dd><dt>Change</dt><dd>'+
       (result.missing?'Insufficient data':impactDelta(result,metric)+(result.neutral&&result.delta!==0?' · below display cutoff':''))+
-      '</dd></dl><small>Directional SUMO segment · '+(peak?'entire peak period':'current 15-minute interval')+'. '+note+'</small>';
+      '</dd><dt>Vehicle exposure</dt><dd>'+fmt(result.a?.exposure||0)+' s baseline · '+fmt(result.b?.exposure||0)+' s future</dd><dt>Entries + starts</dt><dd>'+fmt((result.a?.entries||0)+(result.a?.starts||0))+' baseline · '+fmt((result.b?.entries||0)+(result.b?.starts||0))+' future</dd></dl><small>Directional SUMO segment · '+(peak?'entire peak period':'current 15-minute interval')+'. '+note+' Comparisons require at least five recorded entries/starts and enough vehicle-seconds to keep rounded-exposure error at or below 2.5%; this is a measurement screen, not a confidence interval.</small>';
     box.querySelector('.close').onclick=()=>selectRoad(-1);
     return;
   }

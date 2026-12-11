@@ -23,9 +23,10 @@ def complete(path):
         f.seek(max(path.stat().st_size-20,0))
         return f.read().strip().endswith(b'</routes>')
 
-def cache_routes(path, net, sorted_rows, seed, run):
+def cache_routes(path, net, sorted_rows, seed, run, compatible_sources=None):
     pairs={}
-    for name in ('am-0','am-100','pm-0','matched-am-0','matched-am-100','matched-pm-0'):
+    sources=compatible_sources or ('am-0','am-100','pm-0','matched-am-0','matched-am-100','matched-pm-0')
+    for name in sources:
         source=path.parent/name/'routes.xml'
         if source!=path/'routes.xml' and complete(source):
             pairs.update(parse_routes(source))

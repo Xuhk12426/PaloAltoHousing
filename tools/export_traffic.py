@@ -17,9 +17,15 @@ from acquire_data import ROOT
 PROCESSED=ROOT/'data/processed'
 ORIGIN=(-122.40,37.15)
 SCALE=85000
+EXPANDED_ORIGIN=(-122.45,37.12)
+EXPANDED_SCALE=75000
 
-def point(x,y):
-    return [round((x-ORIGIN[0])*SCALE),round((y-ORIGIN[1])*SCALE)]
+def coordinate_system(network_name='region'):
+    return (EXPANDED_ORIGIN,EXPANDED_SCALE) if network_name=='expanded' else (ORIGIN,SCALE)
+
+def point(x,y,network_name='region'):
+    origin,scale=coordinate_system(network_name)
+    return [round((x-origin[0])*scale),round((y-origin[1])*scale)]
 
 def put(path,data):
     temp=path.with_suffix('.tmp')
@@ -29,10 +35,11 @@ def put(path,data):
 def pack(raw):
     return base64.b64encode(gzip.compress(raw,compresslevel=6,mtime=0)).decode()
 
-def run_fingerprint(cfg,allocation,requested,network_path,route_path):
+def run_fingerprint(cfg,allocation,requested,network_path,route_path,coordinate_origin=ORIGIN,coordinate_scale=SCALE):
     def digest(path):
         with open(path,'rb') as handle:return hashlib.file_digest(handle,'sha256').hexdigest()
-    signature={'config':cfg,'allocation':allocation,'requestedTrips':requested,'formatVersion':2,
+    signature={'config':cfg,'allocation':allocation,'requestedTrips':requested,'formatVersion':2,'edgeFormatVersion':3,
+        'coordinateOrigin':coordinate_origin,'coordinateScale':coordinate_scale,
         'networkSha256':digest(network_path),'routesSha256':digest(route_path)}
     return hashlib.sha256(json.dumps(signature,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
@@ -48,13 +55,14 @@ def names_from_osm(path):
     return names
 
 def export_network(net,name):
-    path=PROCESSED/('network.json' if name=='region' else 'smoke-network.json')
+    path=PROCESSED/('network.json' if name=='region' else f'{name}-network.json')
     names=names_from_osm(ROOT/f'simulation/work/{name}.osm')
     classes=['residential','tertiary','secondary','primary','trunk','motorway']
     labels=[]
     table={}
     out=[]
     ids=[]
+    origin,scale=coordinate_system(name)
     for e in net.getEdges():
         if not e.allows('passenger'): continue
         id=e.getID()
@@ -67,15 +75,16 @@ def export_network(net,name):
             table[name_key]=len(labels)
             labels.append(name_key)
         cls=e.getType().split('.')[-1].removesuffix('_link')
-        coords=[v for p in e.getShape() for v in point(*net.convertXY2LonLat(*p))]
+        coords=[v for p in e.getShape() for v in point(*net.convertXY2LonLat(*p),name)]
         if len(coords)<4: continue
         out.append([table[name_key],classes.index(cls) if cls in classes else 0,round(e.getSpeed()*3.6),round(e.getLength()),coords])
         ids.append(id)
-    put(path,{'origin':ORIGIN,'scale':SCALE,'names':labels,'edges':out})
+    put(path,{'origin':origin,'scale':scale,'names':labels,'edges':out})
     put(ROOT/f'simulation/work/{name}-edge-ids.json',ids)
 
-def export_run(path,allocation,cfg,requested,elapsed,output_dir=None):
-    prefix='smoke' if path.name=='smoke' else 'region'
+def export_run(path,allocation,cfg,requested,elapsed,output_dir=None,network_name=None):
+    prefix=network_name or ('smoke' if path.name=='smoke' else 'region')
+    origin,scale=coordinate_system(prefix)
     index={i:n for n,i in enumerate(json.loads((path.parent/f'{prefix}-edge-ids.json').read_text()))}
     sampled={}
     binary=bytearray()
@@ -87,7 +96,7 @@ def export_run(path,allocation,cfg,requested,elapsed,output_dir=None):
             if cfg['warmup']<=t<=cfg['windowEnd']:
                 frame=[]
                 for v in el:
-                    x,y=point(float(v.get('x')),float(v.get('y')))
+                    x,y=point(float(v.get('x')),float(v.get('y')),prefix)
                     if 0<=x<=65535 and 0<=y<=65535:
                         id=sampled.setdefault(v.get('id'),len(sampled))
                         frame.append((id,x,y))
@@ -120,13 +129,13 @@ def export_run(path,allocation,cfg,requested,elapsed,output_dir=None):
             # Keep throughput and speed wherever SUMO measured a positive vehicle exposure.
             if seconds>0:
                 rows.append((id,round(seconds),max(0,round(speed*36)),entered,departed))
-        if len(rows)>65535: raise OverflowError('edge record count exceeds uint16')
+        if len(rows)>0xffffffff: raise OverflowError('edge record count exceeds uint32')
         for edge_id,seconds,speed,entered,departed in rows:
-            if not 0<=edge_id<=65535: raise OverflowError(f'edge index out of range: {edge_id}')
+            if not 0<=edge_id<=0xffffffff: raise OverflowError(f'edge index out of range: {edge_id}')
             if not 0<=seconds<=0xffffffff or not 0<=speed<=65535 or not 0<=entered<=0xffffffff or not 0<=departed<=0xffffffff:
                 raise OverflowError(f'edge metric out of range: {(edge_id,seconds,speed,entered,departed)}')
-        edge_data.extend(struct.pack('<H',len(rows)))
-        for row in rows:edge_data.extend(struct.pack('<HIHII',*row))
+        edge_data.extend(struct.pack('<I',len(rows)))
+        for row in rows:edge_data.extend(struct.pack('<IIHII',*row))
         intervals.append(int(float(el.get('begin'))))
         el.clear()
     completed=running=0
@@ -147,10 +156,12 @@ def export_run(path,allocation,cfg,requested,elapsed,output_dir=None):
     teleports=len(re.findall('Teleporting vehicle',teleport_log))
     router_log=(path/'router.log').read_text()
     router_count=sum(1 for _,e in ET.iterparse(path/'routes.xml',events=['end']) if e.tag=='vehicle')
-    fingerprint=run_fingerprint(cfg,allocation,requested,path.parent/f'{prefix}.net.xml',path/'routes.xml')
+    network_path=path.parent/f'{prefix}.net.xml'
+    if not network_path.exists(): network_path=path.parent/f'{prefix}.net.xml.gz'
+    fingerprint=run_fingerprint(cfg,allocation,requested,network_path,path/'routes.xml',origin,scale)
     result={'id':path.name.removeprefix('matched-'),'sourceFingerprint':fingerprint,
         'gatewayMethod':'reference-matched' if path.name.startswith('matched-') else 'nearest directional','allocation':allocation,'first':cfg['warmup'],'last':cfg['windowEnd'],
-        'formatVersion':2,'edgeFormatVersion':2,'coordinateScale':SCALE,'coordinateOrigin':ORIGIN,'frameCounts':frame_counts,
+        'formatVersion':2,'edgeFormatVersion':3,'coordinateScale':scale,'coordinateOrigin':origin,'frameCounts':frame_counts,
         'uniqueCapturedVehicles':len(sampled),'discardedPositions':discarded_positions,
         'captureProbability':cfg['sampleProbability'],'interval':cfg['interval'],'times':intervals,'stride':cfg['sampleSeconds'],'frames':frames,
         'fcd':pack(binary),'edgeData':pack(edge_data),

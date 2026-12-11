@@ -1,0 +1,27 @@
+{
+  "routed": 119648,
+  "inserted": 97509,
+  "arrived": 65360,
+  "unfinished": 32149,
+  "neverInserted": 22139,
+  "meanCompletedTripMinutes": 22.308723225214198,
+  "lastSummary": {
+    "time": "9840.00",
+    "loaded": "119648",
+    "inserted": "97437",
+    "running": "32164",
+    "waiting": "22211",
+    "ended": "65273",
+    "arrived": "65273",
+    "collisions": "0",
+    "teleports": "576",
+    "halting": "1891",
+    "stopped": "0",
+    "meanWaitingTime": "171.23",
+    "meanTravelTime": "1334.44",
+    "meanSpeed": "14.85",
+    "meanSpeedRelative": "0.60",
+    "discarded": "0",
+    "duration": "3"
+  }
+}

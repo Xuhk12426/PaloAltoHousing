@@ -13,6 +13,7 @@ from shapely import STRtree
 ROOT=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser()
 parser.add_argument('--matched-gateways',action='store_true')
+parser.add_argument('--expanded',action='store_true')
 args=parser.parse_args()
 DATA=ROOT/'data/processed'
 def load(p):return json.loads(p.read_text())
@@ -33,20 +34,30 @@ for p in projects:
     assert p['scenarioUnits'] in (0,p['net']) or (p['id']=='ac3c4501' and p['scenarioUnits']==129 and p['net']==130) or (p.get('scenarioGroup')=='expanded-gross-as-net-estimate' and p['scenarioUnits']<=p['gross'])
     assert all(a['url'].startswith('https://') for a in p['links'])
     assert boundary.buffer(.00045).covers(Point(p['coordinates'])),p['name']
-n=load(DATA/'network.json')
-assert len(n['edges'])>10000 and len(n['edges'])<65536
-for s in load(ROOT/'research/corridors.json'):
-    assert all(n['names'][n['edges'][i][0]]==s['route'] for i in s['edges']),s
+n=load(DATA/('expanded-network.json' if args.expanded else 'network.json'))
+assert len(n['edges'])>10000 and len(n['edges'])<2**32
+if not args.expanded:
+    assert len(n['edges'])<65536
+    for s in load(ROOT/'research/corridors.json'):
+        assert all(n['names'][n['edges'][i][0]]==s['route'] for i in s['edges']),s
 def line_shape(row):
     xy=row[-1]
     lon,lat=n['origin']
     s=n['scale']
     return LineString([(lon+x/s,lat+y/s) for x,y in zip(xy[::2],xy[1::2])])
+if args.expanded:
+    coords=[(x,y) for e in n['edges'] for x,y in zip(e[-1][::2],e[-1][1::2])]
+    west=min(n['origin'][0]+x/n['scale'] for x,y in coords)-.005
+    east=max(n['origin'][0]+x/n['scale'] for x,y in coords)+.005
+    south=min(n['origin'][1]+y/n['scale'] for x,y in coords)-.005
+    north=max(n['origin'][1]+y/n['scale'] for x,y in coords)+.005
+else:
+    west,east,south,north=-122.30,-121.83,37.24,37.58
 tree=STRtree([line_shape(e) for e in n['edges']])
 report={}
 release=load(ROOT/'simulation/release.json')
-directories=[DATA/('matched' if args.matched_gateways else release['scenarioDirectory'])]
-if not args.matched_gateways and (DATA/'high-fidelity').exists():directories.append(DATA/'high-fidelity')
+directories=[DATA/'regional-candidate'] if args.expanded else [DATA/('matched' if args.matched_gateways else release['scenarioDirectory'])]
+if not args.expanded and not args.matched_gateways and (DATA/'high-fidelity').exists():directories.append(DATA/'high-fidelity')
 for directory in directories:
  for p in sorted(directory.glob('*.json')):
     if not re.fullmatch(r'(am|pm)-(?:expanded-)?\d+\.json',p.name):continue
@@ -65,8 +76,8 @@ for directory in directories:
         fmt='<IHH' if version==2 else '<HHH'
         for j,(ident,x,y) in enumerate(struct.iter_unpack(fmt,buf[offset:offset+size*width])):
             assert ident>last
-            assert -122.30<=n['origin'][0]+x/n['scale']<=-121.83
-            assert 37.24<=n['origin'][1]+y/n['scale']<=37.58
+            assert west<=n['origin'][0]+x/n['scale']<=east
+            assert south<=n['origin'][1]+y/n['scale']<=north
             if j==0:
                 pos=Point(n['origin'][0]+x/n['scale'],n['origin'][1]+y/n['scale'])
                 distances.append(tree.geometries[tree.nearest(pos)].distance(pos)*95000)
@@ -77,9 +88,11 @@ for directory in directories:
     measures=gzip.decompress(base64.b64decode(run['edgeData']))
     offset=0
     for _ in run['times']:
-        size=struct.unpack_from('<H',measures,offset)[0];offset+=2
-        edge_v=run.get('edgeFormatVersion',1);edge_size=16 if edge_v==2 else 10
-        edge_fmt='<HIHII' if edge_v==2 else '<HHHHH'
+        edge_v=run.get('edgeFormatVersion',1)
+        size=struct.unpack_from('<I' if edge_v==3 else '<H',measures,offset)[0]
+        offset+=4 if edge_v==3 else 2
+        edge_size=18 if edge_v==3 else 16 if edge_v==2 else 10
+        edge_fmt='<IIHII' if edge_v==3 else '<HIHII' if edge_v==2 else '<HHHHH'
         for ident,seconds,speed,entered,departed in struct.iter_unpack(edge_fmt,measures[offset:offset+size*edge_size]):
             assert ident<len(n['edges']) and speed<2500
         offset+=size*edge_size

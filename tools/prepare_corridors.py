@@ -6,10 +6,12 @@ from acquire_data import ROOT
 PROCESSED=ROOT/'data/processed'
 def aggregate(run,corridors,edge_count):
     data=gzip.decompress(base64.b64decode(run['edgeData']));version=run.get('edgeFormatVersion',1)
-    width=16 if version==2 else 10;fmt='<HIHII' if version==2 else '<HHHHH';offset=0
+    width=18 if version==3 else 16 if version==2 else 10
+    fmt='<IIHII' if version==3 else '<HIHII' if version==2 else '<HHHHH';offset=0
     wanted=[set(c['edges']) for c in corridors];totals=[{'time':0,'meters':0,'entries':0} for _ in corridors]
     for _ in run['times']:
-        count=struct.unpack_from('<H',data,offset)[0];offset+=2
+        count=struct.unpack_from('<I' if version==3 else '<H',data,offset)[0]
+        offset+=4 if version==3 else 2
         for _ in range(count):
             edge,seconds,speed,entered,departed=struct.unpack_from(fmt,data,offset);offset+=width
             assert edge<edge_count

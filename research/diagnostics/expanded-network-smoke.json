@@ -1,0 +1,57 @@
+{
+  "type": "bounded network/routing smoke test; not a peak-traffic validation",
+  "date": "2026-12-11",
+  "sumoVersion": "1.29.0",
+  "network": {
+    "file": "simulation/work/expanded.net.xml.gz",
+    "compressedSha256": "4c630d6ddb7d885b345bd4ccd4fa787760778b1c5734656e54b00996689f879e",
+    "passengerDirectedEdges": 167669,
+    "largestStrongComponentEdges": 166849,
+    "boundsWsen": [
+      -122.4263263693,
+      37.1571834869,
+      -121.6696325745,
+      37.6531077277
+    ]
+  },
+  "demand": {
+    "ODPairsSelected": 250,
+    "selection": "largest 250 aggregated LODES OD rows",
+    "scheduled": 250,
+    "routesGenerated": 250,
+    "routingFailures": 0,
+    "departureRangeSeconds": [
+      0,
+      498
+    ]
+  },
+  "simulation": {
+    "durationSeconds": 900,
+    "inserted": 250,
+    "arrivedByFinalTripInfo": 48,
+    "unfinishedOrVaporizedAtStop": 202,
+    "teleportsAtLastRecordedSummaryStep": 0,
+    "lastSummaryTimeSeconds": 840.0,
+    "finalSummary": {
+      "time": "840.00",
+      "loaded": "250",
+      "inserted": "250",
+      "running": "211",
+      "waiting": "0",
+      "ended": "39",
+      "arrived": "39",
+      "collisions": "0",
+      "teleports": "0",
+      "halting": "3",
+      "stopped": "0",
+      "meanWaitingTime": "0.00",
+      "meanTravelTime": "389.82",
+      "meanSpeed": "23.97",
+      "meanSpeedRelative": "0.87",
+      "discarded": "0",
+      "duration": "0"
+    },
+    "FCD": "disabled"
+  },
+  "limitations": "Only a deliberately bounded 250-OD smoke test. It verifies that selected paths can route and vehicles can insert. The 211 unfinished trips reflect the 900-second horizon and long regional routes; this cannot assess peak insertion backlog, queue behavior, capacity, speeds or calibration. It is not suitable for the public scenario."
+}

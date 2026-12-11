@@ -1,5 +1,6 @@
 """Generate paired commute demand, run SUMO, and retain offline outputs."""
 import argparse
+import gc
 from collections import Counter
 import json
 import math
@@ -14,7 +15,7 @@ from scipy.sparse.csgraph import connected_components
 from sumolib import net as sumonet
 from acquire_data import ROOT
 from prepare_network import WORK
-from export_traffic import export_run, export_network,run_fingerprint
+from export_traffic import export_run, export_network,run_fingerprint,coordinate_system
 from route_cache import cache_routes, complete
 from prepare_gateways import verified_portals
 
@@ -27,8 +28,18 @@ PORTALS={
  'SW': [(-122.036,37.285,85),(-122.049,37.294,85),(-122.083,37.303,280),(-122.094,37.306,280),(-122.107,37.302,85)],
 }
 
+def network_file(name):
+    compressed=WORK/f'{name}.net.xml.gz'
+    return compressed if compressed.exists() else WORK/f'{name}.net.xml'
+PORTALS_EXPANDED={
+ 'NW':[(-122.265,37.625,101),(-122.342,37.600,280),(-122.366,37.520,84)],
+ 'NE':[(-122.038,37.632,880),(-121.958,37.566,680),(-121.886,37.604,84)],
+ 'SE':[(-121.866,37.177,101),(-121.861,37.181,87),(-121.864,37.176,85)],
+ 'SW':[(-122.370,37.236,280),(-122.002,37.173,85),(-121.905,37.178,17)]
+}
+
 def load_network(name):
-    net=sumonet.readNet(str(WORK/f'{name}.net.xml'),withInternal=False)
+    net=sumonet.readNet(str(network_file(name)),withInternal=False)
     edges=[e for e in net.getEdges() if e.allows('passenger')]
     ids={e.getID():i for i,e in enumerate(edges)}
     links=[(i,ids[b.getID()]) for i,e in enumerate(edges) for b,connections in e.getOutgoing().items()
@@ -39,7 +50,7 @@ def load_network(name):
     main=np.bincount(components).argmax()
     return net,{e.getID() for e,c in zip(edges,components) if c==main}
 
-def nearby(net, allowed, lon,lat, count=5, highway=False, direction=None):
+def nearby(net, allowed, lon,lat, count=5, highway=False, direction=None,max_radius=5500):
     x,y=net.convertLonLat2XY(lon,lat)
     def choose(radius):
         candidates=[]
@@ -57,21 +68,32 @@ def nearby(net, allowed, lon,lat, count=5, highway=False, direction=None):
             candidates.append((score,e.getID()))
         return sorted(candidates)
     candidates=choose(1200)
-    if not candidates: candidates=choose(5500)
+    if not candidates: candidates=choose(max_radius)
     return [e for _,e in candidates[:count]]
 
-def zone_edges(net, allowed, zones, match_gateways=False):
+def zone_edges(net, allowed, zones, match_gateways=False,network_name='region'):
     res={}
+    extended_snaps=[]
     for k,xy in zones.items():
-        nearest=nearby(net,allowed,*xy)
-        if nearest: res[k]=(nearest,nearest)
+        nearest=nearby(net,allowed,*xy,max_radius=15000)
+        if nearest:
+            res[k]=(nearest,nearest)
+            x,y=net.convertLonLat2XY(*xy)
+            if not any(e.getID() in allowed and e.getLength()>18
+                       for e,_ in net.getNeighboringEdges(x,y,5500)):
+                extended_snaps.append(k)
     if match_gateways:
-        portals=verified_portals(net,allowed)
+        anchor_path=(ROOT/'simulation/gateways-expanded.json') if network_name=='expanded' else None
+        source_osm=WORK/f'{network_name}.osm'
+        portals=verified_portals(net,allowed,anchor_path,source_osm)
         print('Reference-matched gateway edges', {k:[len(a),len(b)] for k,(a,b) in portals.items()},flush=True)
         return res|portals
-    for k,xy in PORTALS.items():
+    portals=PORTALS_EXPANDED if network_name=='expanded' else PORTALS
+    for k,xy in portals.items():
         src,dst=([e for x,y,r in xy for e in nearby(net,allowed,x,y,2,highway=r!=82,direction=(k,d))] for d in (True,False))
         if src and dst: res[k]=(list(dict.fromkeys(src)),list(dict.fromkeys(dst)))
+    if extended_snaps:
+        print('Census zones snapped beyond 5.5 km to retained roads (tract centroid may be over water/rural):',extended_snaps,flush=True)
     return res
 
 def departure(rng):
@@ -79,104 +101,149 @@ def departure(rng):
         return rng.randrange(CONFIG['generateUntil'])
     return int(rng.triangular(0,CONFIG['generateUntil'],4100))
 
-def build_baseline(net,allowed, evening=False, match_gateways=False):
-    census=json.loads((PROCESSED/'commutes.json').read_text())
-    zones=zone_edges(net,allowed,census['zones'],match_gateways)
+def build_baseline(net,allowed, evening=False, match_gateways=False,census_path=None,network_name='region'):
+    census=json.loads((census_path or (PROCESSED/'commutes.json')).read_text())
+    zones=zone_edges(net,allowed,census['zones'],match_gateways,network_name)
     rng=random.Random(CONFIG['seed']+(100 if evening else 0))
     factor=CONFIG['weekdayAttendance']*CONFIG['autoPersonShare']*CONFIG['peakWindowShare']/CONFIG['autoOccupancy']
     out=[]
-    for a,b,n in census['flows']:
+    for home,job,n in census['flows']:
         n=math.floor(n*factor+rng.random())
-        if evening: a,b=b,a
-        if a not in zones or b not in zones: continue
+        if home not in zones or job not in zones: continue
         for _ in range(n):
-            origin,dest=rng.choice(zones[a][0]),rng.choice(zones[b][1])
-            if origin!=dest: out.append([departure(rng),origin,dest,a,b,'work'])
+            h,w=rng.choice(zones[home][0]),rng.choice(zones[job][1])
+            origin,dest=(w,h) if evening else (h,w)
+            if origin!=dest:
+                cohort=len(out)
+                out.append([departure(rng),origin,dest,home,job,'work',cohort])
     work=list(out)
+    # The existing non-work/background factor is retained for comparability,
+    # but each sampled trip now keeps its source worker cohort for paired
+    # household relocation. It is not an additional regional population.
     for _ in range(round(len(work)*CONFIG['nonWorkShareOfCommuteDemand'])):
-        _,s,t,a,b,_=rng.choice(work)
-        out.append([int(rng.uniform(0,CONFIG['generateUntil'])),s,t,a,b,'background'])
+        source=rng.choice(work)
+        _,s,t,home,job,_,cohort=source
+        out.append([int(rng.uniform(0,CONFIG['generateUntil'])),s,t,home,job,'background',cohort])
     return out,zones
 
-def housing_changes(baseline,zones,net,allowed,fraction,evening,expanded=False):
+
+def housing_changes(baseline,zones,net,allowed,fraction,evening,expanded=False,census_path=None):
     p=json.loads((PROCESSED/'housing.json').read_text())
     eligible=[r for r in p['projects'] if r.get('scenarioUnits',0)>0 and
         (r.get('scenarioGroup')=='verified-active' or (expanded and r.get('scenarioGroup')=='expanded-gross-as-net-estimate'))]
     planned=sum(r['scenarioUnits'] for r in eligible)
-    rng=random.Random(CONFIG['seed']+800+int(evening))
     out=[row.copy() for row in baseline]
-    reloc_pool=[i for i,(_,_,_,a,b,k) in enumerate(out) if k=='work' and
-        ((a.endswith('P') and not b.endswith('P')) if evening else (b.endswith('P') and not a.endswith('P')))]
-    rng.shuffle(reloc_pool)
-    target_pool=[r for r in baseline if r[5]=='work' and r[3 if evening else 4].endswith('P')]
-    outbound=[r for r in baseline if r[5]=='work' and r[4 if evening else 3].endswith('P') and not r[3 if evening else 4].endswith('P')]
+    census=json.loads((census_path or (PROCESSED/'commutes.json')).read_text())
+    external={'NW','NE','SE','SW'}
+    local_resident_flows=[(home,job,n) for home,job,n in census['flows']
+        if home not in external and not home.endswith('P')]
+    region_workers=sum(n for _,_,n in local_resident_flows)
+    palo_alto_workers=sum(n for _,job,n in local_resident_flows if job.endswith('P'))
+    local_job_share=palo_alto_workers/max(region_workers,1)
+    occupied_units=round(planned*fraction*CONFIG['homeOccupancy'])
+    worker_vehicle_rate=(CONFIG['workersPerHome']*CONFIG['weekdayAttendance']*
+        CONFIG['peakWindowShare']*CONFIG['autoPersonShare']/CONFIG['autoOccupancy'])
+    target_workers=round(occupied_units*worker_vehicle_rate)
+    rng=random.Random(CONFIG['seed']+800+int(evening))
+
+    # Select a prefix of a deterministic project allocation. Each housing unit
+    # is counted once. Work-trip destinations and departure times are retained.
+    project_units=[]
+    for project in eligible:
+        units=round(project['scenarioUnits']*fraction)
+        if units>0: project_units.append((project,units))
+    unit_total=sum(n for _,n in project_units)
+    target_workers=round(unit_total*CONFIG['homeOccupancy']*worker_vehicle_rate)
+    site_slots=[]
+    previous=0
+    for project,units in project_units:
+        cumulative=round((previous+units)*CONFIG['homeOccupancy']*worker_vehicle_rate)
+        count=cumulative-len(site_slots)
+        previous+=units
+        access=nearby(net,allowed,*project['coordinates'])
+        if count>0:
+            assert access, project['address']
+            site_slots.extend((project['id'],access) for _ in range(count))
+    target_workers=min(target_workers,len(site_slots))
+    site_slots=site_slots[:target_workers]
+
+    # The work OD table supplies a regional, LODES-derived workplace mix. First
+    # relocate the observed share of existing residents who already work in Palo
+    # Alto (shorter inbound commute); assign remaining mover workers from other
+    # regional home zones while preserving their original workplace. No trips
+    # are appended, deleted, or duplicated. Outside-gateway origins are not
+    # treated as known regional households.
+    inbound=[]; other=[]
+    for i,row in enumerate(out):
+        if row[5]!='work' or row[3] in external or row[3].endswith('P'):
+            continue
+        (inbound if row[4].endswith('P') else other).append((i,row))
+    rng.shuffle(inbound); rng.shuffle(other)
+    target_inbound=min(len(inbound),round(target_workers*local_job_share))
+    selected=inbound[:target_inbound]
+    selected.extend(other[:max(0,target_workers-len(selected))])
+    selected=selected[:len(site_slots)]
+    moved_project={}
     changes=Counter()
-    allocations=[]
-    for row in eligible:
-        units=round(row['scenarioUnits']*fraction)
-        if units<=0: continue
-        x,y=row['coordinates']
-        access=nearby(net,allowed,x,y)
-        assert access, row['address']
-        allocations.append([row['id'],units])
-        occupied=units*CONFIG['homeOccupancy']
-        workers=occupied*CONFIG['workersPerHome']
-        worker_trips=workers*CONFIG['weekdayAttendance']*CONFIG['peakWindowShare']
-        local=worker_trips*CONFIG['localJobShare']
-        relocate=local*CONFIG['localRelocationShare']
-        projected=round(relocate*CONFIG['autoPersonShare']/CONFIG['autoOccupancy']+rng.random()-.5)
-        for _ in range(min(projected,len(reloc_pool))):
-            index=reloc_pool.pop()
-            direction=2 if evening else 1
-            changes['redirected']+=1
-            choices=[e for e in access if e!=out[index][1 if evening else 2]]
-            if choices and rng.random() < CONFIG['localVehicleConversion']/(CONFIG['autoPersonShare']/CONFIG['autoOccupancy']):
-                out[index][direction]=rng.choice(choices)
-            else:
-                out[index]=None
-                changes['removed']+=1
-        new_local=(local-relocate)*CONFIG['localVehicleConversion']
-        new_out=(worker_trips-local)*CONFIG['outboundVehicleConversion']
-        new_nonwork=occupied*CONFIG['additionalLocalCarTripsPerOccupiedUnit']
-        for amount,pool,kind in [(new_local,target_pool,'newLocalWork'),(new_out,outbound,'newOutboundWork'),(new_nonwork,target_pool,'newLocalOther')]:
-            for _ in range(round(amount+rng.random()-.5)):
-                ref=rng.choice(pool)
-                a,b=(ref[1],rng.choice(access)) if evening else (rng.choice(access),ref[2])
-                if kind=='newLocalOther' and rng.random()<.5: a,b=b,a
-                if a!=b:
-                    out.append([departure(rng),a,b,'housing','housing',kind])
-                    changes[kind]+=1
-    unit_count=sum(n for _,n in allocations)
+    for (index,row),(project_id,access) in zip(selected,site_slots):
+        if not access: continue
+        out[index][2 if evening else 1]=access[0]
+        moved_project[row[6]]=project_id
+        changes['existingWorkersRelocated']+=1
+        if row[4].endswith('P'):
+            changes['existingPaloAltoInboundWorkersRelocated']+=1
+        else:
+            changes['otherRegionalWorkersRelocated']+=1
+    project_rows={row['id']:row for row,_ in project_units}
+    access_cache={pid:nearby(net,allowed,*project_rows[pid]['coordinates']) for pid in set(moved_project.values())}
+    for row in out:
+        if row[5]!='background' or row[6] not in moved_project:
+            continue
+        access=access_cache[moved_project[row[6]]]
+        if len(access)<2: continue
+        # Keep this cohort's existing non-work trip and departure time, now
+        # originating and ending locally near its new home.
+        row[1],row[2]=(access[-1],access[0]) if evening else (access[0],access[-1])
+        changes['existingNonworkTripsRelocated']+=1
+
     verified_capacity=sum(r['scenarioUnits'] for r in eligible if r.get('scenarioGroup')=='verified-active')
     estimated_capacity=sum(r['scenarioUnits'] for r in eligible if r.get('scenarioGroup')=='expanded-gross-as-net-estimate')
-    chosen={id:n for id,n in allocations}
-    return [r for r in out if r is not None],{'scope':'expanded active pipeline: documented net plus a 0–463 net-home bounded estimate; high case treats gross as net' if expanded else 'verified active net additions','selectedCapacity':planned,'verifiedCapacity':verified_capacity,'estimatedCapacityHighCase':estimated_capacity,
-        'verifiedUnits':sum(chosen.get(r['id'],0) for r in eligible if r.get('scenarioGroup')=='verified-active'),'estimatedUnits':sum(chosen.get(r['id'],0) for r in eligible if r.get('scenarioGroup')=='expanded-gross-as-net-estimate'),'units':unit_count,
-        'occupied':round(unit_count*CONFIG['homeOccupancy']),
-        'residents':round(unit_count*CONFIG['homeOccupancy']*CONFIG['personsPerHome']),
-        'projects':allocations,'changes':changes}
+    return out,{'scope':'expanded active pipeline: documented net plus bounded estimates only in the expanded high case' if expanded else 'verified active net additions',
+        'populationAssumption':'Fixed regional population; existing worker cohorts are relocated to project origins, with original workplace and work departure retained. No work or background trip is added or removed.',
+        'selectedCapacity':planned,'verifiedCapacity':verified_capacity,'estimatedCapacityHighCase':estimated_capacity,
+        'verifiedUnits':sum(units for project,units in project_units if project.get('scenarioGroup')=='verified-active'),
+        'estimatedUnits':sum(units for project,units in project_units if project.get('scenarioGroup')=='expanded-gross-as-net-estimate'),
+        'units':unit_total,'occupied':round(unit_total*CONFIG['homeOccupancy']),
+        'residents':round(unit_total*CONFIG['homeOccupancy']*CONFIG['personsPerHome']),
+        'estimatedWorkers':round(unit_total*CONFIG['homeOccupancy']*CONFIG['workersPerHome']),
+        'estimatedRelocatedPeakWorkerVehicles':target_workers,'lodesPaloAltoWorkplaceShare':round(local_job_share,4),
+        'projects':[[project['id'],units] for project,units in project_units],
+        'changes':dict(changes),'scheduledTripsBefore':len(baseline),'scheduledTripsAfter':len(out),
+        'scheduleAccounting':'Same number of scheduled work and background trips as baseline; changed home-side origins only. Non-work clones remain one-for-one and are moved to the new household site.',
+        'limits':'LODES measures protected jobs, not individual household identity. The relocation cohort is a synthetic aggregate matched to observed OD proportions; vehicle arrivals, teleports, queue failures, and travel times remain SUMO outputs.'}
 
 def command(args,log):
     with log.open('w') as handle:
         result=subprocess.run(args,stdout=handle,stderr=subprocess.STDOUT)
     if result.returncode: raise RuntimeError(f'{args[0]} failed. See {log.name}')
 
-def simulate(name,network,rows,allocation,cfg,reuse_routes=False,output_dir=None):
+def simulate(name,network,rows,allocation,cfg,reuse_routes=False,output_dir=None,compatible_route_sources=None):
     path=WORK/name
     path.mkdir(exist_ok=True)
     start=time.monotonic()
-    net=str(WORK/f'{network}.net.xml')
+    net=str(network_file(network))
     if reuse_routes:
         if not complete(path/'routes.xml'):
             raise ValueError(f'Route cache is missing or incomplete for {name}')
     else:
-        cache_routes(path,net,sorted(rows,key=lambda r:r[0]),cfg['seed'],command)
+        cache_routes(path,net,sorted(rows,key=lambda r:r[0]),cfg['seed'],command,
+            compatible_sources=compatible_route_sources)
     extra=ET.Element('additional')
     ET.SubElement(extra,'edgeData',id='atlas',period=str(cfg['interval']),begin=str(cfg['warmup']),
         end=str(cfg['windowEnd']),file='edges.xml',excludeEmpty='true',withInternal='false')
     ET.ElementTree(extra).write(path/'measures.add.xml')
     model_args=['--mesosim','true','--meso-interpolate-pos','true','--meso-junction-control','true',
-        '--meso-junction-control.limited','true','--meso-tls-penalty','1'] if network=='region' else []
+        '--meso-junction-control.limited','true','--meso-tls-penalty','1'] if network in {'region','expanded'} else []
     command(['sumo','-n',net,'-r',str(path/'routes.xml'),'-a',str(path/'measures.add.xml'),
         '--begin','0','--end',str(cfg['duration']),'--seed',str(cfg['seed']),'--no-step-log','true',
         '--time-to-teleport','600','--max-depart-delay','-1',
@@ -185,7 +252,10 @@ def simulate(name,network,rows,allocation,cfg,reuse_routes=False,output_dir=None
         '--device.fcd.probability',str(cfg['sampleProbability']),'--device.fcd.deterministic','true',
         '--device.fcd.period',str(cfg['sampleSeconds']),'--fcd-output',str(path/'vehicles.xml.gz'),
         '--fcd-output.geo','true','--fcd-output.attributes','id,x,y','--precision.geo','6',*model_args],path/'sumo.log')
-    export_run(path,allocation,cfg,len(rows),time.monotonic()-start,output_dir)
+    if cfg['sampleProbability']>0:
+        export_run(path,allocation,cfg,len(rows),time.monotonic()-start,output_dir,network_name=network)
+    else:
+        print(path.name,'diagnostic complete; FCD export disabled',flush=True)
 
 def main():
     parser=argparse.ArgumentParser()
@@ -196,8 +266,10 @@ def main():
     parser.add_argument('--reuse-routes',action='store_true',help='Reuse an intact route file generated for the same demand and configuration.')
     parser.add_argument('--refresh-trajectories',action='store_true',help='Rerun matching cached scenarios to record higher-density FCD and replace their processed results.')
     parser.add_argument('--expanded',action='store_true',help='Include two active City dashboard projects whose gross housing is treated as net only for a documented high case.')
+    parser.add_argument('--network',choices=['region','expanded'],default='region',help='Use stable or expanded candidate SUMO network.')
+    parser.add_argument('--diagnostic',action='store_true',help='Use the diagnostic no-trajectory configuration; results are not production playback data.')
     args=parser.parse_args()
-    network='smoke' if args.smoke else 'region'
+    network='smoke' if args.smoke else args.network
     net,allowed=load_network(network)
     print(network,len(net.getEdges()),'strongly connected passenger edges',len(allowed),flush=True)
     if args.smoke:
@@ -208,25 +280,40 @@ def main():
         export_network(net,network)
         simulate('smoke',network,rows,{},config)
         return
-    if not (PROCESSED/'network.json').exists(): export_network(net,network)
-    baseline,zones=build_baseline(net,allowed,args.evening,args.matched_gateways)
+    network_json=PROCESSED/('network.json' if network=='region' else f'{network}-network.json')
+    if not network_json.exists(): export_network(net,network)
+    census_path=PROCESSED/('commutes.json' if network=='region' else 'commutes-expanded.json')
+    # The expanded region uses its road-reference-matched, one-way corridors
+    # by default. The legacy nearest-point gateway set remains available only
+    # to reproduce the stable network's published runs.
+    use_matched_gateways=args.matched_gateways or network=='expanded'
+    baseline,zones=build_baseline(net,allowed,args.evening,use_matched_gateways,census_path,network)
     print('Baseline scheduled',len(baseline),'zones',len(zones),flush=True)
+    if args.percent == [0]:
+        # The network object is only needed for demand placement. Releasing it
+        # before duarouter/SUMO avoids retaining the 167k-edge Python graph
+        # while those separate processes load the same network.
+        del net, allowed, zones
+        gc.collect()
     period='pm' if args.evening else 'am'
-    output=PROCESSED/('high-fidelity' if args.refresh_trajectories or args.expanded else 'matched' if args.matched_gateways else '.')
+    output=PROCESSED/('regional-candidate' if network=='expanded' else 'high-fidelity' if args.refresh_trajectories or args.expanded else 'matched' if args.matched_gateways else '.')
     output.mkdir(exist_ok=True)
     for pct in args.percent:
         name=f'{period}-'+('expanded-' if args.expanded else '')+f'{pct}'
         allocation={'units':0,'occupied':0,'residents':0,'projects':[],'changes':{}}
         rows=baseline
-        if pct: rows,allocation=housing_changes(baseline,zones,net,allowed,pct/100,args.evening,args.expanded)
+        if pct: rows,allocation=housing_changes(baseline,zones,net,allowed,pct/100,args.evening,args.expanded,census_path)
         result_path=output/f'{name}.json'
-        route_path=WORK/(('matched-' if args.matched_gateways else '')+name)/'routes.xml'
+        work_name=(('matched-' if args.matched_gateways else '')+name) if network=='region' else ('expanded-'+name)
+        route_path=WORK/work_name/'routes.xml'
         if result_path.exists() and not args.refresh_trajectories and complete(route_path):
             existing=json.loads(result_path.read_text())
-            expected=run_fingerprint(CONFIG,allocation,len(rows),WORK/'region.net.xml',route_path)
+            origin,scale=coordinate_system(network)
+            expected=run_fingerprint(CONFIG,allocation,len(rows),network_file(network),route_path,origin,scale)
             if existing.get('sourceFingerprint')==expected:
                 print(name,'cached result matches network, routes, demand, configuration and capture settings',flush=True);continue
-        work_name=('matched-' if args.matched_gateways else '')+name
-        simulate(work_name,network,rows,allocation,CONFIG,args.reuse_routes,output)
+        simcfg=CONFIG|({'sampleProbability':0.0,'sampleSeconds':15} if args.diagnostic else {})
+        sources=([f'expanded-am-0',f'expanded-am-100',f'expanded-pm-0'] if network=='expanded' else None)
+        simulate(work_name,network,rows,allocation,simcfg,args.reuse_routes,output,compatible_route_sources=sources)
 
 if __name__=='__main__':main()

@@ -6,7 +6,7 @@
       "title": "2024 LODES v8 California job links and geography crosswalk",
       "url": "https://lehd.ces.census.gov/data/lodes/LODES8/ca/od/ca_od_main_JT00_2024.csv.gz",
       "date": "2024 jobs; crosswalk 2026 release",
-      "coverage": "California jobs and home–work relationships",
+      "coverage": "California jobs and home\u2013work relationships",
       "format": "Gzip CSV",
       "usage": "Public-use aggregate Census data",
       "kind": "Reported and statistically protected job links",
@@ -23,7 +23,7 @@
       "title": "2024 LODES v8 California job links and geography crosswalk",
       "url": "https://lehd.ces.census.gov/data/lodes/LODES8/ca/od/ca_od_aux_JT00_2024.csv.gz",
       "date": "2024 jobs; crosswalk 2026 release",
-      "coverage": "California jobs and home–work relationships",
+      "coverage": "California jobs and home\u2013work relationships",
       "format": "Gzip CSV",
       "usage": "Public-use aggregate Census data",
       "kind": "Reported and statistically protected job links",
@@ -40,7 +40,7 @@
       "title": "2024 LODES v8 California job links and geography crosswalk",
       "url": "https://lehd.ces.census.gov/data/lodes/LODES8/ca/ca_xwalk.csv.gz",
       "date": "2024 jobs; crosswalk 2026 release",
-      "coverage": "California jobs and home–work relationships",
+      "coverage": "California jobs and home\u2013work relationships",
       "format": "Gzip CSV",
       "usage": "Public-use aggregate Census data",
       "kind": "Reported and statistically protected job links",
@@ -59,7 +59,7 @@
       "date": "December 2026 extract",
       "coverage": "South Peninsula and southern East Bay",
       "format": "OSM XML through the OpenStreetMap France Overpass instance",
-      "usage": "© OpenStreetMap contributors, Open Database License 1.0",
+      "usage": "\u00a9 OpenStreetMap contributors, Open Database License 1.0",
       "kind": "Community-mapped road geometry",
       "limitation": "The road extract includes highway-tagged ways and their nodes. Explicit restriction relations were outside this extract.",
       "file": "roads-fr.osm",
@@ -139,9 +139,9 @@
     {
       "key": "element",
       "agency": "City of Palo Alto",
-      "title": "Certified 2023–2031 Housing Element and site inventory",
+      "title": "Certified 2023\u20132031 Housing Element and site inventory",
       "url": "https://www.paloalto.gov/files/assets/public/v/1/planning-amp-development-services/housing-element/housing-element_2023_2031/palo-alto-housing-element.pdf",
-      "date": "2023–2031 cycle; site inventory updated August 2026",
+      "date": "2023\u20132031 cycle; site inventory updated August 2026",
       "coverage": "Palo Alto",
       "format": "PDF",
       "usage": "Public city report",
@@ -156,9 +156,9 @@
     {
       "key": "element",
       "agency": "City of Palo Alto",
-      "title": "Certified 2023–2031 Housing Element and site inventory",
+      "title": "Certified 2023\u20132031 Housing Element and site inventory",
       "url": "https://www.paloalto.gov/files/assets/public/v/2/planning-amp-development-services/housing-element/housing-element_2023_2031/appendix-d-2023-2031-housing-element-site-inventory-updated-august-2026.pdf",
-      "date": "2023–2031 cycle; site inventory updated August 2026",
+      "date": "2023\u20132031 cycle; site inventory updated August 2026",
       "coverage": "Palo Alto",
       "format": "PDF",
       "usage": "Public city report",
@@ -207,9 +207,9 @@
     {
       "key": "acs",
       "agency": "U.S. Census Bureau ACS",
-      "title": "2020–2024 ACS five-year commuting, income, rent and vehicles",
+      "title": "2020\u20132024 ACS five-year commuting, income, rent and vehicles",
       "url": "https://api.censusreporter.org/1.0/data/show/acs2024_5yr?table_ids=B08301,B19013,B25064,B08201&geo_ids=16000US0655282",
-      "date": "2020–2024 pooled estimate",
+      "date": "2020\u20132024 pooled estimate",
       "coverage": "Palo Alto city residents and households",
       "format": "ACS tables B08301, B19013, B25064 and B08201 via Census Reporter",
       "usage": "Public Census estimates",
@@ -316,7 +316,7 @@
       "format": "Public HTML and PDF",
       "usage": "Public transportation report",
       "kind": "Research reference",
-      "limitation": "Monitoring reports were accessible. A usable VTA Santa Clara–San Mateo model OD matrix was not acquired.",
+      "limitation": "Monitoring reports were accessible. A usable VTA Santa Clara\u2013San Mateo model OD matrix was not acquired.",
       "file": "vta-monitor.pdf",
       "reference": "https://www.vta.gov/programs/congestion-management-program",
       "retrieved": "2026-12-10",
@@ -632,7 +632,7 @@
     {
       "key": "household_acs",
       "agency": "US Census Bureau via Census Reporter",
-      "title": "2020–2024 ACS five-year household and commute tables",
+      "title": "2020\u20132024 ACS five-year household and commute tables",
       "url": "https://api.censusreporter.org/1.0/data/show/acs2024_5yr?table_ids=B08302,B08201,B08301,B25010&geo_ids=16000US0655282,05000US06085",
       "date": "2024 ACS five-year release",
       "coverage": "Palo Alto and Santa Clara County",
@@ -657,6 +657,24 @@
       "usage": "Public dashboard",
       "limitation": "Around 4500 households in 2019 and 8000 in 2023, up to seven days. No machine-readable weighted departure-by-purpose distribution was obtained.",
       "retrieved": "2026-12-11"
+    },
+    {
+      "key": "geofabrik-norcal-2026",
+      "agency": "OpenStreetMap contributors via Geofabrik GmbH",
+      "title": "Northern California OpenStreetMap extract, 2026-12-11",
+      "url": "https://download.geofabrik.de/north-america/us/california/norcal/norcal-261210.osm.pbf",
+      "publication": "2026-12-11; HTTP Last-Modified 2026-12-11",
+      "retrieved": "2026-12-11",
+      "sourceBytes": 658801743,
+      "sourceSha256": "d3280f04e618cd139e72319e05aad9ca3a3c2352fd69cb66dac08c3f28b9ad1d",
+      "geographicCoverage": "Northern California PBF filtered to South Bay/Peninsula road corridors; coverage bounds and selection polygons are encoded in tools/extract_expanded_osm.py",
+      "format": "OSM PBF; filtered output is data/geography/expanded-region.osm.gz",
+      "license": "Open Database License (ODbL); OpenStreetMap attribution required",
+      "kind": "Mapped road geometry and attributes, not a traffic observation",
+      "limitations": "OSM coverage is not authoritative for every lane, speed limit, turning restriction, or signal plan. The extraction keeps complete restriction relations only and reports incomplete relations; selected local residential detail is limited to stated city areas.",
+      "filteredBytes": 8888376,
+      "filteredSha256": "b30f92377d77d3c1d917cc4e4dd4520b3498535dc2551eb06df2e707389e5cfd",
+      "filterScript": "tools/extract_expanded_osm.py"
     }
   ],
   "processed": [
@@ -729,6 +747,20 @@
       "file": "data/processed/smoke.json",
       "bytes": 7184,
       "sha256": "c621bf3d905257518a6019a695f4a43746bd72c5a44df93d9916feedc2762ec5"
+    },
+    {
+      "file": "data/processed/commutes-expanded.json",
+      "bytes": 4851088,
+      "sha256": "8fe77fc490aa491b75fa1ec327c81bdd259563642211647fd25e061a79e5b09d",
+      "candidateOnly": true
+    },
+    {
+      "file": "data/processed/expanded-network.json",
+      "bytes": 12722053,
+      "sha256": "6a1df2f0aee31ebb7f828777745a8c9f3d33f3a5709da3b9fd9fac072a758089",
+      "candidateOnly": true,
+      "coordinateOrigin": [-122.45, 37.12],
+      "coordinateScale": 75000
     }
   ]
 }

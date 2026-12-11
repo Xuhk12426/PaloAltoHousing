@@ -1,0 +1,609 @@
+[
+  {
+    "scenario": "audit-baseline",
+    "routed": 119648,
+    "inserted": 96914,
+    "arrived": 64469,
+    "unfinished": 32445,
+    "neverInserted": 22734,
+    "summaryLastStep": {
+      "time": "9840.00",
+      "loaded": "119648",
+      "inserted": "96805",
+      "running": "32474",
+      "waiting": "22843",
+      "ended": "64331",
+      "arrived": "64331",
+      "collisions": "0",
+      "teleports": "551",
+      "halting": "1870",
+      "stopped": "0",
+      "meanWaitingTime": "185.60",
+      "meanTravelTime": "1345.04",
+      "meanSpeed": "14.87",
+      "meanSpeedRelative": "0.60",
+      "discarded": "0",
+      "duration": "4"
+    },
+    "originQueues": [
+      {
+        "edge": "416157740",
+        "queued": 1354,
+        "routedFromEdge": 1902
+      },
+      {
+        "edge": "158245364",
+        "queued": 1341,
+        "routedFromEdge": 1932
+      },
+      {
+        "edge": "520303720",
+        "queued": 1322,
+        "routedFromEdge": 1924
+      },
+      {
+        "edge": "95709755#0",
+        "queued": 1237,
+        "routedFromEdge": 1573
+      },
+      {
+        "edge": "28357317",
+        "queued": 1176,
+        "routedFromEdge": 1892
+      },
+      {
+        "edge": "617259138",
+        "queued": 1175,
+        "routedFromEdge": 1899
+      },
+      {
+        "edge": "417211390",
+        "queued": 1172,
+        "routedFromEdge": 1193
+      },
+      {
+        "edge": "1030019486#1",
+        "queued": 1098,
+        "routedFromEdge": 1513
+      },
+      {
+        "edge": "95709755#1",
+        "queued": 1084,
+        "routedFromEdge": 1497
+      },
+      {
+        "edge": "417330532",
+        "queued": 1063,
+        "routedFromEdge": 1509
+      },
+      {
+        "edge": "514307878",
+        "queued": 1037,
+        "routedFromEdge": 1496
+      },
+      {
+        "edge": "157811560",
+        "queued": 938,
+        "routedFromEdge": 1956
+      },
+      {
+        "edge": "879560477",
+        "queued": 935,
+        "routedFromEdge": 1949
+      },
+      {
+        "edge": "28358874#1",
+        "queued": 912,
+        "routedFromEdge": 1968
+      },
+      {
+        "edge": "417328331",
+        "queued": 890,
+        "routedFromEdge": 1525
+      },
+      {
+        "edge": "617284143",
+        "queued": 869,
+        "routedFromEdge": 1854
+      },
+      {
+        "edge": "395251344",
+        "queued": 799,
+        "routedFromEdge": 1573
+      },
+      {
+        "edge": "27829315",
+        "queued": 739,
+        "routedFromEdge": 1939
+      },
+      {
+        "edge": "417706792#2",
+        "queued": 711,
+        "routedFromEdge": 1152
+      },
+      {
+        "edge": "394423672#1",
+        "queued": 612,
+        "routedFromEdge": 1157
+      },
+      {
+        "edge": "394423672#0",
+        "queued": 488,
+        "routedFromEdge": 1155
+      },
+      {
+        "edge": "768291603",
+        "queued": 441,
+        "routedFromEdge": 1974
+      },
+      {
+        "edge": "394216997#1",
+        "queued": 334,
+        "routedFromEdge": 1178
+      },
+      {
+        "edge": "851568240",
+        "queued": 269,
+        "routedFromEdge": 1904
+      },
+      {
+        "edge": "394216997#0",
+        "queued": 242,
+        "routedFromEdge": 1161
+      },
+      {
+        "edge": "124952143",
+        "queued": 211,
+        "routedFromEdge": 1829
+      },
+      {
+        "edge": "417330442#0",
+        "queued": 51,
+        "routedFromEdge": 88
+      },
+      {
+        "edge": "417330546",
+        "queued": 45,
+        "routedFromEdge": 72
+      },
+      {
+        "edge": "363859948",
+        "queued": 43,
+        "routedFromEdge": 1165
+      },
+      {
+        "edge": "417330471",
+        "queued": 41,
+        "routedFromEdge": 78
+      },
+      {
+        "edge": "593240321",
+        "queued": 36,
+        "routedFromEdge": 56
+      },
+      {
+        "edge": "-93159927",
+        "queued": 29,
+        "routedFromEdge": 52
+      },
+      {
+        "edge": "417026307",
+        "queued": 14,
+        "routedFromEdge": 44
+      },
+      {
+        "edge": "-27829280",
+        "queued": 8,
+        "routedFromEdge": 33
+      },
+      {
+        "edge": "636935223",
+        "queued": 7,
+        "routedFromEdge": 36
+      },
+      {
+        "edge": "416160357",
+        "queued": 7,
+        "routedFromEdge": 40
+      },
+      {
+        "edge": "95731694",
+        "queued": 2,
+        "routedFromEdge": 20
+      },
+      {
+        "edge": "396870167",
+        "queued": 1,
+        "routedFromEdge": 24
+      },
+      {
+        "edge": "396699667",
+        "queued": 1,
+        "routedFromEdge": 50
+      }
+    ]
+  },
+  {
+    "scenario": "audit-upstream",
+    "routed": 119648,
+    "inserted": 97128,
+    "arrived": 64603,
+    "unfinished": 32525,
+    "neverInserted": 22520,
+    "summaryLastStep": {
+      "time": "9840.00",
+      "loaded": "119648",
+      "inserted": "97023",
+      "running": "32538",
+      "waiting": "22625",
+      "ended": "64485",
+      "arrived": "64485",
+      "collisions": "0",
+      "teleports": "530",
+      "halting": "1844",
+      "stopped": "0",
+      "meanWaitingTime": "179.66",
+      "meanTravelTime": "1347.52",
+      "meanSpeed": "14.90",
+      "meanSpeedRelative": "0.60",
+      "discarded": "0",
+      "duration": "4"
+    },
+    "originQueues": [
+      {
+        "edge": "95709755#0",
+        "queued": 2308,
+        "routedFromEdge": 3070
+      },
+      {
+        "edge": "395251344",
+        "queued": 1886,
+        "routedFromEdge": 3075
+      },
+      {
+        "edge": "28357317",
+        "queued": 1364,
+        "routedFromEdge": 1892
+      },
+      {
+        "edge": "158245364",
+        "queued": 1341,
+        "routedFromEdge": 1932
+      },
+      {
+        "edge": "520303720",
+        "queued": 1332,
+        "routedFromEdge": 1924
+      },
+      {
+        "edge": "416157740",
+        "queued": 1328,
+        "routedFromEdge": 1902
+      },
+      {
+        "edge": "617259138",
+        "queued": 1179,
+        "routedFromEdge": 1899
+      },
+      {
+        "edge": "417211390",
+        "queued": 1172,
+        "routedFromEdge": 1193
+      },
+      {
+        "edge": "417330532",
+        "queued": 1052,
+        "routedFromEdge": 1509
+      },
+      {
+        "edge": "514307878",
+        "queued": 1018,
+        "routedFromEdge": 1496
+      },
+      {
+        "edge": "157811560",
+        "queued": 932,
+        "routedFromEdge": 1956
+      },
+      {
+        "edge": "879560477",
+        "queued": 901,
+        "routedFromEdge": 1949
+      },
+      {
+        "edge": "28358874#1",
+        "queued": 896,
+        "routedFromEdge": 1968
+      },
+      {
+        "edge": "417328331",
+        "queued": 890,
+        "routedFromEdge": 1525
+      },
+      {
+        "edge": "617284143",
+        "queued": 871,
+        "routedFromEdge": 1854
+      },
+      {
+        "edge": "27829315",
+        "queued": 734,
+        "routedFromEdge": 1939
+      },
+      {
+        "edge": "417706792#2",
+        "queued": 703,
+        "routedFromEdge": 1152
+      },
+      {
+        "edge": "394423672#1",
+        "queued": 622,
+        "routedFromEdge": 1157
+      },
+      {
+        "edge": "394423672#0",
+        "queued": 494,
+        "routedFromEdge": 1155
+      },
+      {
+        "edge": "768291603",
+        "queued": 446,
+        "routedFromEdge": 1974
+      },
+      {
+        "edge": "394216997#1",
+        "queued": 337,
+        "routedFromEdge": 1178
+      },
+      {
+        "edge": "394216997#0",
+        "queued": 249,
+        "routedFromEdge": 1161
+      },
+      {
+        "edge": "124952143",
+        "queued": 236,
+        "routedFromEdge": 1829
+      },
+      {
+        "edge": "417330442#0",
+        "queued": 50,
+        "routedFromEdge": 88
+      },
+      {
+        "edge": "417330546",
+        "queued": 44,
+        "routedFromEdge": 72
+      },
+      {
+        "edge": "417330471",
+        "queued": 41,
+        "routedFromEdge": 78
+      },
+      {
+        "edge": "-93159927",
+        "queued": 29,
+        "routedFromEdge": 52
+      },
+      {
+        "edge": "593240321",
+        "queued": 21,
+        "routedFromEdge": 56
+      },
+      {
+        "edge": "417026307",
+        "queued": 14,
+        "routedFromEdge": 44
+      },
+      {
+        "edge": "-27829280",
+        "queued": 10,
+        "routedFromEdge": 33
+      },
+      {
+        "edge": "396870167",
+        "queued": 7,
+        "routedFromEdge": 24
+      },
+      {
+        "edge": "416160357",
+        "queued": 7,
+        "routedFromEdge": 40
+      },
+      {
+        "edge": "636935223",
+        "queued": 6,
+        "routedFromEdge": 36
+      }
+    ]
+  },
+  {
+    "scenario": "audit-clearance",
+    "routed": 119648,
+    "inserted": 99447,
+    "arrived": 69776,
+    "unfinished": 29671,
+    "neverInserted": 20201,
+    "summaryLastStep": {
+      "time": "12540.00",
+      "loaded": "119648",
+      "inserted": "99429",
+      "running": "29709",
+      "waiting": "20219",
+      "ended": "69720",
+      "arrived": "69720",
+      "collisions": "0",
+      "teleports": "786",
+      "halting": "1631",
+      "stopped": "0",
+      "meanWaitingTime": "327.26",
+      "meanTravelTime": "1576.99",
+      "meanSpeed": "14.68",
+      "meanSpeedRelative": "0.59",
+      "discarded": "0",
+      "duration": "3"
+    },
+    "originQueues": [
+      {
+        "edge": "158245364",
+        "queued": 1334,
+        "routedFromEdge": 1932
+      },
+      {
+        "edge": "416157740",
+        "queued": 1333,
+        "routedFromEdge": 1902
+      },
+      {
+        "edge": "520303720",
+        "queued": 1305,
+        "routedFromEdge": 1924
+      },
+      {
+        "edge": "95709755#0",
+        "queued": 1237,
+        "routedFromEdge": 1573
+      },
+      {
+        "edge": "417211390",
+        "queued": 1172,
+        "routedFromEdge": 1193
+      },
+      {
+        "edge": "617259138",
+        "queued": 1168,
+        "routedFromEdge": 1899
+      },
+      {
+        "edge": "1030019486#1",
+        "queued": 1094,
+        "routedFromEdge": 1513
+      },
+      {
+        "edge": "95709755#1",
+        "queued": 1084,
+        "routedFromEdge": 1497
+      },
+      {
+        "edge": "417330532",
+        "queued": 1055,
+        "routedFromEdge": 1509
+      },
+      {
+        "edge": "514307878",
+        "queued": 1037,
+        "routedFromEdge": 1496
+      },
+      {
+        "edge": "157811560",
+        "queued": 925,
+        "routedFromEdge": 1956
+      },
+      {
+        "edge": "417328331",
+        "queued": 885,
+        "routedFromEdge": 1525
+      },
+      {
+        "edge": "28358874#1",
+        "queued": 869,
+        "routedFromEdge": 1968
+      },
+      {
+        "edge": "395251344",
+        "queued": 781,
+        "routedFromEdge": 1573
+      },
+      {
+        "edge": "27829315",
+        "queued": 737,
+        "routedFromEdge": 1939
+      },
+      {
+        "edge": "617284143",
+        "queued": 727,
+        "routedFromEdge": 1854
+      },
+      {
+        "edge": "394423672#1",
+        "queued": 612,
+        "routedFromEdge": 1157
+      },
+      {
+        "edge": "28357317",
+        "queued": 580,
+        "routedFromEdge": 1892
+      },
+      {
+        "edge": "417706792#2",
+        "queued": 579,
+        "routedFromEdge": 1152
+      },
+      {
+        "edge": "394423672#0",
+        "queued": 488,
+        "routedFromEdge": 1155
+      },
+      {
+        "edge": "768291603",
+        "queued": 440,
+        "routedFromEdge": 1974
+      },
+      {
+        "edge": "394216997#1",
+        "queued": 302,
+        "routedFromEdge": 1178
+      },
+      {
+        "edge": "394216997#0",
+        "queued": 242,
+        "routedFromEdge": 1161
+      },
+      {
+        "edge": "417330442#0",
+        "queued": 50,
+        "routedFromEdge": 88
+      },
+      {
+        "edge": "417330546",
+        "queued": 45,
+        "routedFromEdge": 72
+      },
+      {
+        "edge": "417330471",
+        "queued": 41,
+        "routedFromEdge": 78
+      },
+      {
+        "edge": "593240321",
+        "queued": 34,
+        "routedFromEdge": 56
+      },
+      {
+        "edge": "-93159927",
+        "queued": 29,
+        "routedFromEdge": 52
+      },
+      {
+        "edge": "-27829280",
+        "queued": 7,
+        "routedFromEdge": 33
+      },
+      {
+        "edge": "416160357",
+        "queued": 7,
+        "routedFromEdge": 40
+      },
+      {
+        "edge": "636935223",
+        "queued": 1,
+        "routedFromEdge": 36
+      },
+      {
+        "edge": "396699667",
+        "queued": 1,
+        "routedFromEdge": 50
+      }
+    ]
+  }
+]

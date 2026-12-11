@@ -1,0 +1,547 @@
+<osm version="0.6"><relation id="7714467" visible="true" version="1" changeset="53572396" timestamp="2017-11-07T06:04:00Z" user="manings" uid="3272286">
+  <member type="way" ref="338396933" role="from" />
+  <member type="way" ref="338396937" role="via" />
+  <member type="way" ref="156651727" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7714468" visible="true" version="1" changeset="53572396" timestamp="2017-11-07T06:04:01Z" user="manings" uid="3272286">
+  <member type="way" ref="156651727" role="from" />
+  <member type="way" ref="156651735" role="via" />
+  <member type="way" ref="338396933" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7714469" visible="true" version="1" changeset="53572396" timestamp="2017-11-07T06:04:01Z" user="manings" uid="3272286">
+  <member type="way" ref="338396937" role="from" />
+  <member type="way" ref="156651727" role="via" />
+  <member type="way" ref="156651735" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7714470" visible="true" version="1" changeset="53572396" timestamp="2017-11-07T06:04:01Z" user="manings" uid="3272286">
+  <member type="way" ref="156651735" role="from" />
+  <member type="way" ref="338396933" role="via" />
+  <member type="way" ref="338396937" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7714471" visible="true" version="1" changeset="53572396" timestamp="2017-11-07T06:04:01Z" user="manings" uid="3272286">
+  <member type="way" ref="156651735" role="from" />
+  <member type="node" ref="1080459412" role="via" />
+  <member type="way" ref="338396933" role="to" />
+  <tag k="restriction" v="no_left_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="8139891" visible="true" version="1" changeset="57461147" timestamp="2018-03-23T15:36:56Z" user="oanac2_telenav" uid="4827272">
+  <member type="way" ref="572408138" role="from" />
+  <member type="way" ref="517261178" role="via" />
+  <member type="way" ref="156651730" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="12736973" visible="true" version="1" changeset="105037989" timestamp="2021-05-20T15:29:22Z" user="pmarkina_lyft" uid="12195744">
+  <member type="way" ref="552092839" role="from" />
+  <member type="way" ref="833447694" role="via" />
+  <member type="way" ref="945165440" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="12736974" visible="true" version="1" changeset="105037989" timestamp="2021-05-20T15:29:22Z" user="pmarkina_lyft" uid="12195744">
+  <member type="way" ref="552092839" role="from" />
+  <member type="node" ref="7780305462" role="via" />
+  <member type="way" ref="833447694" role="to" />
+  <tag k="restriction" v="no_left_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="14290387" visible="true" version="1" changeset="122803879" timestamp="2022-06-24T13:35:08Z" user="A_Prokopova_lyft" uid="10976496">
+  <member type="way" ref="520022563" role="from" />
+  <member type="way" ref="156651752" role="via" />
+  <member type="way" ref="117608692" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="16078699" visible="true" version="2" changeset="184354701" timestamp="2026-06-20T14:09:40Z" user="carciofo" uid="2533093">
+  <member type="way" ref="833447694" role="via" />
+  <member type="way" ref="945165438" role="to" />
+  <member type="way" ref="1531020676" role="from" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="19314425" visible="true" version="1" changeset="168408808" timestamp="2025-07-02T16:34:59Z" user="sbedwal_Lyft" uid="18783691">
+  <member type="way" ref="1062501142" role="from" />
+  <member type="way" ref="1062501143" role="via" />
+  <member type="way" ref="1411600186" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="19808504" visible="true" version="1" changeset="174406350" timestamp="2025-11-09T08:33:55Z" user="grawat_Lyft" uid="18783549">
+  <member type="way" ref="181550560" role="from" />
+  <member type="node" ref="330145703" role="via" />
+  <member type="way" ref="156651724" role="to" />
+  <tag k="restriction" v="no_left_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="19808505" visible="true" version="1" changeset="174406350" timestamp="2025-11-09T08:33:55Z" user="grawat_Lyft" uid="18783549">
+  <member type="way" ref="517261207" role="from" />
+  <member type="node" ref="1688870564" role="via" />
+  <member type="way" ref="517261207" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="6868581" visible="true" version="1" changeset="45071242" timestamp="2017-01-11T08:53:30Z" user="Fa7C0N" uid="4148813">
+  <member type="way" ref="8928367" role="from" />
+  <member type="way" ref="8928367" role="to" />
+  <member type="node" ref="282813167" role="via" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="6868582" visible="true" version="1" changeset="45071242" timestamp="2017-01-11T08:53:30Z" user="Fa7C0N" uid="4148813">
+  <member type="way" ref="51040968" role="from" />
+  <member type="way" ref="51040968" role="to" />
+  <member type="node" ref="282813194" role="via" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7378233" visible="true" version="1" changeset="50080441" timestamp="2017-07-06T10:04:37Z" user="nammala" uid="3479270">
+  <member type="way" ref="416147779" role="from" />
+  <member type="way" ref="416147779" role="to" />
+  <member type="node" ref="282818508" role="via" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7481795" visible="true" version="1" changeset="51209848" timestamp="2017-08-17T16:12:36Z" user="RichRico" uid="2219338">
+  <member type="way" ref="416223562" role="from" />
+  <member type="way" ref="416223562" role="to" />
+  <member type="node" ref="519544277" role="via" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7508012" visible="true" version="1" changeset="51429265" timestamp="2017-08-25T09:56:30Z" user="manings" uid="3272286">
+  <member type="way" ref="416147780" role="from" />
+  <member type="node" ref="282818508" role="via" />
+  <member type="way" ref="416147780" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7508013" visible="true" version="1" changeset="51429265" timestamp="2017-08-25T09:56:30Z" user="manings" uid="3272286">
+  <member type="way" ref="416147779" role="from" />
+  <member type="node" ref="65445704" role="via" />
+  <member type="way" ref="416147779" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7512744" visible="true" version="1" changeset="51472709" timestamp="2017-08-27T04:37:00Z" user="manings" uid="3272286">
+  <member type="way" ref="415849053" role="from" />
+  <member type="node" ref="65471383" role="via" />
+  <member type="way" ref="415849053" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7512745" visible="true" version="1" changeset="51472709" timestamp="2017-08-27T04:37:00Z" user="manings" uid="3272286">
+  <member type="way" ref="415849108" role="from" />
+  <member type="node" ref="65471383" role="via" />
+  <member type="way" ref="415849108" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7519962" visible="true" version="1" changeset="51526625" timestamp="2017-08-29T04:20:09Z" user="manings" uid="3272286">
+  <member type="way" ref="416227614" role="from" />
+  <member type="node" ref="519544277" role="via" />
+  <member type="way" ref="416227614" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7519963" visible="true" version="1" changeset="51526625" timestamp="2017-08-29T04:20:09Z" user="manings" uid="3272286">
+  <member type="way" ref="416227614" role="from" />
+  <member type="node" ref="282813194" role="via" />
+  <member type="way" ref="416227614" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7521763" visible="true" version="3" changeset="183331163" timestamp="2026-05-29T03:08:36Z" user="seateaeye" uid="22570471">
+  <member type="way" ref="1524239169" role="from" />
+  <member type="node" ref="65541127" role="via" />
+  <member type="way" ref="1524239169" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7523660" visible="true" version="1" changeset="51561843" timestamp="2017-08-30T04:26:38Z" user="nammala" uid="3479270">
+  <member type="way" ref="416223564" role="from" />
+  <member type="node" ref="282813168" role="via" />
+  <member type="way" ref="416223564" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7542087" visible="true" version="1" changeset="51728064" timestamp="2017-09-04T18:43:08Z" user="RichRico" uid="2219338">
+  <member type="way" ref="416151828" role="from" />
+  <member type="node" ref="65445704" role="via" />
+  <member type="way" ref="416151828" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7672960" visible="true" version="1" changeset="53171644" timestamp="2017-10-23T08:44:13Z" user="manings" uid="3272286">
+  <member type="way" ref="415849108" role="from" />
+  <member type="node" ref="65471383" role="via" />
+  <member type="way" ref="157781905" role="to" />
+  <tag k="implicit" v="yes" />
+  <tag k="restriction" v="no_right_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7674981" visible="true" version="1" changeset="53191233" timestamp="2017-10-23T20:55:41Z" user="nammala" uid="3479270">
+  <member type="way" ref="416228932" role="from" />
+  <member type="node" ref="65423398" role="via" />
+  <member type="way" ref="416228932" role="to" />
+  <tag k="implicit" v="yes" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7679274" visible="true" version="1" changeset="53226657" timestamp="2017-10-25T06:27:34Z" user="andygol" uid="94578">
+  <member type="way" ref="416151828" role="from" />
+  <member type="node" ref="65445704" role="via" />
+  <member type="way" ref="25926353" role="to" />
+  <tag k="implicit" v="yes" />
+  <tag k="restriction" v="no_right_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7679277" visible="true" version="1" changeset="53226689" timestamp="2017-10-25T06:28:55Z" user="andygol" uid="94578">
+  <member type="way" ref="28485575" role="to" />
+  <member type="way" ref="416151828" role="from" />
+  <member type="node" ref="665538296" role="via" />
+  <tag k="implicit" v="yes" />
+  <tag k="restriction" v="only_straight_on" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7679279" visible="true" version="1" changeset="53226710" timestamp="2017-10-25T06:29:50Z" user="andygol" uid="94578">
+  <member type="way" ref="52303506" role="from" />
+  <member type="way" ref="28485575" role="to" />
+  <member type="node" ref="665538296" role="via" />
+  <tag k="implicit" v="yes" />
+  <tag k="restriction" v="only_straight_on" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="3170120" visible="true" version="1" changeset="17557274" timestamp="2013-08-28T15:58:52Z" user="mvexel" uid="8909">
+  <member type="way" ref="156651847" role="from" />
+  <member type="way" ref="235487306" role="to" />
+  <member type="node" ref="251911897" role="via" />
+  <tag k="restriction" v="no_left_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="3842405" visible="true" version="1" changeset="23107281" timestamp="2014-06-23T18:11:00Z" user="Jonathan ZHAO" uid="837425">
+  <member type="way" ref="234851387" role="from" />
+  <member type="node" ref="65420041" role="via" />
+  <member type="way" ref="234851387" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="4159501" visible="true" version="3" changeset="51625153" timestamp="2017-08-31T19:06:22Z" user="piligab" uid="3877019">
+  <member type="way" ref="310909312" role="via" />
+  <member type="way" ref="416164098" role="from" />
+  <member type="way" ref="520386630" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="5463666" visible="true" version="1" changeset="33584887" timestamp="2015-08-25T22:42:28Z" user="LXT" uid="771165">
+  <member type="way" ref="156651846" role="from" />
+  <member type="node" ref="655288647" role="via" />
+  <member type="way" ref="367518171" role="to" />
+  <tag k="restriction" v="no_left_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="5946732" visible="true" version="2" changeset="51939650" timestamp="2017-09-11T12:39:27Z" user="istvanv_telenav" uid="4972028">
+  <member type="node" ref="1700606357" role="via" />
+  <member type="way" ref="396052014" role="from" />
+  <member type="way" ref="523722010" role="to" />
+  <tag k="restriction" v="only_straight_on" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="6674120" visible="true" version="2" changeset="57587595" timestamp="2018-03-28T05:09:56Z" user="Jothirnadh" uid="2015224">
+  <member type="way" ref="416160354" role="from" />
+  <member type="way" ref="416160354" role="to" />
+  <member type="node" ref="4876597500" role="via" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="6688573" visible="true" version="1" changeset="43374689" timestamp="2016-11-03T09:55:54Z" user="saikabhi" uid="3029661">
+  <member type="way" ref="416164103" role="from" />
+  <member type="way" ref="96099044" role="via" />
+  <member type="way" ref="416164106" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="6688576" visible="true" version="1" changeset="43374692" timestamp="2016-11-03T09:56:27Z" user="saikabhi" uid="3029661">
+  <member type="way" ref="416164103" role="from" />
+  <member type="way" ref="96099044" role="to" />
+  <member type="node" ref="373087110" role="via" />
+  <tag k="restriction" v="no_left_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="6792237" visible="true" version="2" changeset="50200742" timestamp="2017-07-11T12:29:09Z" user="manings" uid="3272286">
+  <member type="way" ref="240572466" role="via" />
+  <member type="way" ref="459538907" role="to" />
+  <member type="way" ref="416968388" role="from" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7385894" visible="true" version="1" changeset="50174160" timestamp="2017-07-10T11:40:55Z" user="Jothirnadh" uid="2015224">
+  <member type="way" ref="416968150" role="from" />
+  <member type="way" ref="506437250" role="via" />
+  <member type="way" ref="416164111" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7385898" visible="true" version="2" changeset="51730994" timestamp="2017-09-04T20:38:45Z" user="yurasi" uid="3526564">
+  <member type="way" ref="506437802" role="via" />
+  <member type="way" ref="93288412" role="to" />
+  <member type="way" ref="521361320" role="from" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7524422" visible="true" version="2" changeset="57587595" timestamp="2018-03-28T05:09:56Z" user="Jothirnadh" uid="2015224">
+  <member type="way" ref="416160352" role="from" />
+  <member type="node" ref="4876597500" role="via" />
+  <member type="way" ref="416160352" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7524520" visible="true" version="1" changeset="51577305" timestamp="2017-08-30T12:45:00Z" user="manings" uid="3272286">
+  <member type="way" ref="417402514" role="from" />
+  <member type="node" ref="3132409683" role="via" />
+  <member type="way" ref="417402514" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7524521" visible="true" version="1" changeset="51577305" timestamp="2017-08-30T12:45:00Z" user="manings" uid="3272286">
+  <member type="way" ref="417402515" role="from" />
+  <member type="node" ref="3132409683" role="via" />
+  <member type="way" ref="417402515" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7524522" visible="true" version="1" changeset="51577305" timestamp="2017-08-30T12:45:00Z" user="manings" uid="3272286">
+  <member type="way" ref="417402515" role="from" />
+  <member type="node" ref="65444733" role="via" />
+  <member type="way" ref="417402515" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7527571" visible="true" version="1" changeset="51612864" timestamp="2017-08-31T12:20:45Z" user="poornibadrinath" uid="1597155">
+  <member type="way" ref="156651846" role="from" />
+  <member type="way" ref="367518171" role="via" />
+  <member type="way" ref="520303720" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7528796" visible="true" version="1" changeset="51625153" timestamp="2017-08-31T19:06:21Z" user="piligab" uid="3877019">
+  <member type="way" ref="520386630" role="from" />
+  <member type="way" ref="520386627" role="via" />
+  <member type="way" ref="416164098" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7542672" visible="true" version="1" changeset="51730994" timestamp="2017-09-04T20:38:42Z" user="yurasi" uid="3526564">
+  <member type="way" ref="93288412" role="from" />
+  <member type="way" ref="521361321" role="via" />
+  <member type="way" ref="521361320" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7673001" visible="true" version="1" changeset="53172114" timestamp="2017-10-23T09:01:13Z" user="saikabhi" uid="3029661">
+  <member type="way" ref="157782470" role="from" />
+  <member type="node" ref="1700604432" role="via" />
+  <member type="way" ref="416168640" role="to" />
+  <tag k="implicit" v="yes" />
+  <tag k="restriction" v="no_left_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="7673002" visible="true" version="1" changeset="53172114" timestamp="2017-10-23T09:01:13Z" user="saikabhi" uid="3029661">
+  <member type="way" ref="157782470" role="from" />
+  <member type="node" ref="1700604432" role="via" />
+  <member type="way" ref="157782491" role="to" />
+  <tag k="implicit" v="yes" />
+  <tag k="restriction" v="no_left_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="8155120" visible="true" version="2" changeset="192992434" timestamp="2026-12-08T05:56:05Z" user="seateaeye" uid="22570471">
+  <member type="way" ref="1590911171" role="from" />
+  <member type="way" ref="416968612" role="via" />
+  <member type="way" ref="551530663" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="8155121" visible="true" version="1" changeset="57589655" timestamp="2018-03-28T07:03:56Z" user="poornibadrinath" uid="1597155">
+  <member type="way" ref="552392127" role="from" />
+  <member type="way" ref="416968612" role="via" />
+  <member type="way" ref="552392126" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="8155122" visible="true" version="1" changeset="57589655" timestamp="2018-03-28T07:03:57Z" user="poornibadrinath" uid="1597155">
+  <member type="way" ref="416968612" role="from" />
+  <member type="node" ref="65644155" role="via" />
+  <member type="way" ref="416968612" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="8155123" visible="true" version="1" changeset="57589655" timestamp="2018-03-28T07:03:57Z" user="poornibadrinath" uid="1597155">
+  <member type="way" ref="416968612" role="from" />
+  <member type="node" ref="5333311669" role="via" />
+  <member type="way" ref="416968612" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="8155124" visible="true" version="1" changeset="57589655" timestamp="2018-03-28T07:03:57Z" user="poornibadrinath" uid="1597155">
+  <member type="way" ref="573850269" role="from" />
+  <member type="node" ref="5333311669" role="via" />
+  <member type="way" ref="573850269" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="8155125" visible="true" version="1" changeset="57589655" timestamp="2018-03-28T07:03:57Z" user="poornibadrinath" uid="1597155">
+  <member type="way" ref="416968670" role="from" />
+  <member type="node" ref="65644155" role="via" />
+  <member type="way" ref="416968670" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="9272746" visible="true" version="2" changeset="73644888" timestamp="2019-08-23T00:19:16Z" user="clay_c" uid="119881">
+  <member type="way" ref="416170616" role="from" />
+  <member type="node" ref="65442866" role="via" />
+  <member type="way" ref="416170612" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="9272747" visible="true" version="2" changeset="73644888" timestamp="2019-08-23T00:19:16Z" user="clay_c" uid="119881">
+  <member type="way" ref="394222110" role="from" />
+  <member type="node" ref="65442866" role="via" />
+  <member type="way" ref="394222110" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="9272748" visible="true" version="2" changeset="73644888" timestamp="2019-08-23T00:19:16Z" user="clay_c" uid="119881">
+  <member type="way" ref="416171672" role="from" />
+  <member type="node" ref="65442866" role="via" />
+  <member type="way" ref="394222110" role="to" />
+  <tag k="restriction" v="no_right_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="9272749" visible="true" version="1" changeset="66724931" timestamp="2019-01-29T03:42:03Z" user="tmadhuli" uid="8476261">
+  <member type="way" ref="416170616" role="from" />
+  <member type="node" ref="65442866" role="via" />
+  <member type="way" ref="416171672" role="to" />
+  <tag k="restriction" v="no_right_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="9501134" visible="true" version="1" changeset="69373714" timestamp="2019-04-19T11:39:47Z" user="ntanniru" uid="9196100">
+  <member type="way" ref="416968235" role="from" />
+  <member type="node" ref="65442155" role="via" />
+  <member type="way" ref="416968235" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="10549308" visible="true" version="1" changeset="79238541" timestamp="2020-01-06T08:44:18Z" user="srygy" uid="10192136">
+  <member type="way" ref="416168650" role="from" />
+  <member type="node" ref="7111664858" role="via" />
+  <member type="way" ref="416168650" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="10549311" visible="true" version="1" changeset="79238541" timestamp="2020-01-06T08:44:18Z" user="srygy" uid="10192136">
+  <member type="way" ref="761182461" role="from" />
+  <member type="node" ref="7111664858" role="via" />
+  <member type="way" ref="761182461" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="11595286" visible="true" version="1" changeset="90587335" timestamp="2020-09-08T12:22:27Z" user="Emey_lyft" uid="10907417">
+  <member type="way" ref="416160358" role="from" />
+  <member type="way" ref="96099009" role="via" />
+  <member type="way" ref="845380040" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="11595361" visible="true" version="1" changeset="90588370" timestamp="2020-09-08T12:43:43Z" user="Emey_lyft" uid="10907417">
+  <member type="way" ref="416162441" role="from" />
+  <member type="way" ref="393499246" role="via" />
+  <member type="way" ref="617284156" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="12688668" visible="true" version="1" changeset="104377234" timestamp="2021-05-08T19:51:22Z" user="gauravjuvekar" uid="651339">
+  <member type="way" ref="396052033" role="from" />
+  <member type="node" ref="4086932004" role="via" />
+  <member type="way" ref="940803375" role="to" />
+  <tag k="restriction" v="no_right_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="13656065" visible="true" version="1" changeset="115970654" timestamp="2022-01-10T08:13:21Z" user="vrynkevich_lyft" uid="11904280">
+  <member type="way" ref="416164111" role="from" />
+  <member type="way" ref="459538901" role="via" />
+  <member type="way" ref="157782304" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="13689061" visible="true" version="1" changeset="116298191" timestamp="2022-01-18T12:58:40Z" user="vrynkevich_lyft" uid="11904280">
+  <member type="way" ref="459538901" role="from" />
+  <member type="node" ref="65442168" role="via" />
+  <member type="way" ref="506437250" role="to" />
+  <tag k="restriction" v="no_left_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="13806043" visible="true" version="1" changeset="117427517" timestamp="2022-02-15T09:41:44Z" user="smikhnouski_lyft" uid="12195445">
+  <member type="way" ref="845380041" role="from" />
+  <member type="way" ref="96099009" role="via" />
+  <member type="way" ref="845380039" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="13806044" visible="true" version="1" changeset="117427517" timestamp="2022-02-15T09:41:44Z" user="smikhnouski_lyft" uid="12195445">
+  <member type="way" ref="845380041" role="from" />
+  <member type="node" ref="1113440083" role="via" />
+  <member type="way" ref="96099009" role="to" />
+  <tag k="restriction" v="no_left_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="14285104" visible="true" version="1" changeset="122753925" timestamp="2022-06-23T11:03:42Z" user="amakarevich_lyft" uid="11905428">
+  <member type="way" ref="416164106" role="from" />
+  <member type="way" ref="96099063" role="via" />
+  <member type="way" ref="416164103" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="14285105" visible="true" version="1" changeset="122753925" timestamp="2022-06-23T11:03:42Z" user="amakarevich_lyft" uid="11905428">
+  <member type="way" ref="416164106" role="from" />
+  <member type="node" ref="1113439895" role="via" />
+  <member type="way" ref="96099063" role="to" />
+  <tag k="restriction" v="no_left_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="14388384" visible="true" version="1" changeset="124093701" timestamp="2022-07-26T12:07:12Z" user="amakarevich_lyft" uid="11905428">
+  <member type="way" ref="459538903" role="from" />
+  <member type="node" ref="4553587469" role="via" />
+  <member type="way" ref="522591354" role="to" />
+  <tag k="restriction" v="no_left_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="14437271" visible="true" version="1" changeset="124627331" timestamp="2022-08-08T08:28:25Z" user="kmarkish_lyft" uid="11824233">
+  <member type="way" ref="1084584795" role="from" />
+  <member type="node" ref="311914695" role="via" />
+  <member type="way" ref="617284155" role="to" />
+  <tag k="restriction" v="no_left_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="20228852" visible="true" version="1" changeset="178663807" timestamp="2026-02-17T07:31:37Z" user="sbedwal_Lyft" uid="18783691">
+  <member type="way" ref="416164108" role="from" />
+  <member type="node" ref="1113440189" role="via" />
+  <member type="way" ref="1479512657" role="to" />
+  <tag k="restriction" v="no_left_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ <relation id="21073055" visible="true" version="1" changeset="185243226" timestamp="2026-07-07T05:00:59Z" user="Spanwar_lyft" uid="24083405">
+  <member type="way" ref="416968262" role="from" />
+  <member type="way" ref="1084584795" role="via" />
+  <member type="way" ref="416968423" role="to" />
+  <tag k="restriction" v="no_u_turn" />
+  <tag k="type" v="restriction" />
+ </relation>
+ </osm>

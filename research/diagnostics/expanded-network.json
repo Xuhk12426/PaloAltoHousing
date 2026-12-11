@@ -1,0 +1,165 @@
+{
+  "sourceOsmSha256": "b30f92377d77d3c1d917cc4e4dd4520b3498535dc2551eb06df2e707389e5cfd",
+  "sourceBytes": 8888376,
+  "networkSha256": "4fa1b92dea13167ee65fd0fec4d3c0ac58f43ff53716f4d987124c0496ef12f2",
+  "networkBytes": 503792583,
+  "edgeCount": 167669,
+  "stronglyConnectedPassengerEdges": 166849,
+  "strongComponentShare": 0.9951,
+  "geographicBoundsWsen": [
+    -122.42632636933457,
+    37.15718348687813,
+    -121.66963257447027,
+    37.653107727713916
+  ],
+  "roadClassCounts": {
+    "highway.living_street": 59,
+    "highway.motorway": 1721,
+    "highway.motorway_link": 3294,
+    "highway.primary": 13632,
+    "highway.primary_link": 1019,
+    "highway.residential": 93278,
+    "highway.secondary": 24870,
+    "highway.secondary_link": 886,
+    "highway.tertiary": 21328,
+    "highway.tertiary_link": 300,
+    "highway.trunk": 2475,
+    "highway.trunk_link": 716,
+    "highway.unclassified": 4091
+  },
+  "speedKphCountsByClass": {
+    "highway.living_street": {
+      "8.0": 8,
+      "10.0": 51
+    },
+    "highway.motorway": {
+      "72.4": 8,
+      "80.5": 4,
+      "88.5": 126,
+      "104.6": 1562,
+      "142.0": 21
+    },
+    "highway.motorway_link": {
+      "32.2": 5,
+      "40.2": 10,
+      "48.3": 10,
+      "56.3": 10,
+      "64.4": 6,
+      "72.4": 9,
+      "80.0": 3029,
+      "80.5": 3,
+      "88.5": 70,
+      "104.6": 142
+    },
+    "highway.primary": {
+      "24.1": 16,
+      "32.2": 83,
+      "40.2": 424,
+      "48.3": 428,
+      "56.3": 5481,
+      "64.4": 2255,
+      "72.4": 1321,
+      "80.5": 220,
+      "88.5": 72,
+      "100.0": 3332
+    },
+    "highway.primary_link": {
+      "24.1": 2,
+      "32.2": 2,
+      "40.2": 59,
+      "56.3": 10,
+      "64.4": 3,
+      "72.4": 1,
+      "80.0": 942
+    },
+    "highway.residential": {
+      "8.0": 78,
+      "16.1": 531,
+      "20.0": 4,
+      "24.1": 1210,
+      "27.4": 32,
+      "32.2": 390,
+      "40.2": 18948,
+      "48.3": 616,
+      "50.0": 71314,
+      "56.3": 151,
+      "64.4": 4
+    },
+    "highway.secondary": {
+      "6.4": 2,
+      "24.1": 13,
+      "32.2": 47,
+      "35.0": 5,
+      "40.0": 6,
+      "40.2": 2439,
+      "48.3": 2649,
+      "56.3": 7459,
+      "64.4": 2904,
+      "72.4": 450,
+      "80.5": 63,
+      "88.5": 14,
+      "100.0": 8819
+    },
+    "highway.secondary_link": {
+      "16.1": 1,
+      "24.1": 4,
+      "32.2": 1,
+      "40.2": 40,
+      "48.3": 6,
+      "56.3": 8,
+      "64.4": 4,
+      "80.0": 822
+    },
+    "highway.tertiary": {
+      "16.1": 2,
+      "24.1": 14,
+      "25.0": 2,
+      "32.2": 179,
+      "35.0": 2,
+      "40.2": 5245,
+      "48.3": 2549,
+      "56.3": 1869,
+      "64.4": 334,
+      "72.4": 67,
+      "80.0": 11049,
+      "80.5": 16
+    },
+    "highway.tertiary_link": {
+      "32.2": 1,
+      "40.2": 3,
+      "48.3": 1,
+      "80.0": 295
+    },
+    "highway.trunk": {
+      "32.2": 2,
+      "56.3": 177,
+      "64.4": 209,
+      "72.4": 1016,
+      "80.5": 840,
+      "88.5": 38,
+      "100.0": 192,
+      "104.6": 1
+    },
+    "highway.trunk_link": {
+      "40.2": 5,
+      "56.3": 2,
+      "72.4": 2,
+      "80.0": 694,
+      "80.5": 13
+    },
+    "highway.unclassified": {
+      "16.1": 4,
+      "24.1": 93,
+      "32.2": 21,
+      "40.2": 915,
+      "48.3": 58,
+      "50.0": 2930,
+      "56.3": 48,
+      "64.4": 22
+    }
+  },
+  "conversionLog": "/workspace/PaloAltoHousing/simulation/work/expanded-netconvert.log",
+  "note": "Speed/lane values originate in OSM or SUMO type defaults; default tagging is preserved in the network for audit. No capacities or roads are manually inflated.",
+  "networkGzipSha256": "4c630d6ddb7d885b345bd4ccd4fa787760778b1c5734656e54b00996689f879e",
+  "networkGzipBytes": 73921786
+}
