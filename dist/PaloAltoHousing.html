@@ -836,8 +836,19 @@ function impactResult(id,base,future,peak,metric,threshold){
   let before=a.speed,after=b.speed;
   if(metric==='travel'){before=a.travel;after=b.travel}
   if(metric==='volume'){before=a.entries;after=b.entries}
+  // Exposure is rounded to whole vehicle-seconds per bin. Require at least
+  // 20 seconds per contributing bin in aggregate for <= 2.5% rounding error.
+  const bins=peak?baseline.intervals.length:1;
+  const minimumExposure=20*bins;
+  const lowCount=a.entries+a.starts<5||b.entries+b.starts<5;
+  const lowExposure=Math.min(a.exposure,b.exposure)<minimumExposure;
   if(before===null||after===null||(metric==='percent'&&before<=0)||
-    (metric==='volume'?!a.exposure||!b.exposure||Math.max(before,after)<5:a.entries+a.starts<5||b.entries+b.starts<5))return {before,after,missing:true};
+    (metric==='volume'?!a.exposure||!b.exposure||Math.max(before,after)<5:lowCount||lowExposure)){
+    const reason=metric!=='volume'&&lowExposure?
+      'Insufficient vehicle exposure (requires '+minimumExposure+' vehicle-seconds in both cases)':
+      'Insufficient usable observations';
+    return {before,after,missing:true,reason};
+  }
   const delta=metric==='percent'?100*(after-before)/before:after-before;
   const benefit=metric==='volume'||metric==='travel'?-delta:delta;
   const neutral=metric==='volume'?delta===0:Math.abs(b.speed-a.speed)<threshold;
@@ -953,13 +964,14 @@ function selectRoad(id){
   if(mode==='diff'&&impactState){
     const {metric,peak,results}=impactState,result=results[id];
     const observedBaseline=impactValue(baseline,id,peak,a),observedFuture=impactValue(current,id,peak,b);
+    const shortConnector=r.speed>0&&r.length/(r.speed/3.6)<=1;
     const unit=metric==='percent'?'mph':impactScales[metric][1];
     const value=n=>n===null?'Unavailable':fmt(n,metric==='volume'?0:2)+' '+unit;
     const note=metric==='travel'?'Estimated from segment length and exposure-weighted speed.':metric==='volume'?'Directional entries, excluding vehicles that start on this segment.':'Speed weighted by vehicle exposure.';
     box.innerHTML='<button class="close" aria-label="Close road information">×</button><strong>'+safe(r.name||'Unnamed simulated road')+
       '</strong><dl><dt>Baseline</dt><dd>'+value(result.before)+'</dd><dt>Future</dt><dd>'+value(result.after)+'</dd><dt>Change</dt><dd>'+
-      (result.missing?'Insufficient data':impactDelta(result,metric)+(result.neutral&&result.delta!==0?' · below display cutoff':''))+
-      '</dd><dt>Speed · baseline / future</dt><dd>'+[observedBaseline.speed,observedFuture.speed].map(n=>n===null?'Unavailable':fmt(n,1)+' mph').join(' / ')+'</dd><dt>Entries · baseline / future</dt><dd>'+fmt(observedBaseline.entries)+' / '+fmt(observedFuture.entries)+'</dd><dt>Exposure · baseline / future</dt><dd>'+fmt(observedBaseline.exposure)+' / '+fmt(observedFuture.exposure)+' vehicle-seconds</dd></dl><small>Directional SUMO segment · '+(peak?'entire peak period':'current 15-minute interval')+'. '+note+' Exposure and entries are modeled measurements, not independent observations. Small exposure and queues can make comparisons unstable.</small>';
+      (result.missing?safe(result.reason):impactDelta(result,metric)+(result.neutral&&result.delta!==0?' · below display cutoff':''))+
+      '</dd><dt>Speed · baseline / future</dt><dd>'+[observedBaseline.speed,observedFuture.speed].map(n=>n===null?'Unavailable':fmt(n,1)+' mph').join(' / ')+'</dd><dt>Entries · baseline / future</dt><dd>'+fmt(observedBaseline.entries)+' / '+fmt(observedFuture.entries)+'</dd><dt>Exposure · baseline / future</dt><dd>'+fmt(observedBaseline.exposure)+' / '+fmt(observedFuture.exposure)+' vehicle-seconds</dd></dl><small>Directional SUMO segment · '+(peak?'entire peak period':'current 15-minute interval')+'. '+note+' Exposure and entries are modeled measurements.'+(shortConnector?' This segment can be crossed in one simulation step at the modeled limit. Check adjacent segments before interpreting a large change.':'')+'</small>';
     box.querySelector('.close').onclick=()=>selectRoad(-1);
     return;
   }
