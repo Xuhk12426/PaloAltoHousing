@@ -1,0 +1,9 @@
+{
+  "checkedRoutes": 10000,
+  "endpointMismatches": 0,
+  "edgesWithoutPassengerLane": 0,
+  "transitionsWithoutPassengerLanePair": 0,
+  "affectedRoutes": 0,
+  "sampleBadTransitions": [],
+  "limitation": "Checks existence of passenger-permitted from/to lanes per network connection. Does not prove lane changes are feasible, inspect via-lane permissions, or establish completeness of mapped OSM restrictions."
+}
