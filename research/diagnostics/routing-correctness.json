@@ -8,5 +8,12 @@
   "candidateHigherThanReferenceByMoreThan0_02Seconds": 150,
   "candidateLowerByMoreThan0_02Seconds": 5,
   "decision": "Use reference Dijkstra pending explanation of cost differences; route-level connection and vehicle-permission audit remains pending.",
-  "limitations": "One run per algorithm; costs from SUMO alternative output rounded to 0.01 seconds. Sample came from prior candidate origin placement; it is not a complete route validation."
+  "limitations": "One run per algorithm; costs from SUMO alternative output rounded to 0.01 seconds. Sample came from prior candidate origin placement; it is not a complete route validation.",
+  "referenceCheck": {
+    "routes": 1000,
+    "endpointMismatches": 0,
+    "edgesWithoutPassengerLane": 0,
+    "missingDirectedEdgeConnections": 0,
+    "limitation": "Edge-level connectivity and at least one passenger lane per edge checked; lane-to-lane permission continuity and individual OSM restriction interpretations were not independently audited."
+  }
 }
