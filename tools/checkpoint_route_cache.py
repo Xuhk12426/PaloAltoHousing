@@ -8,7 +8,9 @@ while True:
  if count!=last:
   a.out.parent.mkdir(parents=True,exist_ok=True)
   with tempfile.TemporaryDirectory(dir=a.out.parent) as d:
-   snapshot=Path(d)/'routes.sqlite3';dest=sqlite3.connect(snapshot);db.backup(dest);dest.close()
+   snapshot=Path(d)/'routes.sqlite3';dest=sqlite3.connect(snapshot);db.backup(dest)
+   count,fail=dest.execute('select count(*),sum(route is null) from routes').fetchone();fail=fail or 0
+   dest.close()
    tmp=a.out.with_suffix(a.out.suffix+'.tmp')
    with snapshot.open('rb') as src,tmp.open('wb') as raw:
     with gzip.GzipFile(fileobj=raw,mode='wb',compresslevel=6,mtime=0) as out:
