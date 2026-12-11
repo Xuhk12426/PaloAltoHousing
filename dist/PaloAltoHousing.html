@@ -481,9 +481,10 @@ class AtlasMap{
       if(!result||result.missing||result.neutral)continue;
       const x=label.x+label.dx,y=label.y+label.dy;
       if(Math.hypot(label.dx,label.dy)>18){ctx.strokeStyle='#586b68';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(label.x,label.y);ctx.lineTo(x,y);ctx.stroke()}
-      ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect(label.box.left,label.box.top,label.box.right-label.box.left,label.box.bottom-label.box.top);
       ctx.font=`800 ${label.fontSize}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillStyle=result.benefit>0?'#075638':'#9a231b';ctx.fillText(this.impact.delta(result),x,y);
+      const text=this.impact.delta(result);
+      ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(text,x,y);
+      ctx.fillStyle=result.benefit>0?'#075638':'#9a231b';ctx.fillText(text,x,y);
     }
   }
   drawLabels(ctx){
