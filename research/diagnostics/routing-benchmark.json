@@ -1,0 +1,21 @@
+{
+  "networkSha256": "4c630d6ddb7d885b345bd4ccd4fa787760778b1c5734656e54b00996689f879e",
+  "sumoVersion": "1.29.0",
+  "sample": "1000 deterministic evenly spaced unique OD queries from first expanded baseline candidate, one routing thread",
+  "results": {
+    "astar_bulk": {
+      "seconds": 74.57,
+      "routed": 1000,
+      "observedRssMiBApprox": 4212
+    },
+    "CH": {
+      "seconds": 53.645,
+      "routed": 1000
+    },
+    "CHWrapper": {
+      "seconds": 47.151,
+      "routed": 1000
+    }
+  },
+  "limitations": "Single timing each, includes network loading; CH and CHWrapper reject bulk routing. Query sample was prepared before reference-matched gateways became default. Path costs, edge permissions and restrictions have not been independently compared. Peak RSS is a point observation, not an instrumented maximum. Full demand has not been routed."
+}
