@@ -20,7 +20,10 @@ def route_pairs(path, net, rows, seed, batch_size=10000):
     for start in range(0,len(missing),batch_size):
         batch=missing[start:start+batch_size]
         root=ET.Element('routes');ET.SubElement(root,'vType',id='car',vClass='passenger')
-        for i,(a,b) in enumerate(batch):ET.SubElement(root,'trip',id=str(i),depart='0',type='car',**{'from':a,'to':b})
+        ids={hashlib.sha256(json.dumps([a,b],separators=(',',':')).encode()).hexdigest():i for i,(a,b) in enumerate(batch)}
+        for ident,i in ids.items():
+            a,b=batch[i]
+            ET.SubElement(root,'trip',id=ident,depart='0',type='car',**{'from':a,'to':b})
         inp=cache/'batch.trips.xml';out=cache/'batch.routes.xml';log=cache/'batch.log'
         ET.ElementTree(root).write(inp); del root
         started=time.monotonic()
@@ -38,7 +41,7 @@ def route_pairs(path, net, rows, seed, batch_size=10000):
         found={}
         for _,v in ET.iterparse(out,events=('end',)):
             if v.tag=='vehicle':
-                n=int(v.get('id')); route=v.find('route')
+                n=ids[v.get('id')]; route=v.find('route')
                 if route is not None:
                     edges=route.get('edges'); parts=edges.split()
                     if (parts[0],parts[-1]) != batch[n]:raise ValueError('route endpoints differ from query')
