@@ -51,15 +51,19 @@ def route_pairs(path, net, rows, seed, batch_size=10000):
             db.executemany('INSERT OR REPLACE INTO routes VALUES (?,?,?)',((a,b,found.get(i)) for i,(a,b) in enumerate(batch)))
         for f in (inp,out,out.with_name('batch.routes.alt.xml')): f.unlink(missing_ok=True)
         print('Route batch',start+len(batch),'/',len(missing),'routed',len(found),'failed',len(batch)-len(found),'seconds',round(time.monotonic()-started,1),flush=True)
-    target=path/'routes.xml';tmp=path/'routes.xml.tmp';failures=0
+    target=path/'routes.xml';tmp=path/'routes.xml.tmp';failures=0;failed_rows=[]
     with tmp.open('w') as f:
         f.write('<routes>\n<vType id="car" vClass="passenger" speedFactor="normc(1,0.10,0.75,1.25)"/>\n')
         for i,(t,a,b,*_) in enumerate(rows):
             route=db.execute('SELECT route FROM routes WHERE origin=? AND destination=?',(a,b)).fetchone()[0]
-            if route is None:failures+=1;continue
+            if route is None:
+                failures+=1
+                failed_rows.append({'id':i,'departure':t,'origin':a,'destination':b})
+                continue
             f.write(f'<vehicle id="{i}" type="car" depart="{t}" departLane="best" departSpeed="max" departPos="random_free" arrivalPos="max"><route edges="{route}"/></vehicle>\n')
         f.write('</routes>\n')
     tmp.replace(target)
     (path/'routing-accounting.json').write_text(json.dumps({'fingerprint':fingerprint,'scheduled':len(rows),'routed':len(rows)-failures,'routingFailures':failures,'uniqueQueries':len(keys)},indent=2)+'\n')
+    (path/'routing-failures.json').write_text(json.dumps(failed_rows,separators=(',',':'))+'\n')
     db.close()
     print('Demand route accounting',len(rows),'scheduled,',failures,'failed',flush=True)
