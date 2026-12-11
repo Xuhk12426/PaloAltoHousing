@@ -4,32 +4,32 @@
   "checks": [
     {
       "viewport": "1280x800",
-      "offlineLoadMs": 1644,
+      "offlineLoadMs": 1327,
       "medianCanvasRenderMs": 0
     },
     {
       "viewport": "1366x768",
-      "offlineLoadMs": 1166,
+      "offlineLoadMs": 860,
       "medianCanvasRenderMs": 0
     },
     {
       "viewport": "1440x900",
-      "offlineLoadMs": 912,
+      "offlineLoadMs": 1075,
       "medianCanvasRenderMs": 0
     },
     {
       "viewport": "1920x1080",
-      "offlineLoadMs": 856,
+      "offlineLoadMs": 1086,
       "medianCanvasRenderMs": 0
     },
     {
       "viewport": "390x844",
-      "offlineLoadMs": 780,
+      "offlineLoadMs": 905,
       "medianCanvasRenderMs": 0
     },
     {
       "viewport": "844x390",
-      "offlineLoadMs": 860,
+      "offlineLoadMs": 958,
       "medianCanvasRenderMs": 0
     }
   ]

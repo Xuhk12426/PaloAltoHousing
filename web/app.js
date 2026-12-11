@@ -13,7 +13,8 @@ const sourceByKey=Object.fromEntries(D.sources.map(s=>[s.key,s]));
 const count=(list,k)=>list.reduce((sum,item)=>sum+(item[k]||0),0);
 const annualTotals=Object.fromEntries(['applications','entitled','permitted','completed'].map(k=>[k,count(house.annual,k)]));
 const roads=geometry(D.network);
-const mapOptions={roads,water:D.context.water,places:D.context.places,boundary:house.boundary};
+const roadIndex=buildRoadIndex(roads);
+const mapOptions={roads,roadIndex,water:D.context.water,places:D.context.places,boundary:house.boundary};
 const atlas=new AtlasMap($('atlas-map'),{...mapOptions,view:housingView,onPick:p=>p.status==='potential'?selectPotential(p):selectProject(p,true)});
 let selected=null,view='housing';
 
@@ -115,7 +116,7 @@ function trafficStatus(message=''){
 }
 function sync(from,to,v){
   if(!pairedMode()||mapLink||!to)return;
-  mapLink=true;to.move(v,false);mapLink=false;
+  mapLink=true;to.move(v,false,true);mapLink=false;
 }
 const first=new AtlasMap($('first-map'),{...mapOptions,view:regionView,onView:v=>sync(first,second,v),onPick:p=>selectTrafficSite(p),onRoad:selectRoad});
 second=new AtlasMap($('second-map'),{...mapOptions,view:regionView,onView:v=>sync(second,first,v),onPick:p=>selectTrafficSite(p),onRoad:selectRoad});

@@ -1,0 +1,51 @@
+{
+  "artifactBytes": 34505786,
+  "viewport": "1440x900",
+  "initialLoadMs": 1581.6,
+  "housingDrag": {
+    "elapsedMs": 1795.5,
+    "frames": 106,
+    "fpsMedian": 59.9,
+    "frameMsMedian": 16.7,
+    "frameMsP95": 16.8,
+    "framesOver24ms": 1,
+    "frameMsMax": 50.1,
+    "baseRebuilds": 0,
+    "baseMsMedian": 0,
+    "baseMsP95": 0,
+    "drawMsMedian": 0.3,
+    "drawMsP95": 0.7
+  },
+  "housingRapidZoomIn": {
+    "elapsedMs": 1836.7,
+    "frames": 106,
+    "fpsMedian": 59.9,
+    "frameMsMedian": 16.7,
+    "frameMsP95": 16.8,
+    "framesOver24ms": 1,
+    "frameMsMax": 83.3,
+    "baseRebuilds": 1,
+    "baseMsMedian": 7.4,
+    "baseMsP95": 7.4,
+    "drawMsMedian": 0.3,
+    "drawMsP95": 0.7
+  },
+  "housingAlternatingZoom": {
+    "elapsedMs": 1839.9,
+    "frames": 107,
+    "fpsMedian": 59.9,
+    "frameMsMedian": 16.7,
+    "frameMsP95": 16.8,
+    "framesOver24ms": 1,
+    "frameMsMax": 50.1,
+    "baseRebuilds": 1,
+    "baseMsMedian": 4.3,
+    "baseMsP95": 4.3,
+    "drawMsMedian": 0.2,
+    "drawMsP95": 0.5
+  },
+  "browserVersion": "151.0.7922.34",
+  "errors": [],
+  "heapBytesBeforeGc": 97400000,
+  "heapBytesAfterGc": 97400000
+}

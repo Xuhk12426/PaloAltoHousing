@@ -26,9 +26,29 @@ function geometry(network){
       minY=Math.min(minY,y);maxY=Math.max(maxY,y);
       offset+=4;
     }
-    roads.push({name,cls,speed,length,coords,minX,maxX,minY,maxY});
+    let total=0;
+    for(let i=2;i<coords.length;i+=2)total+=Math.hypot((coords[i]-coords[i-2])*ASPECT,coords[i+1]-coords[i-1]);
+    let remaining=total/2,anchorX=coords[0],anchorY=coords[1];
+    for(let i=2;i<coords.length;i+=2){
+      const length=Math.hypot((coords[i]-coords[i-2])*ASPECT,coords[i+1]-coords[i-1]);
+      if(remaining<=length){const t=length?remaining/length:0;anchorX=coords[i-2]+t*(coords[i]-coords[i-2]);anchorY=coords[i-1]+t*(coords[i+1]-coords[i-1]);break}
+      remaining-=length;
+    }
+    roads.push({name,cls,speed,length,coords,minX,maxX,minY,maxY,anchorX,anchorY});
   }
   return roads;
+}
+function buildRoadIndex(roads){
+  const sizeX=.025,sizeY=.02,cells=new Map();
+  for(let id=0;id<roads.length;id++){
+    const r=roads[id],x0=Math.floor(r.minX/sizeX),x1=Math.floor(r.maxX/sizeX),y0=Math.floor(r.minY/sizeY),y1=Math.floor(r.maxY/sizeY);
+    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const key=x+','+y;let cell=cells.get(key);if(!cell)cells.set(key,cell=[]);cell.push(id)}
+  }
+  return {sizeX,sizeY,cells,query(x0,y0,x1,y1){
+    const found=new Set();
+    for(let x=Math.floor(x0/sizeX);x<=Math.floor(x1/sizeX);x++)for(let y=Math.floor(y0/sizeY);y<=Math.floor(y1/sizeY);y++)for(const id of cells.get(x+','+y)||[]){const r=roads[id];if(r.maxX>=x0&&r.minX<=x1&&r.maxY>=y0&&r.minY<=y1)found.add(id)}
+    return [...found].sort((a,b)=>a-b);
+  }};
 }
 const regionView={x:-122.065,y:37.422,span:.394};
 const housingView={x:-122.145,y:37.432,span:.135};
@@ -45,15 +65,20 @@ function distanceToSegment(x,y,ax,ay,bx,by){
 }
 
 class AtlasMap{
-  constructor(root,{view,roads,water,places,boundary,onView,onPick,onRoad}){
-    Object.assign(this,{root,home:view,view:{...view},roads,water,places,boundary,onView,onPick,onRoad});
+  constructor(root,{view,roads,roadIndex,water,places,boundary,onView,onPick,onRoad}){
+    Object.assign(this,{root,home:view,view:{...view},roads,roadIndex,water,places,boundary,onView,onPick,onRoad});
     this.canvas=dom('canvas');
+    this.canvas.className='map-input';
     this.canvas.tabIndex=0;
     this.canvas.setAttribute('aria-label','Geographic map. Pan with the arrow keys and zoom with plus and minus.');
-    this.root.append(this.canvas);
-    this.ctx=this.canvas.getContext('2d',{alpha:false});
     this.base=dom('canvas');
+    this.base.className='atlas-base';
+    this.base.setAttribute('aria-hidden','true');
+    this.root.append(this.base,this.canvas);
+    this.ctx=this.canvas.getContext('2d',{alpha:true});
     this.layer=this.base.getContext('2d',{alpha:false});
+    this.overscanX=.15;this.overscanY=.15;
+    this.base.style.transformOrigin='50% 50%';
     this.markers=[];
     this.hits=[];
     this.visibleRoads=[];
@@ -77,18 +102,57 @@ class AtlasMap{
     this.w=width;this.h=height;
     this.dpr=dpr;
     this.painted=false;
-    for(const c of [this.canvas,this.base]){
-      c.width=Math.round(width*this.dpr);c.height=Math.round(height*this.dpr);
-    }
+    this.padX=width*this.overscanX;this.padY=height*this.overscanY;
+    this.base.style.width=(width+2*this.padX)+'px';this.base.style.height=(height+2*this.padY)+'px';
+    this.base.style.left=(-this.padX)+'px';this.base.style.top=(-this.padY)+'px';this.base.style.transform='none';
+    this.canvas.width=Math.round(width*this.dpr);this.canvas.height=Math.round(height*this.dpr);
+    this.base.width=Math.round((width+2*this.padX)*this.dpr);this.base.height=Math.round((height+2*this.padY)*this.dpr);
+    this.cacheView=null;this.baseDirty=true;
     this.invalidate();
   }
   get factor(){return this.w/this.view.span}
   screen(x,y){const s=this.factor;return [this.w/2+(x-this.view.x)*s,this.h/2-(y-this.view.y)*s/ASPECT]}
   geo(x,y){const s=this.factor;return [this.view.x+(x-this.w/2)/s,this.view.y-(y-this.h/2)*ASPECT/s]}
-  move(view,notify=true){
-    this.view={...view,x:Math.max(-122.41,Math.min(-121.77,view.x)),y:Math.max(37.22,Math.min(37.66,view.y))};
-    this.invalidate();
+  move(view,notify=true,immediate=false){
+    this.commitView(view);
+    if(immediate){if(this.queued)cancelAnimationFrame(this.rafId);this.queued=false;this.flushPending();this.draw()}
+    else this.schedule();
     if(notify)this.onView?.(this.view);
+  }
+  commitView(view){
+    this.view={...view,x:Math.max(-122.41,Math.min(-121.77,view.x)),y:Math.max(37.22,Math.min(37.66,view.y))};
+    const [x0,y1]=this.geo(-15,-15),[x1,y0]=this.geo(this.w+15,this.h+15);
+    if(this.roadIndex&&this.w)this.visibleRoads=this.roadIndex.query(x0,y0,x1,y1);
+    this.cameraMoved=true;this.updateBaseTransform();this.updateScale();this.deferBaseRefresh();
+  }
+  deferBaseRefresh(){
+    clearTimeout(this.settleTimer);
+    if(this.cacheView&&Math.abs(this.view.span-this.cacheView.span)<1e-8){this.cameraNeedsRefresh=false;return}
+    this.cameraNeedsRefresh=true;
+    this.settleTimer=setTimeout(()=>{this.dirty=true;this.baseDirty=true;this.schedule()},130);
+  }
+  updateScale(){
+    if(!this.w||!this.scale)return;
+    const miles=this.view.span*55,goal=miles*78/this.w,options=[.025,.05,.1,.25,.5,1,2,5,10],n=options.find(s=>s>=goal)||10;
+    this.scale.style.width=Math.round(n/miles*this.w)+'px';this.scale.textContent=n+' mi';
+  }
+  updateBaseTransform(){
+    const old=this.cacheView;if(!old||!this.base.width)return;
+    const scale=old.span/this.view.span;
+    const dx=(old.x-this.view.x)*this.w/this.view.span;
+    const dy=(this.view.y-old.y)*this.w/this.view.span/ASPECT;
+    this.base.style.transform=`translate3d(${dx}px,${dy}px,0) scale(${scale})`;
+  }
+  cacheCoversView(){
+    const c=this.cacheView;if(!c)return false;
+    for(const [x,y] of [[0,0],[this.w,0],[0,this.h],[this.w,this.h]]){
+      const lon=this.view.x+(x-this.w/2)*this.view.span/this.w;
+      const lat=this.view.y-(y-this.h/2)*ASPECT*this.view.span/this.w;
+      const sx=this.w/2+(lon-c.x)*this.w/c.span;
+      const sy=this.h/2-(lat-c.y)*this.w/c.span/ASPECT;
+      if(sx< -this.padX+8||sx>this.w+this.padX-8||sy< -this.padY+8||sy>this.h+this.padY-8)return false;
+    }
+    return true;
   }
   zoom(mult,x=this.w/2,y=this.h/2){
     if(!this.w)return;
@@ -102,25 +166,46 @@ class AtlasMap{
   }
   bind(){
     const c=this.canvas;
-    c.addEventListener('wheel',e=>{e.preventDefault();this.zoom(Math.exp(Math.max(-150,Math.min(150,e.deltaY))*.003),e.offsetX,e.offsetY)},{passive:false});
-    let drag;
+    c.addEventListener('wheel',e=>{
+      e.preventDefault();
+      this.pendingZoom??={span:this.pendingView?.span??this.view.span,dx:0,dy:0,x:e.offsetX,y:e.offsetY};
+      const z=this.pendingZoom,old=z.span,next=Math.max(.003,Math.min(.64,old*Math.exp(Math.max(-150,Math.min(150,e.deltaY))*.003)));
+      z.dx+=(z.x-this.w/2)*(old-next)/this.w;
+      z.dy+=(z.y-this.h/2)*ASPECT*(next-old)/this.w;
+      z.span=next;z.x=e.offsetX;z.y=e.offsetY;
+      this.schedule();
+    },{passive:false});
+    let drag,pointers=new Map(),pinch=null;
     c.addEventListener('pointerdown',e=>{
       if(e.button!==0)return;
-      drag={x:e.clientX,y:e.clientY,view:{...this.view},moved:false};c.setPointerCapture(e.pointerId);
+      this.flushPending();
+      c.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY,type:e.pointerType});
+      if(e.pointerType==='touch'&&pointers.size===2){const [a,b]=[...pointers.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;pinch={distance:Math.hypot(a.x-b.x,a.y-b.y),span:this.pendingView?.span??this.view.span,anchor:this.geo(mx,my),startX:mx,startY:my};drag=null;return}
+      drag={x:e.clientX,y:e.clientY,view:{...this.pendingView||this.view},moved:false};
     });
     c.addEventListener('pointermove',e=>{
+      if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY,type:e.pointerType});
+      if(pinch&&pointers.size>=2){
+        const [a,b]=[...pointers.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,d=Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
+        const span=Math.max(.003,Math.min(.64,pinch.span*pinch.distance/d));
+        this.pendingView={span,x:pinch.anchor[0]-(mx-this.w/2)*span/this.w,y:pinch.anchor[1]+(my-this.h/2)*ASPECT*span/this.w};this.pendingZoom=null;this.schedule();return;
+      }
       if(!drag)return;
       const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
       drag.moved ||= Math.abs(dx)+Math.abs(dy)>4;
       if(!drag.moved)return;
       c.classList.add('dragging');
-      this.move({span:drag.view.span,x:drag.view.x-dx/this.factor,y:drag.view.y+dy*ASPECT/this.factor});
+      this.pendingView={span:drag.view.span,x:drag.view.x-dx/this.factor,y:drag.view.y+dy*ASPECT/this.factor};this.pendingZoom=null;this.schedule();
     });
     c.addEventListener('pointerup',e=>{
-      if(drag&&!drag.moved)this.select(e.offsetX,e.offsetY);
-      drag=null;c.classList.remove('dragging');
+      pointers.delete(e.pointerId);
+      this.flushPending();
+      if(pinch){pinch=null;if(pointers.size===1){const [id]=[...pointers.keys()];drag={x:e.clientX,y:e.clientY,view:{...this.view},moved:true};this.canvas.setPointerCapture(id)}else drag=null}
+      else {if(drag&&!drag.moved)this.select(e.offsetX,e.offsetY);drag=null}
+      c.classList.remove('dragging');
+      this.deferBaseRefresh();
     });
-    c.addEventListener('pointercancel',()=>{drag=null;c.classList.remove('dragging')});
+    c.addEventListener('pointercancel',()=>{pointers.clear();pinch=null;drag=null;c.classList.remove('dragging');this.flushPending();this.deferBaseRefresh()});
     c.addEventListener('keydown',e=>{
       const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
       if(e.key==='+'||e.key==='=')this.zoom(.72);
@@ -160,8 +245,12 @@ class AtlasMap{
   schedule(){
     if(!this.queued){
       this.queued=true;
-      requestAnimationFrame(()=>{this.queued=false;this.draw()});
+      this.rafId=requestAnimationFrame(()=>{this.queued=false;this.flushPending();this.draw()});
     }
+  }
+  flushPending(){
+    if(this.pendingView){const view=this.pendingView;this.pendingView=null;this.commitView(view);this.onView?.(this.view)}
+    if(this.pendingZoom){const z=this.pendingZoom;this.pendingZoom=null;this.commitView({span:z.span,x:this.view.x+z.dx,y:this.view.y+z.dy});this.onView?.(this.view)}
   }
   routePath(ctx,xy,flat){
     if(flat){
@@ -183,20 +272,21 @@ class AtlasMap{
   drawBase(){
     const ctx=this.layer,{w,h,dpr}=this;
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.fillStyle='#e9efe6';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#e9efe6';ctx.fillRect(0,0,w+2*this.padX,h+2*this.padY);
+    ctx.translate(this.padX,this.padY);
     ctx.fillStyle='#c6dfe3';ctx.beginPath();
     for(const polygon of this.water)for(const ring of polygon){this.routePath(ctx,ring,false);ctx.closePath()}
     ctx.fill('evenodd');
     ctx.beginPath();for(const ring of this.boundary){this.routePath(ctx,ring,false);ctx.closePath()}
     ctx.fillStyle='#cde2d343';ctx.fill();
-    const [x0,y1]=this.geo(-15,-15),[x1,y0]=this.geo(w+15,h+15);
-    this.visibleRoads=[];
+    const [x0,y1]=this.geo(-this.padX-15,-this.padY-15),[x1,y0]=this.geo(w+this.padX+15,h+this.padY+15);
+    const [vx0,vy1]=this.geo(-15,-15),[vx1,vy0]=this.geo(w+15,h+15);
+    this.visibleRoads=this.roadIndex.query(vx0,vy0,vx1,vy1);
     const classes=Array.from({length:6},()=>[]);
-    for(let i=0;i<this.roads.length;i++){
+    const buffered=this.renderRoads=this.roadIndex.query(x0,y0,x1,y1);
+    for(const i of buffered){
       const r=this.roads[i];
-      if(r.minX>x1||r.maxX<x0||r.minY>y1||r.maxY<y0)continue;
       if(r.cls>0||this.view.span<.21)classes[r.cls].push(i);
-      this.visibleRoads.push(i);
     }
     ctx.lineJoin='round';ctx.lineCap='round';
     const streets=['#fcfdfb','#fbfcf8','#fffef7','#fbf8e8','#f3e3b5','#eac488'];
@@ -213,7 +303,7 @@ class AtlasMap{
     if(this.impact)this.drawImpact(ctx);
     else if(this.traffic){
       const bins=new Map();
-      for(const i of this.visibleRoads){
+      for(const i of this.renderRoads){
         if(this.view.span>.24&&this.roads[i].cls===0)continue;
         const color=this.ratioColor(this.traffic,this.comparison,i);
         if(color){if(!bins.has(color))bins.set(color,[]);bins.get(color).push(i)}
@@ -228,16 +318,12 @@ class AtlasMap{
     for(const ring of this.boundary){this.routePath(ctx,ring,false);ctx.closePath()}
     ctx.strokeStyle='#458779';ctx.lineWidth=this.traffic?.seconds?1:1.5;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);
     this.drawLabels(ctx);
-    const miles=this.view.span*55;
-    const goal=miles*78/this.w;
-    const options=[.025,.05,.1,.25,.5,1,2,5,10];
-    const n=options.find(s=>s>=goal)||10;
-    this.scale.style.width=Math.round(n/miles*this.w)+'px';this.scale.textContent=n+' mi';
+    this.updateScale();
   }
   drawImpact(ctx){
     const {results,scale,delta}=this.impact;
     const bins=new Map(), labels=[];
-    for(const id of this.visibleRoads){
+    for(const id of this.renderRoads){
       const road=this.roads[id],result=results[id];
       if(this.view.span>.24&&road.cls===0)continue;
       const strength=result.missing?-101:result.neutral?0:
@@ -264,22 +350,17 @@ class AtlasMap{
     const fontSize=this.w<600?15:18;
     ctx.font=`800 ${fontSize}px system-ui`;
     const old=new Map((this.impactLabels||[]).map(label=>[label.id,label]));
-    const chosen=[], obstacles=[], occupiedCells=new Set();
+    const chosen=[], obstacles=[], occupiedCells=new Set(),bestByCell=new Map();
     const cellWidth=this.w<600?145:200,cellHeight=this.w<600?100:125;
-    const candidates=ids.map(id=>{
-      const p=this.roads[id].coords;
-      let total=0;
-      for(let i=2;i<p.length;i+=2)total+=Math.hypot((p[i]-p[i-2])*ASPECT,p[i+1]-p[i-1]);
-      let remaining=total/2,x=p[0],y=p[1];
-      for(let i=2;i<p.length;i+=2){
-        const length=Math.hypot((p[i]-p[i-2])*ASPECT,p[i+1]-p[i-1]);
-        if(remaining<=length){const t=length?remaining/length:0;x=p[i-2]+t*(p[i]-p[i-2]);y=p[i-1]+t*(p[i+1]-p[i-1]);break}
-        remaining-=length;
-      }
-      const [sx,sy]=this.screen(x,y);
-      return {id,x:sx,y:sy,text:this.impact.delta(results[id]),priority:Math.abs(results[id].delta)};
-    });
-    candidates.sort((a,b)=>(b.id===this.selectedRoad)-(a.id===this.selectedRoad)||(old.has(b.id)?1:0)-(old.has(a.id)?1:0)||b.priority-a.priority||a.id-b.id);
+    const prefer=(a,b)=>(b.id===this.selectedRoad)-(a.id===this.selectedRoad)||(old.has(b.id)?1:0)-(old.has(a.id)?1:0)||b.priority-a.priority||a.id-b.id;
+    for(const id of ids){
+      const road=this.roads[id],[x,y]=this.screen(road.anchorX,road.anchorY);
+      if(x<4||x>this.w-4||y<45||y>this.h-60)continue;
+      const item={id,x,y,geoX:road.anchorX,geoY:road.anchorY,text:this.impact.delta(results[id]),priority:Math.abs(results[id].delta)};
+      const cell=Math.floor(x/cellWidth)+','+Math.floor(y/cellHeight),prior=bestByCell.get(cell);
+      if(!prior||prefer(item,prior)<0)bestByCell.set(cell,item);
+    }
+    const candidates=[...bestByCell.values()].sort(prefer);
     for(const item of candidates){
       const cell=Math.floor(item.x/cellWidth)+','+Math.floor(item.y/cellHeight);
       if(occupiedCells.has(cell)&&item.id!==this.selectedRoad)continue;
@@ -302,8 +383,8 @@ class AtlasMap{
     for(const label of this.impactLabels||[]){
       const result=this.impact.results[label.id];
       if(!result||result.missing||result.neutral)continue;
-      const x=label.x+label.dx,y=label.y+label.dy;
-      if(Math.hypot(label.dx,label.dy)>18){ctx.strokeStyle='#586b68';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(label.x,label.y);ctx.lineTo(x,y);ctx.stroke()}
+      const [ax,ay]=this.screen(label.geoX,label.geoY),x=ax+label.dx,y=ay+label.dy;
+      if(Math.hypot(label.dx,label.dy)>18){ctx.strokeStyle='#586b68';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke()}
       ctx.font=`800 ${label.fontSize}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';
       const text=this.impact.delta(result);
       ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(text,x,y);
@@ -396,9 +477,10 @@ class AtlasMap{
   }
   draw(){
     if(!this.w||!this.root.offsetWidth)return;
-    if(this.dirty){this.drawBase();this.dirty=false}
+    if(this.dirty||!this.cacheView||!this.cacheCoversView()){this.drawBase();this.cacheView={...this.view};this.base.style.transform='none';this.dirty=false;this.baseDirty=false;this.cameraNeedsRefresh=false;this.cameraMoved=false;clearTimeout(this.settleTimer)}
+    else if(this.cameraMoved)this.updateBaseTransform();
     const ctx=this.ctx;
-    ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(this.base,0,0);
+    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
     ctx.setTransform(this.dpr,0,0,this.dpr,0,0);
     this.drawVehicles(ctx);
     this.drawMarkers(ctx);
