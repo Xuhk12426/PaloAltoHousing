@@ -5,7 +5,7 @@ const STATUS={
   inactive:['Inactive','#85949a'], potential:['Potential site','#f4f7f2']
 };
 const SPEED_COLORS=['#288869','#ad9c30','#e98133','#be4353'];
-const DIFF_COLORS=['#ca424e','#ed846c','#b1baba','#63a8b5','#177fa0'];
+
 const ASPECT=.794;
 function geometry(network){
   const bytes=Uint8Array.from(atob(network.packedEdges),c=>c.charCodeAt(0));
@@ -144,7 +144,7 @@ class AtlasMap{
     if(!this.onRoad)return;
     let closest=65,id=-1;
     for(const n of this.visibleRoads){
-      if(!this.traffic?.seconds[n]&&!this.comparison?.seconds[n])continue;
+      if(!this.impact&&!this.traffic?.seconds[n])continue;
       const p=this.roads[n].coords;
       let [ax,ay]=this.screen(p[0],p[1]);
       for(let i=2;i<p.length;i+=2){
@@ -178,11 +178,6 @@ class AtlasMap{
     const speed=this.roads[n].speed;
     if(!speed||!a?.seconds[n])return '';
     const ar=a.speed[n]/10/speed;
-    if(this.difference){
-      if(!b?.seconds[n]||a.entered[n]+a.departed[n]<5||b.entered[n]+b.departed[n]<5)return '';
-      const d=b.speed[n]/10/speed-ar;
-      return DIFF_COLORS[d<=-.15?0:d<=-.05?1:d<.05?2:d<.15?3:4];
-    }
     return SPEED_COLORS[ar>=.8?0:ar>=.6?1:ar>=.4?2:3];
   }
   drawBase(){
@@ -215,7 +210,8 @@ class AtlasMap{
       ctx.beginPath();for(const i of classes[j])this.routePath(ctx,this.roads[i].coords,true);
       ctx.strokeStyle=streets[j];ctx.lineWidth=thickness[j];ctx.stroke();
     }
-    if(this.traffic){
+    if(this.impact)this.drawImpact(ctx);
+    else if(this.traffic){
       const bins=new Map();
       for(const i of this.visibleRoads){
         if(this.view.span>.24&&this.roads[i].cls===0)continue;
@@ -237,6 +233,43 @@ class AtlasMap{
     const options=[.025,.05,.1,.25,.5,1,2,5,10];
     const n=options.find(s=>s>=goal)||10;
     this.scale.style.width=Math.round(n/miles*this.w)+'px';this.scale.textContent=n+' mi';
+  }
+  drawImpact(ctx){
+    const {results,scale,delta}=this.impact;
+    const bins=new Map(), labels=[];
+    for(const id of this.visibleRoads){
+      const road=this.roads[id],result=results[id];
+      if(this.view.span>.24&&road.cls===0)continue;
+      const strength=result.missing?-101:result.neutral?0:
+        Math.sign(result.benefit)*Math.max(1,Math.round(100*Math.min(1,Math.abs(result.delta)/scale)));
+      if(!bins.has(strength))bins.set(strength,[]);
+      bins.get(strength).push(id);
+      if(strength&&strength!==-101)labels.push(id);
+    }
+    for(const [strength,ids] of [...bins].sort(([a],[b])=>Math.abs(a===-101?0:a)-Math.abs(b===-101?0:b))){
+      const t=Math.abs(strength)/100;
+      ctx.strokeStyle=strength===-101?'#8c9698':strength===0?'#aeb7b6':
+        strength>0?`hsl(153 58% ${59-32*t}%)`:`hsl(5 68% ${72-30*t}%)`;
+      ctx.lineWidth=strength===-101?1.2:strength===0?1.4:1.8+4*t;
+      ctx.setLineDash(strength===-101?[2,4]:[]);
+      ctx.beginPath();
+      for(const id of ids)this.routePath(ctx,this.roads[id].coords,true);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.font='700 11px system-ui';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    const placed=[];
+    for(const id of labels.sort((a,b)=>Math.abs(results[b].delta)-Math.abs(results[a].delta))){
+      const road=this.roads[id],p=road.coords,i=2*Math.floor((p.length/2-1)/2);
+      const [x,y]=this.screen((p[i]+p[i+2])/2,(p[i+1]+p[i+3])/2);
+      if(x<60||x>this.w-60||y<65||y>this.h-95||placed.some(([a,b])=>Math.abs(x-a)<105&&Math.abs(y-b)<30))continue;
+      const label=delta(results[id]);
+      ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(label,x,y-7);
+      ctx.fillStyle=results[id].benefit>0?'#075638':'#9a231b';ctx.fillText(label,x,y-7);
+      placed.push([x,y]);
+      if(placed.length===5)break;
+    }
   }
   drawLabels(ctx){
     const near=this.view.span<.075,far=this.view.span>.20;
@@ -292,7 +325,7 @@ class AtlasMap{
   drawVehicles(ctx){
     const renderStart=performance.now();
     const f=this.frames;
-    if(!f||this.difference)return;
+    if(!f)return;
     const i=Math.min(f.list.length-1,Math.max(0,Math.floor(f.pos)));
     const current=f.list[i],next=f.list[i+1],blend=f.pos-i;
     if(!current)return;

@@ -59,7 +59,13 @@
         <label class="check"><input type="checkbox" id="show-vehicles" checked> Show vehicles</label>
         <div id="vehicle-representation" class="representation" aria-live="polite">Open Traffic Simulation to load captured vehicles.</div>
         <div id="mode" class="segments" aria-label="Map comparison mode">
-          <button data-mode="single">Single Map</button><button data-mode="split" aria-pressed="true">Side-by-Side</button><button data-mode="swipe">Before/After Slider</button><button data-mode="diff">Difference</button>
+          <button data-mode="single">Single Map</button><button data-mode="split" aria-pressed="true">Side-by-Side</button><button data-mode="swipe">Before/After Slider</button><button data-mode="diff">Traffic Impact</button>
+        </div>
+        <div id="impact-controls" hidden>
+          <label>Impact measure<select id="impact-metric"><option value="speed">Speed change (mph)</option><option value="percent">Speed change (%)</option><option value="volume">Directional vehicle volume</option><option value="travel">Estimated segment travel time</option></select></label>
+          <label>Measurement window<select id="impact-window"><option value="interval">Current 15-minute interval</option><option value="peak">Entire peak period</option></select></label>
+          <label>Speed sensitivity<select id="impact-threshold"><option value="1">1 mph</option><option value="3">3 mph</option><option value="5">5 mph</option></select></label>
+          <div id="impact-ranking"></div>
         </div>
         <label class="check"><input type="checkbox" id="overlay" checked> Show selected housing sites</label>
       </div>

@@ -80,6 +80,15 @@ with sync_playwright() as playwright:
         if width in (1440, 390):
             page.screenshot(path=str(root/f"dist/hosted-palo-alto-{width}.png"))
         assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
+        page.locator('#mode [data-mode="diff"]').click()
+        page.locator('#show-vehicles').uncheck()
+        page.locator('#impact-window').select_option('peak')
+        page.locator('#impact-metric').select_option('volume')
+        assert page.evaluate('first.frames===null && impactState.results[33563].delta===-1')
+        page.locator('#impact-ranking button').first.click()
+        assert page.locator('#road-panel').is_visible()
+        assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
+        page.locator('#show-vehicles').check()
         page.reload()
         page.wait_for_selector('.project-row')
         assert page.locator('#show-vehicles').is_checked(), "vehicle visibility preference should survive reload"

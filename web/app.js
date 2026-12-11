@@ -109,7 +109,7 @@ let vehiclesVisible=true;
 try{vehiclesVisible=localStorage.getItem(vehiclePreferenceKey)!=='false'}catch{}
 $('show-vehicles').checked=vehiclesVisible;
 window.vehicleQuality=()=>qualityValue==='auto'?autoQuality:Number(qualityValue);
-function representationText(){if(!vehiclesVisible){const s=current;$('vehicle-representation').textContent=`Vehicle markers hidden · ${fmt(s?.metrics.scheduled||0)} scheduled trips · road colors, playback and statistics remain active.`;return}if(mode==='diff'){$('vehicle-representation').textContent='Vehicle marks are hidden in Difference mode · road colors show modeled speed change · select Scenario or Compare to view the recorded vehicle positions.';return}if(!current){$('vehicle-representation').textContent='Open Traffic Simulation to load captured vehicles.';return}const s=current,frame=Math.max(0,Math.min((s.frames||1)-1,Math.floor((time-(s.first||0))/(s.stride||1)))),known=s.frameCounts?.[frame],capture=s.captureProbability??.025,active=known??(frameAvailable?Math.round(frameAvailable/capture):0),share=s.trajectoryShare??1,effective=capture*share*window.vehicleQuality();$('vehicle-representation').textContent=`${fmt(s.metrics.scheduled||0)} scheduled trips · ${fmt(s.metrics.departed||0)} trips inserted total · ${fmt(active)} ${known===undefined?'estimated active vehicles':'active vehicles'} · ${fmt(frameAvailable)} trajectory records in frame · ${fmt(frameDisplayed)} shown in view · ${fmt(effective*100,2)}% effective display coverage`+(share<1?' · offline subset':capture<1?' · sampled SUMO recording':' · full capture')+(qualityValue==='auto'?' · Auto':'')+(playing&&playbackFps>0?` · ${fmt(playbackFps)} playback FPS`:'')}
+function representationText(){if(!vehiclesVisible){const s=current;$('vehicle-representation').textContent=`Vehicle markers hidden · ${fmt(s?.metrics.scheduled||0)} scheduled trips · road colors, playback and statistics remain active.`;return}if(!current){$('vehicle-representation').textContent='Open Traffic Simulation to load captured vehicles.';return}const s=current,frame=Math.max(0,Math.min((s.frames||1)-1,Math.floor((time-(s.first||0))/(s.stride||1)))),known=s.frameCounts?.[frame],capture=s.captureProbability??.025,active=known??(frameAvailable?Math.round(frameAvailable/capture):0),share=s.trajectoryShare??1,effective=capture*share*window.vehicleQuality();$('vehicle-representation').textContent=`${fmt(s.metrics.scheduled||0)} scheduled trips · ${fmt(s.metrics.departed||0)} trips inserted total · ${fmt(active)} ${known===undefined?'estimated active vehicles':'active vehicles'} · ${fmt(frameAvailable)} trajectory records in frame · ${fmt(frameDisplayed)} shown in view · ${fmt(effective*100,2)}% effective display coverage`+(share<1?' · offline subset':capture<1?' · sampled SUMO recording':' · full capture')+(qualityValue==='auto'?' · Auto':'')+(playing&&playbackFps>0?` · ${fmt(playbackFps)} playback FPS`:'')}
 window.vehicleFrameShown=(available,shown,fps,scenario,map)=>{if(map!==(pairedMode()&&!(mode==='split'&&swapped)?second:first))return;frameAvailable=available;frameDisplayed=shown;const estimate=Number.isFinite(fps)?fps:0;if(estimate)playbackFps=playbackFps||estimate;representationText()};
 function sync(from,to,v){
   if(!pairedMode()||mapLink||!to)return;
@@ -228,8 +228,67 @@ function readableClock(){
   const minutes=start+Math.floor(time/60), hour=Math.floor(minutes/60), minute=minutes%60;
   return (hour%12||12)+':'+String(minute).padStart(2,'0')+(hour>=12?' PM':' AM');
 }
+const impactScales={speed:[10,'mph'],percent:[25,'%'],volume:[100,'vehicles'],travel:[30,'s']};
+let impactState;
+function impactValue(scenario,id,peak,interval){
+  let exposure=0, weighted=0, entries=0, starts=0;
+  for(const bin of peak?scenario.intervals:[interval]){
+    exposure+=bin.seconds[id];
+    weighted+=bin.seconds[id]*bin.speed[id];
+    entries+=bin.entered[id];
+    starts+=bin.departed[id];
+  }
+  const speed=exposure?weighted/exposure/10*.621371:null;
+  return {speed,entries,starts,exposure,travel:speed>0&&roads[id].length>0?roads[id].length/(speed*.44704):null};
+}
+function impactResult(id,base,future,peak,metric,threshold){
+  const a=impactValue(baseline,id,peak,base),b=impactValue(current,id,peak,future);
+  let before=a.speed,after=b.speed;
+  if(metric==='travel'){before=a.travel;after=b.travel}
+  if(metric==='volume'){before=a.entries;after=b.entries}
+  if(before===null||after===null||(metric==='percent'&&before<=0)||
+    (metric==='volume'?!a.exposure||!b.exposure||Math.max(before,after)<5:a.entries+a.starts<5||b.entries+b.starts<5))return {before,after,missing:true};
+  const delta=metric==='percent'?100*(after-before)/before:after-before;
+  const benefit=metric==='volume'||metric==='travel'?-delta:delta;
+  const neutral=metric==='volume'?delta===0:Math.abs(b.speed-a.speed)<threshold;
+  return {before,after,delta,benefit,neutral};
+}
+function impactDelta(result,metric){
+  const d=result.delta;
+  return (d>0?'+':d<0?'−':'')+fmt(Math.abs(d),metric==='volume'?0:2)+' '+impactScales[metric][1];
+}
+function updateImpact(){
+  const metric=$('impact-metric').value,peak=$('impact-window').value==='peak',threshold=Number($('impact-threshold').value);
+  const base=peak?baseline.intervals[0]:intervalAt(baseline),future=peak?current.intervals[0]:intervalAt(current);
+  if(impactState?.current===current&&impactState.base===base&&impactState.future===future&&
+    impactState.metric===metric&&impactState.peak===peak&&impactState.threshold===threshold)return;
+  const results=roads.map((_,id)=>impactResult(id,base,future,peak,metric,threshold));
+  impactState={current,base,future,metric,peak,threshold,results,scale:impactScales[metric][0],delta:r=>impactDelta(r,metric)};
+  $('impact-threshold').disabled=metric==='volume';
+  const sections=D.corridors.flatMap(c=>c.edges.map((id,i)=>({id,label:c.label+' · '+c.directions[i],...results[id]})));
+  const groups=metric==='volume'?['Lower volume','Higher volume']:['Most improved','Most worsened'];
+  const ranking=$('impact-ranking');
+  ranking.innerHTML=groups.map((group,i)=>{
+    const ranked=sections.filter(r=>!r.missing&&!r.neutral&&(i===0?r.benefit>0:r.benefit<0))
+      .sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)).slice(0,4);
+    return '<strong>'+group+'</strong><ul>'+ (ranked.length?ranked.map(r=>'<li><button class="corridor-link" data-edge="'+r.id+'">'+safe(r.label)+' · '+impactDelta(r,metric)+'</button></li>').join(''):'<li>No measured sections above the cutoff</li>')+'</ul>';
+  }).join('')+'<small>Ranks fixed directional corridor sections.</small>';
+  ranking.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+    const id=Number(button.dataset.edge),p=roads[id].coords;
+    first.focus([p[0],p[1]],.028);selectRoad(id);
+  });
+  const [scale,unit]=impactScales[metric];
+  $('traffic-legend').innerHTML='<strong>Future minus baseline · '+(peak?'entire peak':'15 minutes')+'</strong>'+
+    '<span class="impact-gradient"></span><small>'+ (metric==='volume'?'Green: fewer entries · red: more entries. Volume alone does not measure congestion.':'Green: improves · red: worsens. Speed cutoff: '+threshold+' mph.')+
+    ' Color and width cap at '+scale+' '+unit+'. Gray: unchanged or below cutoff · dashed: insufficient data. Modeled differences only.</small>';
+  if(segment>=0)selectRoad(segment);
+}
+for(const id of ['impact-metric','impact-window','impact-threshold'])$(id).onchange=updateTrafficMaps;
 function updateTrafficMaps(){
   const compare=pairedMode();
+  $('impact-controls').hidden=mode!=='diff';
+  if(mode==='diff'&&current)updateImpact();
+  else impactState=null;
   const reverse=mode==='split'&&swapped;
   $('second-wrap').hidden=!compare;
   const mark=(s)=>projects.filter(p=>p.id===selected?.id||($('overlay').checked&&s?.allocation.projects.some(([id])=>id===p.id)));
@@ -238,14 +297,14 @@ function updateTrafficMaps(){
     const prev=map.traffic;
     const measurement=intervalAt(s);
     const other=diff?intervalAt(baseline):null;
-    if(prev!==measurement||map.difference!==diff||other!==map.comparison)map.invalidate();
-    const showFrames=vehiclesVisible&&!diff&&mode!=='diff';
+    if(prev!==measurement||map.impact!==(diff?impactState:null)||map.difference!==diff||other!==map.comparison)map.invalidate();
+    const showFrames=vehiclesVisible;
     const frameIndex=Math.max(0,Math.min(s.frames-1,Math.floor((time-s.first)/s.stride))),chunkIndex=Math.floor(frameIndex/(s.chunkFrameCount||60));
     if(showFrames&&s.fcdChunks){loadChunk(s,chunkIndex).catch(error=>{$('vehicle-representation').textContent='Vehicle playback data failed to load. Check the connection and reload this scenario.'});if(s.fcdChunks[chunkIndex+1])loadChunk(s,chunkIndex+1).catch(()=>{})}
     if(showFrames&&s.fcd&&!s.fcdChunks)loadInlineTrajectory(s).catch(error=>{$('vehicle-representation').textContent='Vehicle playback data failed to decode in this browser.'});
-    Object.assign(map,{traffic:measurement,comparison:other,difference:diff,selected:selected?.id,markers:mark(s),
+    Object.assign(map,{traffic:measurement,comparison:other,difference:diff,impact:diff?impactState:null,selected:selected?.id,markers:mark(s),
       frames:showFrames?{list:s.trajectory||[],pos:(time-s.first)/s.stride,network:D.network,scenario:s}:null});
-    tag.textContent=diff?'Scenario minus existing housing':label(s);
+    tag.textContent=diff?'Traffic impact · future vs. baseline':label(s);
     map.schedule();
   }
   paint(first,compare&&!reverse?baseline:current,$('first-tag'),mode==='diff');
@@ -255,8 +314,7 @@ function updateTrafficMaps(){
   if(paintedClock!==stamp){$('clock').textContent=stamp;paintedClock=stamp}
   if(paintedLegend!==mode){
     paintedLegend=mode;
-    $('traffic-legend').innerHTML=mode==='diff'?
-    '<strong>Future speed change vs. road limit · pp</strong>'+[['Slower ≥15',0],['Slower 5–15',1],['Within ±5',2],['Faster 5–15',3],['Faster ≥15',4]].map(([t,k])=>'<span>'+dot(DIFF_COLORS[k])+t+'</span>').join('')+'<small>Neutral if either 15-minute segment has fewer than 5 measured entries or starts.</small>':
+    if(mode!=='diff')$('traffic-legend').innerHTML=
     '<strong>15-minute speed vs. road limit</strong>'+[['Free flow',0],['Moderate',1],['Significant',2],['Severe',3]].map(([t,k])=>'<span>'+dot(SPEED_COLORS[k])+t+'</span>').join('');
   }
   representationText();
@@ -300,6 +358,18 @@ function selectRoad(id){
   if(id<0||!current)return;
   const r=roads[id],a=intervalAt(baseline),b=intervalAt(current),limit=fmt(r.speed*.621371)+' mph';
   const v=m=>m.seconds[id]?fmt(m.speed[id]/10*.621371,1)+' mph · '+fmt(m.entered[id]+m.departed[id])+' entries':'No vehicle measurement';
+  if(mode==='diff'&&impactState){
+    const {metric,peak,results}=impactState,result=results[id];
+    const unit=metric==='percent'?'mph':impactScales[metric][1];
+    const value=n=>n===null?'Unavailable':fmt(n,metric==='volume'?0:2)+' '+unit;
+    const note=metric==='travel'?'Estimated from segment length and exposure-weighted speed.':metric==='volume'?'Directional entries, excluding vehicles that start on this segment.':'Speed weighted by vehicle exposure.';
+    box.innerHTML='<button class="close" aria-label="Close road information">×</button><strong>'+safe(r.name||'Unnamed simulated road')+
+      '</strong><dl><dt>Baseline</dt><dd>'+value(result.before)+'</dd><dt>Future</dt><dd>'+value(result.after)+'</dd><dt>Change</dt><dd>'+
+      (result.missing?'Insufficient data':impactDelta(result,metric)+(result.neutral&&result.delta!==0?' · below display cutoff':''))+
+      '</dd></dl><small>Directional SUMO segment · '+(peak?'entire peak period':'current 15-minute interval')+'. '+note+'</small>';
+    box.querySelector('.close').onclick=()=>selectRoad(-1);
+    return;
+  }
   box.innerHTML='<button class="close" aria-label="Close road information">×</button><strong>'+safe(r.name||'Unnamed simulated road')+'</strong><div>Model road speed limit '+limit+'</div><dl><dt>Existing housing</dt><dd>'+v(a)+'</dd><dt>'+label(current)+'</dt><dd>'+v(b)+'</dd></dl><small>Directional SUMO segment, current 15-minute bin.</small>';
   box.querySelector('.close').onclick=()=>selectRoad(-1);
 }

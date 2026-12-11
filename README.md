@@ -6,6 +6,8 @@ An offline development atlas and regional SUMO scenario viewer for an Ethnic Stu
 
 The traffic controls include a persistent **Show vehicles** preference. Turning it off leaves SUMO road congestion colors, playback, statistics, and comparison maps active while skipping trajectory downloads and decoding. The same setting applies to both comparison views and is stored locally by the browser.
 
+**Traffic Impact** compares directional road segments over the current 15-minute interval or the whole modeled peak. The 1, 3 and 5 mph presets control highlighting for speed, percentage speed and estimated segment time. Volume uses directional entry counts and its own coverage rule. The map legend identifies the color and width caps. The ranked lists compare fixed directional corridor sections. These are modeled differences with no statistical significance test.
+
 ## Research scope
 
 The atlas combines Palo Alto’s November 2026 multifamily dashboard, public planning project map, individual applications and approved plans, Annual Progress Reports, the certified Housing Element, and City GIS. The dashboard reports 3,951 active units and 338 construction-complete units. The atlas matches 3,502 active units, or 88.6% of the dashboard total. The broader calendar-year APRs for 2023–2025 record 4,119 proposed homes in applications and 503 units issued occupancy certificates. These are separate milestone counts and use a different scope.
