@@ -24,6 +24,8 @@ def load_expanded():
             raise ValueError(f'Incompatible network or encoding for {sid}')
         if (run['captureProbability'], run['stride']) != (settings['sampleProbability'], settings['sampleSeconds']):
             raise ValueError(f'Inconsistent trajectory recording for {sid}')
+        if run['formatVersion'] != 2 or (run['first'],run['last'],run['interval']) != (1800,9000,900):
+            raise ValueError(f'Unexpected recording window or vehicle format for {sid}')
         if run['discardedPositions']:
             raise ValueError(f'Coordinates outside the network encoding for {sid}')
         offset = 0
@@ -40,6 +42,10 @@ def load_expanded():
             raise ValueError(f'Trip accounting mismatch for {sid}')
         runs.append(run)
     for run in runs:
+        allocation = run['allocation']
+        if allocation['units'] and (allocation['scheduledTripsBefore'] != run['metrics']['scheduled']
+                                    or allocation['scheduledTripsAfter'] != run['metrics']['scheduled']):
+            raise ValueError(f'Housing relocation changed scheduled regional trips for {run["id"]}')
         base = next(r for r in runs if r['id'] == run['id'][:3] + '0')
         if run['metrics']['scheduled'] != base['metrics']['scheduled'] or run['times'] != base['times']:
             raise ValueError(f'Inconsistent population or measurement window for {run["id"]}')
