@@ -1,0 +1,10 @@
+{
+  "checked": 10000,
+  "exactMatches": 10000,
+  "differentRoutes": 0,
+  "missing": 0,
+  "sumo": "1.29.0",
+  "referenceSeconds": 538.2,
+  "sharedOriginSeconds": 74,
+  "networkSha256": "4c630d6ddb7d885b345bd4ccd4fa787760778b1c5734656e54b00996689f879e"
+}

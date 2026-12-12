@@ -17,6 +17,8 @@ def route_pairs(path, net, rows, seed, batch_size=10000):
     keys=sorted({(r[1],r[2]) for r in rows})
     missing=[(a,b) for a,b in keys if db.execute('SELECT 1 FROM routes WHERE origin=? AND destination=?',(a,b)).fetchone() is None]
     print('Route cache',fingerprint[:12], 'unique',len(keys),'cached',len(keys)-len(missing),'remaining',len(missing),flush=True)
+    # Queries use the same vehicle type and zero departure time. SUMO can
+    # reuse the exact Dijkstra search frontier across destinations at one origin.
     for start in range(0,len(missing),batch_size):
         batch=missing[start:start+batch_size]
         root=ET.Element('routes');ET.SubElement(root,'vType',id='car',vClass='passenger')
@@ -28,7 +30,7 @@ def route_pairs(path, net, rows, seed, batch_size=10000):
         ET.ElementTree(root).write(inp); del root
         started=time.monotonic()
         with log.open('w') as f:
-            proc=subprocess.Popen(['duarouter','-n',str(net),'-r',str(inp),'-o',str(out),'--ignore-errors','true','--routing-algorithm','dijkstra','--seed',str(seed),'--routing-threads','1','--no-step-log','true'],stdout=f,stderr=subprocess.STDOUT)
+            proc=subprocess.Popen(['duarouter','-n',str(net),'-r',str(inp),'-o',str(out),'--ignore-errors','true','--routing-algorithm','dijkstra','--seed',str(seed),'--routing-threads','1','--bulk-routing','true','--no-step-log','true'],stdout=f,stderr=subprocess.STDOUT)
             while proc.poll() is None:
                 try:
                     memory=Path('/sys/fs/cgroup/memory.current').read_text().strip()
