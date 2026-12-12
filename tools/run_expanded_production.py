@@ -4,6 +4,8 @@ import gzip
 import hashlib
 import json
 import shutil
+import sqlite3
+from archive_expanded_routes import CACHE, OUTPUT as ROUTE_ARCHIVES, read_batch
 
 from run_simulations import (
     ROOT, WORK, PROCESSED, CONFIG, build_baseline, housing_changes,
@@ -19,7 +21,8 @@ def restore_inputs():
         temporary = network.with_suffix('.tmp')
         shutil.copyfile(artifacts / network.name, temporary)
         temporary.replace(network)
-    cache = WORK / 'route-cache/e907a773ba0db56e67e5a05d991fcbf93fd7c11a37ed4dccba1c25c5af51c449/routes.sqlite3'
+    cache = CACHE
+    restored_cache = not cache.exists()
     for archive, target in [
         ('expanded-edge-ids.json.gz', WORK / 'expanded-edge-ids.json'),
         ('expanded-route-cache-119616.sqlite3.gz', cache),
@@ -31,6 +34,10 @@ def restore_inputs():
         with gzip.open(artifacts / archive, 'rb') as src, temporary.open('wb') as dest:
             shutil.copyfileobj(src, dest)
         temporary.replace(target)
+    if restored_cache:
+        with sqlite3.connect(cache) as db:
+            for path in sorted(ROUTE_ARCHIVES.glob('*.jsonl.gz')):
+                db.executemany('INSERT OR IGNORE INTO routes VALUES (?,?,?)', read_batch(path))
 
 
 def main():
