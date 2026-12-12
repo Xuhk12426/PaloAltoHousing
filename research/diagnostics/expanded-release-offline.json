@@ -1,0 +1,11 @@
+{
+  "engine": "chromium",
+  "version": "151.0.7922.34",
+  "checks": [
+    {
+      "viewport": "1440x900",
+      "offlineLoadMs": 2018,
+      "medianCanvasRenderMs": 0
+    }
+  ]
+}

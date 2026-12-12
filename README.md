@@ -4,7 +4,7 @@
 
 An offline development atlas and regional SUMO scenario viewer for an Ethnic Studies assignment.
 
-`dist/site/index.html` is the hosted multi-file edition. It downloads scenario data only after Traffic Simulation is opened and fetches vehicle positions in five-minute chunks as playback advances. `dist/PaloAltoHousing.html` is a self-contained offline edition that opens directly from a file URL. It keeps the complete research and full-run traffic statistics; where needed it deterministically retains 1 in 40 captured trajectories and identifies that offline display coverage in the viewer. The hosted edition is the high-density presentation.
+`dist/site/index.html` is the hosted multi-file edition. It downloads scenario data only after Traffic Simulation is opened and fetches vehicle positions in five-minute chunks as playback advances. `dist/PaloAltoHousing.html` is a self-contained offline edition that opens directly from a file URL. It keeps the complete research and full-run traffic statistics and retains one tenth of the hosted vehicle sample. The eight hosted scenarios uniformly record 15% of simulated vehicles every five seconds.
 
 The traffic controls include a persistent **Show vehicles** preference. Turning it off leaves SUMO road congestion colors, playback, statistics, and comparison maps active while skipping trajectory downloads and decoding. The same setting applies to both comparison views and is stored locally by the browser.
 
@@ -96,11 +96,11 @@ PLAYWRIGHT_BROWSERS_PATH="$PWD/.browsers" python3 tests/verify_offline.py
 
 ## GitHub Pages
 
-The Pages workflow rebuilds the hosted site from source and committed processed playback chunks, then publishes the offline HTML at `PaloAltoHousing.html` as a download. It does not run SUMO. The current full hosted deployment is about 725 MiB; the largest file is about 13 MB. The offline standalone file is about 33 MiB.
+The Pages workflow rebuilds the hosted site from source and committed processed playback chunks, then publishes the offline HTML at `PaloAltoHousing.html` as a download. It does not run SUMO. The expanded edition stages 536,911,897 bytes, including the 75,128,103-byte offline file.
 
 ### Household demand and road section comparisons
 
-Traffic Simulation offers Single Map, Side-by-Side, Before/After Slider and Difference views. Select a corridor to see directional SUMO edge counts, speed, estimated segment travel time and comparable time bins. Open Household demand and sensitivity to explore ACS-informed analytical estimates for 0, 2,368, 2,831 and a hypothetical 4,000 added homes. These estimates are separate from recorded playback.
+Traffic offers Traffic Impact, Side-by-Side and Before/After Slider views. Select a corridor to see directional SUMO edge counts, speed, estimated segment travel time and comparable time bins. Open Household demand and sensitivity to explore ACS-informed analytical estimates for 0, 2,368, 2,831 and a hypothetical 4,000 added homes. These estimates are separate from recorded playback.
 
 Reproduce the estimates with `python3 tools/household_demand.py` and run their accounting checks with `python3 tests/test_household_demand.py`. See [methodology](research/methodology.md) for source definitions and uncertainty.
 
