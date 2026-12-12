@@ -65,8 +65,8 @@ function distanceToSegment(x,y,ax,ay,bx,by){
 }
 
 class AtlasMap{
-  constructor(root,{view,roads,roadIndex,water,places,boundary,onView,onPick,onRoad}){
-    Object.assign(this,{root,home:view,view:{...view},roads,roadIndex,water,places,boundary,onView,onPick,onRoad});
+  constructor(root,{view,roads,roadIndex,maxSpan=.64,water,places,boundary,onView,onPick,onRoad}){
+    Object.assign(this,{root,home:view,view:{...view},roads,roadIndex,maxSpan,water,places,boundary,onView,onPick,onRoad});
     this.canvas=dom('canvas');
     this.canvas.className='map-input';
     this.canvas.tabIndex=0;
@@ -157,7 +157,7 @@ class AtlasMap{
   zoom(mult,x=this.w/2,y=this.h/2){
     if(!this.w)return;
     const [lon,lat]=this.geo(x,y);
-    const span=Math.max(.003,Math.min(.64,this.view.span*mult));
+    const span=Math.max(.003,Math.min(this.maxSpan,this.view.span*mult));
     const f=this.w/span;
     this.move({span,x:lon-(x-this.w/2)/f,y:lat+(y-this.h/2)*ASPECT/f});
   }
@@ -169,7 +169,7 @@ class AtlasMap{
     c.addEventListener('wheel',e=>{
       e.preventDefault();
       this.pendingZoom??={span:this.pendingView?.span??this.view.span,dx:0,dy:0,x:e.offsetX,y:e.offsetY};
-      const z=this.pendingZoom,old=z.span,next=Math.max(.003,Math.min(.64,old*Math.exp(Math.max(-150,Math.min(150,e.deltaY))*.003)));
+      const z=this.pendingZoom,old=z.span,next=Math.max(.003,Math.min(this.maxSpan,old*Math.exp(Math.max(-150,Math.min(150,e.deltaY))*.003)));
       z.dx+=(z.x-this.w/2)*(old-next)/this.w;
       z.dy+=(z.y-this.h/2)*ASPECT*(next-old)/this.w;
       z.span=next;z.x=e.offsetX;z.y=e.offsetY;
@@ -187,7 +187,7 @@ class AtlasMap{
       if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY,type:e.pointerType});
       if(pinch&&pointers.size>=2){
         const [a,b]=[...pointers.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,d=Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
-        const span=Math.max(.003,Math.min(.64,pinch.span*pinch.distance/d));
+        const span=Math.max(.003,Math.min(this.maxSpan,pinch.span*pinch.distance/d));
         this.pendingView={span,x:pinch.anchor[0]-(mx-this.w/2)*span/this.w,y:pinch.anchor[1]+(my-this.h/2)*ASPECT*span/this.w};this.pendingZoom=null;this.schedule();return;
       }
       if(!drag)return;

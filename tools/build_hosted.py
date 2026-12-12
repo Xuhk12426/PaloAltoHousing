@@ -1,6 +1,7 @@
 """Build the hosted multi-file edition with lazy scenario and time-chunk loading."""
-import base64,csv,gzip,json,re,shutil,struct,subprocess
+import argparse,base64,csv,gzip,json,os,re,shutil,struct,subprocess
 from pathlib import Path
+from expanded_release import load_expanded, expanded_corridors
 ROOT=Path(__file__).resolve().parents[1];DATA=ROOT/'data/processed/matched';OUT=ROOT/'dist/site';WEB=ROOT/'web'
 def read(path):return json.loads(path.read_text())
 def housing_data():
@@ -28,8 +29,20 @@ def main():
     release=read(ROOT/'simulation/release.json');c=read(ROOT/'data/processed/commutes.json')
     try:version=subprocess.check_output(['git','rev-parse','--short','HEAD'],cwd=ROOT,text=True).strip()
     except Exception:version='local'
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--expanded',action='store_true')
+    args=parser.parse_args()
+    use_expanded=args.expanded or release.get('scenarioDirectory')=='expanded-playback'
+    network=read(ROOT/'data/processed/network.json')
+    corridors=read(ROOT/'research/corridors.json')
+    config=read(ROOT/'simulation/config.json')
     play=ROOT/'data/processed/playback'
-    if (play/'manifest.json').exists():runs=[read(play/f"{s['id']}.json") for s in read(play/'manifest.json')['scenarios']]
+    if use_expanded:
+        play,network,settings,runs=load_expanded()
+        config.update(settings)
+        corridors=expanded_corridors()
+        c=read(ROOT/'data/processed/commutes-expanded.json')
+    elif (play/'manifest.json').exists():runs=[read(play/f"{s['id']}.json") for s in read(play/'manifest.json')['scenarios']]
     else:runs=[read(p) for p in sorted((ROOT/'data/processed'/release['scenarioDirectory']).glob('*.json')) if re.fullmatch(r'(am|pm)-(?:expanded-)?\d+\.json',p.name)]
     ids={s['id'] for s in runs}
     if not {'pm-0','pm-100'}.issubset(ids):runs=[s for s in runs if not s['id'].startswith('pm-')]
@@ -39,7 +52,9 @@ def main():
         sid=s['id'];dest=OUT/'assets/scenarios'/sid;dest.mkdir();chunks=[]
         if s.get('fcdChunks'):
             for ch in s['fcdChunks']:
-                name=Path(ch.get('path',ch.get('url',''))).name;shutil.copy2(play/ch['path'],dest/name)
+                name=Path(ch.get('path',ch.get('url',''))).name
+                try:os.link(play/ch['path'],dest/name)
+                except OSError:shutil.copy2(play/ch['path'],dest/name)
                 chunks.append({'url':f'./assets/scenarios/{sid}/{name}?v={version}','first':ch['first'],'count':ch['count']})
             chunk_size=s.get('chunkFrameCount',60);payload=dict(s)
         else:
@@ -51,10 +66,10 @@ def main():
         (OUT/'assets/scenarios'/f'{sid}.json.gz').write_bytes(gzip.compress(json.dumps(payload,separators=(',',':')).encode(),compresslevel=6,mtime=0))
         manifest.append({k:v for k,v in s.items() if k not in ('fcd','edgeData','fcdChunks','frameCounts','uniqueCapturedVehicles','discardedPositions')}|{'asset':f'./assets/scenarios/{sid}.json.gz?v={version}','edgeData':None})
     # Compact summaries retain edge measures only in each lazy scenario asset.
-    core={'network':packed_network(read(ROOT/'data/processed/network.json')),'housing':housing_data(),
+    core={'network':packed_network(network),'housing':housing_data(),
       'context':read(ROOT/'data/processed/context.json'),'commuting':{'groups':c['groups'],'zoneCount':len(c['zones']),'homeCounties':c['homeCounties']},
-      'config':read(ROOT/'simulation/config.json'),'sources':read(ROOT/'research/sources.json'),'scenarios':manifest,
-      'visualShare':1,'householdDemand':read(ROOT/'research/household-demand.json'),'corridors':read(ROOT/'research/corridors.json')}
+      'config':config,'sources':read(ROOT/'research/sources.json'),'scenarios':manifest,
+      'visualShare':1,'householdDemand':read(ROOT/'research/household-demand.json'),'corridors':corridors,'expandedRegionalModel':use_expanded}
     page=(WEB/'index.html').read_text().replace('<style>/* STYLES */</style>','<link rel="stylesheet" href="./styles.css">')
     page=page.replace('/* PAYLOAD */',json.dumps(core,separators=(',',':')).replace('<','\\u003c'))
     page=page.replace('<script>/* MAP */</script>','<script defer src="./map.js"></script>')

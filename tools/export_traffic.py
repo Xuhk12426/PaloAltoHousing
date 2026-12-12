@@ -88,6 +88,18 @@ def export_run(path,allocation,cfg,requested,elapsed,output_dir=None,network_nam
     index={i:n for n,i in enumerate(json.loads((path.parent/f'{prefix}-edge-ids.json').read_text()))}
     sampled={}
     binary=bytearray()
+    dest=Path(output_dir) if output_dir else (PROCESSED/'matched' if path.name.startswith('matched-') else PROCESSED)
+    dest.mkdir(exist_ok=True)
+    sid=path.name.removeprefix('expanded-') if prefix=='expanded' else path.name.removeprefix('matched-')
+    chunks=[]
+    def flush_chunk():
+        relative=f'fcd/{sid}/{len(chunks):04}.bin.gz'
+        target=dest/relative
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes(gzip.compress(binary,compresslevel=5,mtime=0))
+        first=sum(chunk['count'] for chunk in chunks)
+        chunks.append({'path':relative,'first':first,'count':frames-first})
+        binary.clear()
     frames=0; frame_counts=[]; discarded_positions=0
     with gzip.open(path/'vehicles.xml.gz') as raw:
         for _,el in ET.iterparse(raw,events=['end']):
@@ -110,7 +122,11 @@ def export_run(path,allocation,cfg,requested,elapsed,output_dir=None,network_nam
                     if not 0<=x<=65535 or not 0<=y<=65535: raise OverflowError(f'coordinate out of range: {(x,y)}')
                     binary.extend(struct.pack('<IHH',ident,x,y))
                 frames+=1
+                if prefix=='expanded' and frames%60==0:flush_chunk()
             el.clear()
+            if hasattr(el,'getprevious'):
+                while el.getprevious() is not None:del el.getparent()[0]
+    if prefix=='expanded' and binary:flush_chunk()
     intervals=[]
     sample_sum=distance=0
     edge_data=bytearray()
@@ -159,12 +175,12 @@ def export_run(path,allocation,cfg,requested,elapsed,output_dir=None,network_nam
     network_path=path.parent/f'{prefix}.net.xml'
     if not network_path.exists(): network_path=path.parent/f'{prefix}.net.xml.gz'
     fingerprint=run_fingerprint(cfg,allocation,requested,network_path,path/'routes.xml',origin,scale)
-    result={'id':path.name.removeprefix('matched-'),'sourceFingerprint':fingerprint,
-        'gatewayMethod':'reference-matched' if path.name.startswith('matched-') else 'nearest directional','allocation':allocation,'first':cfg['warmup'],'last':cfg['windowEnd'],
+    result={'id':sid,'sourceFingerprint':fingerprint,
+        'gatewayMethod':'reference-matched' if prefix=='expanded' or path.name.startswith('matched-') else 'nearest directional','allocation':allocation,'first':cfg['warmup'],'last':cfg['windowEnd'],
         'formatVersion':2,'edgeFormatVersion':3,'coordinateScale':scale,'coordinateOrigin':origin,'frameCounts':frame_counts,
         'uniqueCapturedVehicles':len(sampled),'discardedPositions':discarded_positions,
         'captureProbability':cfg['sampleProbability'],'interval':cfg['interval'],'times':intervals,'stride':cfg['sampleSeconds'],'frames':frames,
-        'fcd':pack(binary),'edgeData':pack(edge_data),
+        **({'fcdChunks':chunks,'chunkFrameCount':60} if chunks else {'fcd':pack(binary)}),'edgeData':pack(edge_data),
         'metrics':{'scheduled':requested,'routed':router_count,'departed':completed+running,'arrived':completed,
          'unfinished':running,'neverInserted':router_count-completed-running,'routingFailures':requested-router_count,
          'teleports':teleports,'meanTripMins':round(duration/max(completed,1)/60,2),

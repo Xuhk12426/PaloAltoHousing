@@ -1,0 +1,98 @@
+[
+  {
+    "label": "US 101 \u00b7 Palo Alto",
+    "route": "US\u2011101",
+    "near": [
+      -122.11062666666668,
+      37.436906666666665
+    ],
+    "edges": [
+      64411,
+      135585
+    ],
+    "directions": [
+      "Southbound",
+      "Northbound"
+    ]
+  },
+  {
+    "label": "I-280 \u00b7 Los Altos Hills",
+    "route": "I\u2011280",
+    "near": [
+      -122.15044,
+      37.378386666666664
+    ],
+    "edges": [
+      89521,
+      109342
+    ],
+    "directions": [
+      "Southbound",
+      "Northbound"
+    ]
+  },
+  {
+    "label": "I-880 \u00b7 South Fremont",
+    "route": "I\u2011880",
+    "near": [
+      -121.92629333333333,
+      37.46310666666666
+    ],
+    "edges": [
+      88778,
+      88779
+    ],
+    "directions": [
+      "Southbound",
+      "Northbound"
+    ]
+  },
+  {
+    "label": "SR 237 \u00b7 Sunnyvale",
+    "route": "SR\u2011237",
+    "near": [
+      -122.00642666666667,
+      37.407626666666665
+    ],
+    "edges": [
+      68224,
+      115675
+    ],
+    "directions": [
+      "Westbound",
+      "Eastbound"
+    ]
+  },
+  {
+    "label": "SR 84 \u00b7 Dumbarton Bridge",
+    "route": "SR\u201184",
+    "near": [
+      -122.11424000000001,
+      37.50885333333333
+    ],
+    "edges": [
+      79216,
+      107717
+    ],
+    "directions": [
+      "Westbound",
+      "Eastbound"
+    ]
+  },
+  {
+    "label": "CA 85 \u00b7 Sunnyvale",
+    "route": "CA 85",
+    "near": [
+      -122.063,
+      37.364399999999996
+    ],
+    "edges": [
+      135288,
+      135282
+    ],
+    "directions": [
+      "Southbound",
+      "Northbound"
+    ]
+  }
+]

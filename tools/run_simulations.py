@@ -251,14 +251,14 @@ def simulate(name,network,rows,allocation,cfg,reuse_routes=False,output_dir=None
         end=str(cfg['windowEnd']),file='edges.xml',excludeEmpty='true',withInternal='false')
     ET.ElementTree(extra).write(path/'measures.add.xml')
     model_args=['--mesosim','true','--meso-interpolate-pos','true','--meso-junction-control','true',
-        '--meso-junction-control.limited','true','--meso-tls-penalty','1'] if network in {'region','expanded'} else []
+        '--meso-junction-control.limited','true','--meso-tls-penalty',str(cfg.get('mesoTlsPenalty',1))] if network in {'region','expanded'} else []
     command(['sumo','-n',net,'-r',str(path/'routes.xml'),'-a',str(path/'measures.add.xml'),
         '--begin','0','--end',str(cfg['duration']),'--seed',str(cfg['seed']),'--no-step-log','true',
         '--time-to-teleport','600','--max-depart-delay','-1',
         '--tripinfo-output',str(path/'trips-out.xml'),'--tripinfo-output.write-unfinished','true',
         '--summary-output',str(path/'summary.xml'),'--summary-output.period','60',
         '--device.fcd.probability',str(cfg['sampleProbability']),'--device.fcd.deterministic','true',
-        '--device.fcd.period',str(cfg['sampleSeconds']),'--fcd-output',str(path/'vehicles.xml.gz'),
+        '--device.fcd.begin',str(cfg['warmup']),'--device.fcd.period',str(cfg['sampleSeconds']),'--fcd-output',str(path/'vehicles.xml.gz'),
         '--fcd-output.geo','true','--fcd-output.attributes','id,x,y','--precision.geo','6',*model_args],path/'sumo.log')
     if cfg['sampleProbability']>0:
         export_run(path,allocation,cfg,len(rows),time.monotonic()-start,output_dir,network_name=network)

@@ -1,4 +1,5 @@
 """Check the hosted build has real app assets and all scenario chunks."""
+import gzip
 import json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -13,13 +14,18 @@ assert '<script defer' in page
 assert 'let offset=0;' in (ROOT/'web/app.js').read_text()
 for name in ('map.js','app.js','method.js','styles.css'):
     assert (SITE/name).is_file() and (SITE/name).stat().st_size>100
-manifest=json.loads((ROOT/'data/processed/playback/manifest.json').read_text())
+manifest={'scenarios':json.loads(page.split('id="payload"',1)[1].split('>',1)[1].split('</script>',1)[0])['scenarios']}
 assert len(manifest['scenarios'])==8
 for scenario in manifest['scenarios']:
     sid=scenario['id'];summary=SITE/f'assets/scenarios/{sid}.json.gz'
     assert summary.is_file()
     chunks=list((SITE/'assets/scenarios'/sid).glob('*.bin.gz'))
-    assert len(chunks)==scenario['chunks']
+    with gzip.open(summary,'rt') as handle:
+        asset=json.load(handle)
+    assert len(chunks)==len(asset['fcdChunks'])
+    assert sum(chunk['count'] for chunk in asset['fcdChunks'])==asset['frames']
+    assert asset['captureProbability']==scenario['captureProbability']
+    assert asset['stride']==scenario['stride']
     assert max(p.stat().st_size for p in chunks)<100_000_000
 total=sum(p.stat().st_size for p in SITE.rglob('*') if p.is_file())
 assert total<1_000_000_000

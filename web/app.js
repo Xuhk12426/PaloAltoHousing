@@ -14,7 +14,7 @@ const count=(list,k)=>list.reduce((sum,item)=>sum+(item[k]||0),0);
 const annualTotals=Object.fromEntries(['applications','entitled','permitted','completed'].map(k=>[k,count(house.annual,k)]));
 const roads=geometry(D.network);
 const roadIndex=buildRoadIndex(roads);
-const mapOptions={roads,roadIndex,water:D.context.water,places:D.context.places,boundary:house.boundary};
+const mapOptions={roads,roadIndex,maxSpan:D.expandedRegionalModel?1.05:.64,water:D.context.water,places:D.context.places,boundary:house.boundary};
 const atlas=new AtlasMap($('atlas-map'),{...mapOptions,view:housingView,onPick:p=>p.status==='potential'?selectPotential(p):selectProject(p,true)});
 let selected=null,view='housing';
 
@@ -482,7 +482,8 @@ function renderMetrics(){
     '<table><thead><tr><th>Measure</th><th>Existing</th><th>Selected</th><th>Δ · %</th></tr></thead><tbody>'+
     metricRows.map(([label,key,dp])=>{const delta=b[key]-a[key],pct=a[key]?delta/a[key]*100:null;return '<tr><th scope="row">'+label+'</th><td>'+fmt(a[key],dp)+'</td><td>'+fmt(b[key],dp)+'</td><td>'+(delta>0?'+':'')+fmt(delta,dp)+' · '+(pct===null?'—':(pct>0?'+':'')+fmt(pct,1)+'%')+'</td></tr>'}).join('')+
     '</tbody></table><p>Road speed, miles and hours cover the displayed window. Trip time averages completed trips over the full run. Queued and unfinished demand limits the comparison.</p>'+
-    corridorTable()+householdPanel()+'<details><summary>Housing and trip changes</summary><p>'+fmt(h.changes.redirected||0)+' existing modeled inbound-worker car trips changed origin or mode. '+fmt(h.changes.removed||0)+' of these shifted out of the car-trip model. The selected scenario adds '+fmt((h.changes.newLocalWork||0)+(h.changes.newOutboundWork||0)+(h.changes.newLocalOther||0))+' car trips.</p>'+
+    (D.expandedRegionalModel?'<p>Vehicle playback uses '+fmt(100*current.captureProbability*(current.trajectoryShare??1),1)+'% of simulated vehicles sampled every '+current.stride+' seconds. All traffic statistics use complete simulation measurements.</p>':'')+
+    corridorTable()+householdPanel()+'<details><summary>Housing and trip changes</summary><p>'+(D.expandedRegionalModel?fmt(h.changes.existingWorkersRelocated||0)+' existing work trips and '+fmt(h.changes.existingNonworkTripsRelocated||0)+' associated non-work trips were reassigned. Regional trip demand stays fixed.':fmt(h.changes.redirected||0)+' existing modeled inbound-worker car trips changed origin or mode. '+fmt(h.changes.removed||0)+' of these shifted out of the car-trip model. The selected scenario adds '+fmt((h.changes.newLocalWork||0)+(h.changes.newOutboundWork||0)+(h.changes.newLocalOther||0))+' car trips.')+'</p>'+
     (h.projects.length?'<ul>'+h.projects.map(([id,n])=>'<li>'+safe(projects.find(p=>p.id===id)?.name||id)+' · '+fmt(n)+'</li>').join('')+'</ul>':'<p>Baseline keeps existing housing.</p>')+'</details>';
   $('corridor').value=String(corridorIndex);
   $('corridor').onchange=()=>{corridorIndex=Number($('corridor').value);renderCorridor()};

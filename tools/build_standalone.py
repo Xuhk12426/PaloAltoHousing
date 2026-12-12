@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import struct
+from expanded_release import load_expanded, expanded_corridors
 
 ROOT=Path(__file__).resolve().parents[1]
 WEB=ROOT/'web'
@@ -52,30 +53,64 @@ def from_playback(run):
     run.pop('fcdChunks',None);run.pop('chunkFrameCount',None)
     return run
 
+def thin_expanded(run, folder):
+    """Stream chunks and keep one of every ten recorded vehicle IDs."""
+    frames = bytearray()
+    for chunk in run['fcdChunks']:
+        with gzip.open(folder / chunk['path'], 'rb') as handle:
+            for _ in range(chunk['count']):
+                size = struct.unpack('<I', handle.read(4))[0]
+                rows = handle.read(size * 8)
+                retained = [row for row in struct.iter_unpack('<IHH', rows) if row[0] % 10 == 0]
+                frames.extend(struct.pack('<I', len(retained)))
+                for row in retained:
+                    frames.extend(struct.pack('<IHH', *row))
+            if handle.read(1):
+                raise ValueError('Unexpected data after trajectory chunk')
+    result = {key: value for key, value in run.items() if key not in
+              ('fcdChunks', 'chunkFrameCount', 'frameCounts', 'uniqueCapturedVehicles')}
+    result['fcd'] = base64.b64encode(gzip.compress(frames, compresslevel=6, mtime=0)).decode('ascii')
+    result['trajectoryShare'] = .1
+    result['offlineTrajectoryNote'] = 'The offline edition retains one in ten recorded trajectories with five-second samples. All road and trip statistics use complete SUMO outputs.'
+    return result
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--matched-gateways',action='store_true')
+    parser.add_argument('--expanded',action='store_true')
     args=parser.parse_args()
     release=read(ROOT/'simulation/release.json')
     playback=DATA/'playback'
     scenario_dir=playback if playback.joinpath('manifest.json').exists() else DATA/('matched' if args.matched_gateways else release['scenarioDirectory'])
     c=read(DATA/'commutes.json')
-    scenarios=[from_playback(read(path)) for path in sorted(scenario_dir.glob('*.json')) if re.fullmatch(r'(am|pm)-(?:expanded-)?\d+\.json',path.name)]
-    ids={run['id'] for run in scenarios}
-    if not {'pm-0','pm-100'}.issubset(ids):
-        scenarios=[run for run in scenarios if not run['id'].startswith('pm-')]
-    for run in scenarios:
-        if run.get('captureProbability') is None:
-            run['captureProbability']=.025;run['trajectoryShare']=1;run['offlineTrajectoryNote']='Legacy SUMO output recorded 2.5% of vehicles every 15 seconds; all traffic statistics use full outputs.'
-        elif run['captureProbability']>.025:
-            thin_playback(run)
-        else:
-            run['trajectoryShare']=1
+    use_expanded=args.expanded or release.get('scenarioDirectory')=='expanded-playback'
+    if not use_expanded:
+        scenarios=[from_playback(read(path)) for path in sorted(scenario_dir.glob('*.json')) if re.fullmatch(r'(am|pm)-(?:expanded-)?\d+\.json',path.name)]
+        ids={run['id'] for run in scenarios}
+        if not {'pm-0','pm-100'}.issubset(ids):
+            scenarios=[run for run in scenarios if not run['id'].startswith('pm-')]
+        for run in scenarios:
+            if run.get('captureProbability') is None:
+                run['captureProbability']=.025;run['trajectoryShare']=1;run['offlineTrajectoryNote']='Legacy SUMO output recorded 2.5% of vehicles every 15 seconds; all traffic statistics use full outputs.'
+            elif run['captureProbability']>.025:
+                thin_playback(run)
+            else:
+                run['trajectoryShare']=1
+    network=read(DATA/'network.json')
+    corridors=read(ROOT/'research/corridors.json')
+    config=read(ROOT/'simulation/config.json')
+    if use_expanded:
+        folder,network,settings,runs=load_expanded()
+        scenarios=[thin_expanded(run,folder) for run in runs]
+        config.update(settings)
+        corridors=expanded_corridors()
+        c=read(DATA/'commutes-expanded.json')
     payload={
-        'network':pack_network(read(DATA/'network.json')),'housing':housing_data(),
+        'network':pack_network(network),'housing':housing_data(),
         'context':read(DATA/'context.json'),'commuting':{'groups':c['groups'],'zoneCount':len(c['zones']),'homeCounties':c['homeCounties']},
-        'config':read(ROOT/'simulation/config.json'),'sources':read(ROOT/'research/sources.json'),
-        'scenarios':scenarios,'householdDemand':read(ROOT/'research/household-demand.json'),'corridors':read(ROOT/'research/corridors.json'),
+        'config':config,'sources':read(ROOT/'research/sources.json'),
+        'scenarios':scenarios,'householdDemand':read(ROOT/'research/household-demand.json'),'corridors':corridors,'expandedRegionalModel':use_expanded,
     }
     page=(WEB/'index.html').read_text()
     for label,file in [('STYLES','styles.css'),('MAP','map.js'),('APP','app.js')]:
