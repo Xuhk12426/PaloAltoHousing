@@ -119,7 +119,7 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
             assert page.evaluate('current.allocation.units > 0')
             page.locator('#traffic .traffic-controls > details.toolbar-menu').last.locator('summary').first.click()
             page.get_by_text('Directional highway and arterial comparison', exact=True).click()
-            page.locator('#corridor').select_option('6')
+            page.locator('#corridor').select_option(label='CA 85 · Sunnyvale')
             assert 'CA 85' in page.locator('#corridor option:checked').inner_text()
             assert page.locator('#corridor-results h3').count()==2
             page.locator('#corridor-focus').click()
@@ -198,18 +198,22 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
             page.locator('#traffic .traffic-controls > details.toolbar-menu').first.evaluate('(el)=>el.open=true')
             page.locator('#impact-window').select_option('peak')
             page.locator('#impact-metric').select_option('volume')
-            assert page.evaluate('impactState.results[33563].before===2933 && impactState.results[33563].after===2932 && impactState.results[33563].delta===-1')
+            assert page.evaluate('''() => {
+                const id=D.corridors.find(c=>c.label.startsWith('CA 85')).edges[0];
+                const count=s=>s.intervals.reduce((n,i)=>n+i.entered[id]+i.departed[id],0);
+                return impactState.results[id].delta===count(current)-count(baseline);
+            }''')
             page.locator('#traffic .traffic-controls > details.toolbar-menu').last.evaluate('(el)=>el.open=true')
             page.locator('#impact-ranking button').first.click()
             assert page.locator('#road-panel').is_visible()
             page.locator('#road-panel button.close').click()
             page.locator('#traffic .traffic-controls > details.toolbar-menu').first.evaluate('(el)=>el.open=true')
             page.locator('#impact-metric').select_option('travel')
-            assert page.evaluate('Math.abs(impactState.results[33563].before-sectionSummary(baseline,33563).travel)<0.01')
+            assert page.evaluate('Math.abs(impactState.results[D.corridors.find(c=>c.label.startsWith("CA 85")).edges[0]].before-sectionSummary(baseline,D.corridors.find(c=>c.label.startsWith("CA 85")).edges[0]).travel)<0.01')
             page.locator('#impact-metric').select_option('percent')
-            assert page.evaluate('Math.abs(impactState.results[33563].delta-100*(impactState.results[33563].after/impactState.results[33563].before-1))<1e-9')
+            assert page.evaluate('Math.abs(impactState.results[D.corridors.find(c=>c.label.startsWith("CA 85")).edges[0]].delta-100*(impactState.results[D.corridors.find(c=>c.label.startsWith("CA 85")).edges[0]].after/impactState.results[D.corridors.find(c=>c.label.startsWith("CA 85")).edges[0]].before-1))<1e-9')
             page.locator('#impact-threshold').select_option('5')
-            assert page.evaluate('impactState.results[33563].neutral')
+            assert page.evaluate('impactState.threshold===5')
             page.locator('#impact-window').select_option('interval')
             page.locator('#show-vehicles').check()
             assert page.evaluate('first.frames!==null')

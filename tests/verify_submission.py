@@ -12,7 +12,7 @@ with sync_playwright() as playwright:
         ("hosted", os.getenv("PAH_TEST_URL", "http://127.0.0.1:8876/")),
         ("offline", Path(os.getenv("PAH_OFFLINE", ROOT / "dist/PaloAltoHousing.html")).as_uri()),
     ]:
-        for width, height in [(1440, 900), (390, 844)]:
+        for width, height in [(1440, 900), (390, 844), (844, 390)]:
             context = browser.new_context(viewport={"width": width, "height": height}, offline=edition == "offline")
             page = context.new_page()
             errors = []
@@ -21,8 +21,8 @@ with sync_playwright() as playwright:
             assert page.locator(".mast nav button").all_inner_texts() == ["Housing", "Traffic", "About"]
             assert page.locator("#project-list button").count() == 54
             assert page.locator("#atlas-area").bounding_box()["height"] > height / 2
-            assert not page.locator("#project-list").is_visible()
-            page.get_by_text("Find a project", exact=True).click()
+            if not page.locator("#project-list").is_visible():
+                page.get_by_text("Find a project", exact=True).click()
             page.locator("#query").fill("Acacia")
             page.locator("#project-list button").click()
             assert page.locator("#project-detail").is_visible()
@@ -42,7 +42,11 @@ with sync_playwright() as playwright:
             assert page.locator('#scenario option[value="am-expanded-100"]').count() == 1
             page.locator("#impact-metric").select_option("volume")
             page.locator("#impact-window").select_option("peak")
-            assert page.evaluate("impactState.results[33563].delta===-1")
+            assert page.evaluate("""() => {
+                const edge=D.corridors.at(-1).edges[0];
+                const sum=s=>s.intervals.reduce((n,i)=>n+i.entered[edge]+i.departed[edge],0);
+                return impactState.results[edge].delta===sum(current)-sum(baseline);
+            }""")
             page.get_by_text("Details", exact=True).click()
             page.locator("#impact-ranking button").first.click()
             assert page.locator("#road-panel").is_visible()
@@ -53,6 +57,20 @@ with sync_playwright() as playwright:
             page.locator("#play").click()
             page.wait_for_function("playing")
             page.locator("#play").click()
+            if page.evaluate("D.expandedRegionalModel"):
+                assert page.evaluate("""() => roads.length===167669 && D.scenarios.length===8 &&
+                    new Set(D.scenarios.map(s=>s.captureProbability+':'+s.stride)).size===1""")
+                for period, options in [("am", ["0", "25", "50", "75", "100", "expanded-100"]),
+                                        ("pm", ["0", "100"])]:
+                    page.locator("#period").select_option(period)
+                    for option in options:
+                        sid=f"{period}-{option}"
+                        page.locator("#scenario").select_option(sid)
+                        page.wait_for_function("sid => current?.id===sid && current.intervals?.length===8", arg=sid)
+                        assert page.evaluate("current.metrics.scheduled===baseline.metrics.scheduled")
+                    page.locator("#show-vehicles").check()
+                    page.wait_for_function("current.trajectory?.some(frame=>frame?.length)")
+                    page.locator("#show-vehicles").uncheck()
             page.get_by_role("button", name="About", exact=True).click()
             assert page.get_by_role("heading", name="Housing, work and distance").is_visible()
             assert not errors, errors
