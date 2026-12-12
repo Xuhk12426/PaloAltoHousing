@@ -31,12 +31,14 @@ def route_pairs(path, net, rows, seed, batch_size=10000):
             proc=subprocess.Popen(['duarouter','-n',str(net),'-r',str(inp),'-o',str(out),'--ignore-errors','true','--routing-algorithm','dijkstra','--seed',str(seed),'--routing-threads','1','--no-step-log','true'],stdout=f,stderr=subprocess.STDOUT)
             while proc.poll() is None:
                 try:
+                    memory=Path('/sys/fs/cgroup/memory.current').read_text().strip()
+                except OSError:memory='unavailable'
+                try:
                     children=Path(f'/proc/{proc.pid}/task/{proc.pid}/children').read_text().split()
                     actual_pid=children[0] if children else proc.pid
                     rss=next(x.split(':',1)[1].strip() for x in Path(f'/proc/{actual_pid}/status').read_text().splitlines() if x.startswith('VmRSS:'))
-                    memory=Path('/sys/fs/cgroup/memory.current').read_text().strip()
-                    print('routing',start,'/',len(missing),'elapsed',round(time.monotonic()-started),'s router RSS',rss,'cgroup bytes',memory,flush=True)
-                except (OSError,StopIteration): pass
+                except (OSError,StopIteration):rss='unavailable'
+                print('routing',start,'/',len(missing),'elapsed',round(time.monotonic()-started),'s router RSS',rss,'cgroup bytes',memory,flush=True)
                 try:proc.wait(timeout=30)
                 except subprocess.TimeoutExpired:pass
             if proc.returncode:raise subprocess.CalledProcessError(proc.returncode,proc.args)
