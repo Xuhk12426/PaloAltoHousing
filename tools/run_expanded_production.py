@@ -7,7 +7,7 @@ from pathlib import Path
 
 from run_simulations import (
     ROOT, WORK, PROCESSED, CONFIG, build_baseline, housing_changes,
-    load_network, simulate, network_file,
+    load_network, simulate, network_file, complete,
 )
 
 
@@ -39,7 +39,7 @@ def main():
             print('Retained scenario', sid, flush=True)
             return
         name = f'expanded-{sid}'
-        simulate(name, 'expanded', rows, allocation, cfg, sid == 'am-0', output)
+        simulate(name, 'expanded', rows, allocation, cfg, sid == 'am-0' and complete(WORK / name / 'routes.xml'), output)
         for filename in ('edges.xml', 'vehicles.xml.gz', 'trips-out.xml'):
             (WORK / name / filename).unlink()
         if sid != 'am-0':
