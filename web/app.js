@@ -14,7 +14,12 @@ const count=(list,k)=>list.reduce((sum,item)=>sum+(item[k]||0),0);
 const annualTotals=Object.fromEntries(['applications','entitled','permitted','completed'].map(k=>[k,count(house.annual,k)]));
 const roads=geometry(D.network);
 const roadIndex=buildRoadIndex(roads);
-const mapOptions={roads,roadIndex,maxSpan:D.expandedRegionalModel?1.05:.64,water:D.context.water,places:D.context.places,boundary:house.boundary};
+const expandedBounds=D.expandedRegionalModel?roads.reduce((bounds,road)=>{
+  bounds.west=Math.min(bounds.west,road.minX);bounds.east=Math.max(bounds.east,road.maxX);
+  bounds.south=Math.min(bounds.south,road.minY);bounds.north=Math.max(bounds.north,road.maxY);
+  return bounds;
+},{west:Infinity,east:-Infinity,south:Infinity,north:-Infinity}):undefined;
+const mapOptions={roads,roadIndex,maxSpan:D.expandedRegionalModel?1.05:.64,bounds:expandedBounds,water:D.context.water,places:D.context.places,boundary:house.boundary};
 const atlas=new AtlasMap($('atlas-map'),{...mapOptions,view:housingView,onPick:p=>p.status==='potential'?selectPotential(p):selectProject(p,true)});
 let selected=null,view='housing';
 

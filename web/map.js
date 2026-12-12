@@ -65,8 +65,8 @@ function distanceToSegment(x,y,ax,ay,bx,by){
 }
 
 class AtlasMap{
-  constructor(root,{view,roads,roadIndex,maxSpan=.64,water,places,boundary,onView,onPick,onRoad}){
-    Object.assign(this,{root,home:view,view:{...view},roads,roadIndex,maxSpan,water,places,boundary,onView,onPick,onRoad});
+  constructor(root,{view,roads,roadIndex,maxSpan=.64,bounds={west:-122.41,east:-121.77,south:37.22,north:37.66},water,places,boundary,onView,onPick,onRoad}){
+    Object.assign(this,{root,home:view,view:{...view},roads,roadIndex,maxSpan,bounds,water,places,boundary,onView,onPick,onRoad});
     this.canvas=dom('canvas');
     this.canvas.className='map-input';
     this.canvas.tabIndex=0;
@@ -120,7 +120,8 @@ class AtlasMap{
     if(notify)this.onView?.(this.view);
   }
   commitView(view){
-    this.view={...view,x:Math.max(-122.41,Math.min(-121.77,view.x)),y:Math.max(37.22,Math.min(37.66,view.y))};
+    const {west,east,south,north}=this.bounds;
+    this.view={...view,x:Math.max(west,Math.min(east,view.x)),y:Math.max(south,Math.min(north,view.y))};
     const [x0,y1]=this.geo(-15,-15),[x1,y0]=this.geo(this.w+15,this.h+15);
     if(this.roadIndex&&this.w)this.visibleRoads=this.roadIndex.query(x0,y0,x1,y1);
     this.cameraMoved=true;this.updateBaseTransform();this.updateScale();this.deferBaseRefresh();
