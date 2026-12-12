@@ -1,0 +1,929 @@
+{
+  "measurementWindow": "1800\u20139000 seconds, 8 intervals of 900 seconds",
+  "corridors": [
+    {
+      "label": "US 101 \u00b7 Palo Alto",
+      "route": "US\u2011101",
+      "direction": "Southbound",
+      "edge": "1047795919",
+      "lengthMeters": 1396,
+      "anchor": [
+        -122.11062666666668,
+        37.436906666666665
+      ],
+      "approxDistanceFromTargetMeters": 14,
+      "vehicleSeconds": 431939.00000000006,
+      "distanceMeters": 10325256.909200002,
+      "entries": 7376,
+      "starts": 0,
+      "intervals": [
+        {
+          "start": 1800.0,
+          "vehicleSeconds": 64434.2,
+          "meanSpeedMph": 53.04,
+          "entries": 1120,
+          "starts": 0
+        },
+        {
+          "start": 2700.0,
+          "vehicleSeconds": 81985.63,
+          "meanSpeedMph": 53.04,
+          "entries": 1392,
+          "starts": 0
+        },
+        {
+          "start": 3600.0,
+          "vehicleSeconds": 102212.57,
+          "meanSpeedMph": 52.86,
+          "entries": 1735,
+          "starts": 0
+        },
+        {
+          "start": 4500.0,
+          "vehicleSeconds": 105774.25,
+          "meanSpeedMph": 52.84,
+          "entries": 1795,
+          "starts": 0
+        },
+        {
+          "start": 5400.0,
+          "vehicleSeconds": 47857.56,
+          "meanSpeedMph": 54.56,
+          "entries": 788,
+          "starts": 0
+        },
+        {
+          "start": 6300.0,
+          "vehicleSeconds": 13418.28,
+          "meanSpeedMph": 57.91,
+          "entries": 243,
+          "starts": 0
+        },
+        {
+          "start": 7200.0,
+          "vehicleSeconds": 10042.68,
+          "meanSpeedMph": 58.12,
+          "entries": 190,
+          "starts": 0
+        },
+        {
+          "start": 8100.0,
+          "vehicleSeconds": 6213.83,
+          "meanSpeedMph": 59.19,
+          "entries": 113,
+          "starts": 0
+        }
+      ],
+      "meanSpeedMph": 53.47,
+      "entriesPlusStarts": 7376,
+      "screenlineCaveat": "Single directed SUMO edge near the target; entries plus starts across the configured peak, not unique corridor travelers. No observed calibration."
+    },
+    {
+      "label": "US 101 \u00b7 Palo Alto",
+      "route": "US\u2011101",
+      "direction": "Northbound",
+      "edge": "861090931",
+      "lengthMeters": 454,
+      "anchor": [
+        -122.11373333333334,
+        37.4402
+      ],
+      "approxDistanceFromTargetMeters": 23,
+      "vehicleSeconds": 908541.83,
+      "distanceMeters": 3853135.4932000004,
+      "entries": 8592,
+      "starts": 0,
+      "intervals": [
+        {
+          "start": 1800.0,
+          "vehicleSeconds": 24235.94,
+          "meanSpeedMph": 49.93,
+          "entries": 1214,
+          "starts": 0
+        },
+        {
+          "start": 2700.0,
+          "vehicleSeconds": 35217.71,
+          "meanSpeedMph": 47.8,
+          "entries": 1662,
+          "starts": 0
+        },
+        {
+          "start": 3600.0,
+          "vehicleSeconds": 55961.37,
+          "meanSpeedMph": 36.66,
+          "entries": 2063,
+          "starts": 0
+        },
+        {
+          "start": 4500.0,
+          "vehicleSeconds": 72950.34,
+          "meanSpeedMph": 28.43,
+          "entries": 2006,
+          "starts": 0
+        },
+        {
+          "start": 5400.0,
+          "vehicleSeconds": 105191.08,
+          "meanSpeedMph": 12.93,
+          "entries": 1393,
+          "starts": 0
+        },
+        {
+          "start": 6300.0,
+          "vehicleSeconds": 186606.15,
+          "meanSpeedMph": 0.49,
+          "entries": 92,
+          "starts": 0
+        },
+        {
+          "start": 7200.0,
+          "vehicleSeconds": 205009.5,
+          "meanSpeedMph": 0.38,
+          "entries": 87,
+          "starts": 0
+        },
+        {
+          "start": 8100.0,
+          "vehicleSeconds": 223369.74,
+          "meanSpeedMph": 0.31,
+          "entries": 75,
+          "starts": 0
+        }
+      ],
+      "meanSpeedMph": 9.49,
+      "entriesPlusStarts": 8592,
+      "screenlineCaveat": "Single directed SUMO edge near the target; entries plus starts across the configured peak, not unique corridor travelers. No observed calibration."
+    },
+    {
+      "label": "I-280 \u00b7 Los Altos Hills",
+      "route": "I\u2011280",
+      "direction": "Southbound",
+      "edge": "395235012",
+      "lengthMeters": 4299,
+      "anchor": [
+        -122.15044,
+        37.378386666666664
+      ],
+      "approxDistanceFromTargetMeters": 537,
+      "vehicleSeconds": 266438.28,
+      "distanceMeters": 6706753.2452,
+      "entries": 1566,
+      "starts": 0,
+      "intervals": [
+        {
+          "start": 1800.0,
+          "vehicleSeconds": 27521.65,
+          "meanSpeedMph": 57.02,
+          "entries": 166,
+          "starts": 0
+        },
+        {
+          "start": 2700.0,
+          "vehicleSeconds": 41923.57,
+          "meanSpeedMph": 56.42,
+          "entries": 244,
+          "starts": 0
+        },
+        {
+          "start": 3600.0,
+          "vehicleSeconds": 32530.96,
+          "meanSpeedMph": 58.47,
+          "entries": 206,
+          "starts": 0
+        },
+        {
+          "start": 4500.0,
+          "vehicleSeconds": 38064.83,
+          "meanSpeedMph": 55.74,
+          "entries": 227,
+          "starts": 0
+        },
+        {
+          "start": 5400.0,
+          "vehicleSeconds": 36983.06,
+          "meanSpeedMph": 56.64,
+          "entries": 219,
+          "starts": 0
+        },
+        {
+          "start": 6300.0,
+          "vehicleSeconds": 33871.79,
+          "meanSpeedMph": 56.19,
+          "entries": 199,
+          "starts": 0
+        },
+        {
+          "start": 7200.0,
+          "vehicleSeconds": 28974.29,
+          "meanSpeedMph": 54.42,
+          "entries": 154,
+          "starts": 0
+        },
+        {
+          "start": 8100.0,
+          "vehicleSeconds": 26568.13,
+          "meanSpeedMph": 55.3,
+          "entries": 151,
+          "starts": 0
+        }
+      ],
+      "meanSpeedMph": 56.31,
+      "entriesPlusStarts": 1566,
+      "screenlineCaveat": "Single directed SUMO edge near the target; entries plus starts across the configured peak, not unique corridor travelers. No observed calibration."
+    },
+    {
+      "label": "I-280 \u00b7 Los Altos Hills",
+      "route": "I\u2011280",
+      "direction": "Northbound",
+      "edge": "4786675#1",
+      "lengthMeters": 4181,
+      "anchor": [
+        -122.14924,
+        37.37766666666666
+      ],
+      "approxDistanceFromTargetMeters": 500,
+      "vehicleSeconds": 709711.47,
+      "distanceMeters": 16815061.4853,
+      "entries": 4013,
+      "starts": 0,
+      "intervals": [
+        {
+          "start": 1800.0,
+          "vehicleSeconds": 59290.56,
+          "meanSpeedMph": 54.18,
+          "entries": 368,
+          "starts": 0
+        },
+        {
+          "start": 2700.0,
+          "vehicleSeconds": 86690.25,
+          "meanSpeedMph": 52.3,
+          "entries": 502,
+          "starts": 0
+        },
+        {
+          "start": 3600.0,
+          "vehicleSeconds": 118355.32,
+          "meanSpeedMph": 52.81,
+          "entries": 664,
+          "starts": 0
+        },
+        {
+          "start": 4500.0,
+          "vehicleSeconds": 120940.92,
+          "meanSpeedMph": 52.48,
+          "entries": 681,
+          "starts": 0
+        },
+        {
+          "start": 5400.0,
+          "vehicleSeconds": 109677.0,
+          "meanSpeedMph": 51.94,
+          "entries": 601,
+          "starts": 0
+        },
+        {
+          "start": 6300.0,
+          "vehicleSeconds": 68588.02,
+          "meanSpeedMph": 54.4,
+          "entries": 384,
+          "starts": 0
+        },
+        {
+          "start": 7200.0,
+          "vehicleSeconds": 73221.61,
+          "meanSpeedMph": 53.24,
+          "entries": 417,
+          "starts": 0
+        },
+        {
+          "start": 8100.0,
+          "vehicleSeconds": 72947.79,
+          "meanSpeedMph": 54.07,
+          "entries": 396,
+          "starts": 0
+        }
+      ],
+      "meanSpeedMph": 53.0,
+      "entriesPlusStarts": 4013,
+      "screenlineCaveat": "Single directed SUMO edge near the target; entries plus starts across the configured peak, not unique corridor travelers. No observed calibration."
+    },
+    {
+      "label": "I-880 \u00b7 South Fremont",
+      "route": "I\u2011880",
+      "direction": "Southbound",
+      "edge": "394222115",
+      "lengthMeters": 2083,
+      "anchor": [
+        -121.92629333333333,
+        37.46310666666666
+      ],
+      "approxDistanceFromTargetMeters": 64,
+      "vehicleSeconds": 895740.19,
+      "distanceMeters": 21301997.6379,
+      "entries": 10211,
+      "starts": 0,
+      "intervals": [
+        {
+          "start": 1800.0,
+          "vehicleSeconds": 92068.66,
+          "meanSpeedMph": 54.4,
+          "entries": 1114,
+          "starts": 0
+        },
+        {
+          "start": 2700.0,
+          "vehicleSeconds": 120114.27,
+          "meanSpeedMph": 53.44,
+          "entries": 1372,
+          "starts": 0
+        },
+        {
+          "start": 3600.0,
+          "vehicleSeconds": 146928.58,
+          "meanSpeedMph": 52.68,
+          "entries": 1703,
+          "starts": 0
+        },
+        {
+          "start": 4500.0,
+          "vehicleSeconds": 161165.06,
+          "meanSpeedMph": 51.81,
+          "entries": 1766,
+          "starts": 0
+        },
+        {
+          "start": 5400.0,
+          "vehicleSeconds": 139021.86,
+          "meanSpeedMph": 52.77,
+          "entries": 1544,
+          "starts": 0
+        },
+        {
+          "start": 6300.0,
+          "vehicleSeconds": 105344.48,
+          "meanSpeedMph": 53.64,
+          "entries": 1224,
+          "starts": 0
+        },
+        {
+          "start": 7200.0,
+          "vehicleSeconds": 81435.51,
+          "meanSpeedMph": 54.38,
+          "entries": 929,
+          "starts": 0
+        },
+        {
+          "start": 8100.0,
+          "vehicleSeconds": 49661.77,
+          "meanSpeedMph": 54.74,
+          "entries": 559,
+          "starts": 0
+        }
+      ],
+      "meanSpeedMph": 53.2,
+      "entriesPlusStarts": 10211,
+      "screenlineCaveat": "Single directed SUMO edge near the target; entries plus starts across the configured peak, not unique corridor travelers. No observed calibration."
+    },
+    {
+      "label": "I-880 \u00b7 South Fremont",
+      "route": "I\u2011880",
+      "direction": "Northbound",
+      "edge": "394222116",
+      "lengthMeters": 1160,
+      "anchor": [
+        -121.92593333333333,
+        37.46305333333333
+      ],
+      "approxDistanceFromTargetMeters": 33,
+      "vehicleSeconds": 306273.57,
+      "distanceMeters": 7408545.757800001,
+      "entries": 6389,
+      "starts": 0,
+      "intervals": [
+        {
+          "start": 1800.0,
+          "vehicleSeconds": 30866.97,
+          "meanSpeedMph": 54.2,
+          "entries": 644,
+          "starts": 0
+        },
+        {
+          "start": 2700.0,
+          "vehicleSeconds": 41727.41,
+          "meanSpeedMph": 54.02,
+          "entries": 887,
+          "starts": 0
+        },
+        {
+          "start": 3600.0,
+          "vehicleSeconds": 51457.83,
+          "meanSpeedMph": 54.51,
+          "entries": 1086,
+          "starts": 0
+        },
+        {
+          "start": 4500.0,
+          "vehicleSeconds": 57946.77,
+          "meanSpeedMph": 53.75,
+          "entries": 1198,
+          "starts": 0
+        },
+        {
+          "start": 5400.0,
+          "vehicleSeconds": 46187.69,
+          "meanSpeedMph": 53.24,
+          "entries": 940,
+          "starts": 0
+        },
+        {
+          "start": 6300.0,
+          "vehicleSeconds": 38952.3,
+          "meanSpeedMph": 53.8,
+          "entries": 790,
+          "starts": 0
+        },
+        {
+          "start": 7200.0,
+          "vehicleSeconds": 22394.0,
+          "meanSpeedMph": 55.27,
+          "entries": 478,
+          "starts": 0
+        },
+        {
+          "start": 8100.0,
+          "vehicleSeconds": 16740.6,
+          "meanSpeedMph": 55.72,
+          "entries": 366,
+          "starts": 0
+        }
+      ],
+      "meanSpeedMph": 54.11,
+      "entriesPlusStarts": 6389,
+      "screenlineCaveat": "Single directed SUMO edge near the target; entries plus starts across the configured peak, not unique corridor travelers. No observed calibration."
+    },
+    {
+      "label": "SR 237 \u00b7 Sunnyvale",
+      "route": "SR\u2011237",
+      "direction": "Westbound",
+      "edge": "123592924#1",
+      "lengthMeters": 781,
+      "anchor": [
+        -122.00642666666667,
+        37.407626666666665
+      ],
+      "approxDistanceFromTargetMeters": 132,
+      "vehicleSeconds": 92015.5,
+      "distanceMeters": 2312774.7396,
+      "entries": 2960,
+      "starts": 0,
+      "intervals": [
+        {
+          "start": 1800.0,
+          "vehicleSeconds": 9607.32,
+          "meanSpeedMph": 57.82,
+          "entries": 323,
+          "starts": 0
+        },
+        {
+          "start": 2700.0,
+          "vehicleSeconds": 12947.7,
+          "meanSpeedMph": 57.24,
+          "entries": 427,
+          "starts": 0
+        },
+        {
+          "start": 3600.0,
+          "vehicleSeconds": 14955.09,
+          "meanSpeedMph": 56.44,
+          "entries": 485,
+          "starts": 0
+        },
+        {
+          "start": 4500.0,
+          "vehicleSeconds": 16788.28,
+          "meanSpeedMph": 54.87,
+          "entries": 520,
+          "starts": 0
+        },
+        {
+          "start": 5400.0,
+          "vehicleSeconds": 14142.83,
+          "meanSpeedMph": 55.61,
+          "entries": 455,
+          "starts": 0
+        },
+        {
+          "start": 6300.0,
+          "vehicleSeconds": 11643.18,
+          "meanSpeedMph": 55.19,
+          "entries": 361,
+          "starts": 0
+        },
+        {
+          "start": 7200.0,
+          "vehicleSeconds": 7678.63,
+          "meanSpeedMph": 56.71,
+          "entries": 248,
+          "starts": 0
+        },
+        {
+          "start": 8100.0,
+          "vehicleSeconds": 4252.47,
+          "meanSpeedMph": 58.12,
+          "entries": 141,
+          "starts": 0
+        }
+      ],
+      "meanSpeedMph": 56.22,
+      "entriesPlusStarts": 2960,
+      "screenlineCaveat": "Single directed SUMO edge near the target; entries plus starts across the configured peak, not unique corridor travelers. No observed calibration."
+    },
+    {
+      "label": "SR 237 \u00b7 Sunnyvale",
+      "route": "SR\u2011237",
+      "direction": "Eastbound",
+      "edge": "550284598",
+      "lengthMeters": 733,
+      "anchor": [
+        -122.00641333333334,
+        37.40745333333333
+      ],
+      "approxDistanceFromTargetMeters": 111,
+      "vehicleSeconds": 45406.46,
+      "distanceMeters": 1191563.7118,
+      "entries": 1622,
+      "starts": 0,
+      "intervals": [
+        {
+          "start": 1800.0,
+          "vehicleSeconds": 5001.84,
+          "meanSpeedMph": 59.52,
+          "entries": 179,
+          "starts": 0
+        },
+        {
+          "start": 2700.0,
+          "vehicleSeconds": 7473.55,
+          "meanSpeedMph": 58.38,
+          "entries": 269,
+          "starts": 0
+        },
+        {
+          "start": 3600.0,
+          "vehicleSeconds": 8971.22,
+          "meanSpeedMph": 57.78,
+          "entries": 319,
+          "starts": 0
+        },
+        {
+          "start": 4500.0,
+          "vehicleSeconds": 8980.02,
+          "meanSpeedMph": 57.49,
+          "entries": 312,
+          "starts": 0
+        },
+        {
+          "start": 5400.0,
+          "vehicleSeconds": 8277.92,
+          "meanSpeedMph": 59.28,
+          "entries": 302,
+          "starts": 0
+        },
+        {
+          "start": 6300.0,
+          "vehicleSeconds": 3620.99,
+          "meanSpeedMph": 60.17,
+          "entries": 127,
+          "starts": 0
+        },
+        {
+          "start": 7200.0,
+          "vehicleSeconds": 2517.2,
+          "meanSpeedMph": 60.51,
+          "entries": 93,
+          "starts": 0
+        },
+        {
+          "start": 8100.0,
+          "vehicleSeconds": 563.72,
+          "meanSpeedMph": 63.62,
+          "entries": 21,
+          "starts": 0
+        }
+      ],
+      "meanSpeedMph": 58.7,
+      "entriesPlusStarts": 1622,
+      "screenlineCaveat": "Single directed SUMO edge near the target; entries plus starts across the configured peak, not unique corridor travelers. No observed calibration."
+    },
+    {
+      "label": "SR 84 \u00b7 Dumbarton Bridge",
+      "route": "SR\u201184",
+      "direction": "Westbound",
+      "edge": "26972072",
+      "lengthMeters": 2629,
+      "anchor": [
+        -122.11424000000001,
+        37.50885333333333
+      ],
+      "approxDistanceFromTargetMeters": 184,
+      "vehicleSeconds": 2403645.09,
+      "distanceMeters": 14453165.303300003,
+      "entries": 5922,
+      "starts": 0,
+      "intervals": [
+        {
+          "start": 1800.0,
+          "vehicleSeconds": 75540.11,
+          "meanSpeedMph": 43.98,
+          "entries": 598,
+          "starts": 0
+        },
+        {
+          "start": 2700.0,
+          "vehicleSeconds": 119643.35,
+          "meanSpeedMph": 43.26,
+          "entries": 902,
+          "starts": 0
+        },
+        {
+          "start": 3600.0,
+          "vehicleSeconds": 146076.51,
+          "meanSpeedMph": 42.3,
+          "entries": 1069,
+          "starts": 0
+        },
+        {
+          "start": 4500.0,
+          "vehicleSeconds": 161602.5,
+          "meanSpeedMph": 42.03,
+          "entries": 1115,
+          "starts": 0
+        },
+        {
+          "start": 5400.0,
+          "vehicleSeconds": 131716.26,
+          "meanSpeedMph": 43.46,
+          "entries": 985,
+          "starts": 0
+        },
+        {
+          "start": 6300.0,
+          "vehicleSeconds": 229384.68,
+          "meanSpeedMph": 16.91,
+          "entries": 756,
+          "starts": 0
+        },
+        {
+          "start": 7200.0,
+          "vehicleSeconds": 708926.16,
+          "meanSpeedMph": 1.28,
+          "entries": 443,
+          "starts": 0
+        },
+        {
+          "start": 8100.0,
+          "vehicleSeconds": 830755.52,
+          "meanSpeedMph": 0.43,
+          "entries": 54,
+          "starts": 0
+        }
+      ],
+      "meanSpeedMph": 13.45,
+      "entriesPlusStarts": 5922,
+      "screenlineCaveat": "Single directed SUMO edge near the target; entries plus starts across the configured peak, not unique corridor travelers. No observed calibration."
+    },
+    {
+      "label": "SR 84 \u00b7 Dumbarton Bridge",
+      "route": "SR\u201184",
+      "direction": "Eastbound",
+      "edge": "42127704",
+      "lengthMeters": 2630,
+      "anchor": [
+        -122.11301333333334,
+        37.509586666666664
+      ],
+      "approxDistanceFromTargetMeters": 184,
+      "vehicleSeconds": 196954.28999999995,
+      "distanceMeters": 4200152.165499999,
+      "entries": 1586,
+      "starts": 0,
+      "intervals": [
+        {
+          "start": 1800.0,
+          "vehicleSeconds": 30777.06,
+          "meanSpeedMph": 48.07,
+          "entries": 257,
+          "starts": 0
+        },
+        {
+          "start": 2700.0,
+          "vehicleSeconds": 41624.2,
+          "meanSpeedMph": 47.67,
+          "entries": 343,
+          "starts": 0
+        },
+        {
+          "start": 3600.0,
+          "vehicleSeconds": 48635.1,
+          "meanSpeedMph": 46.55,
+          "entries": 395,
+          "starts": 0
+        },
+        {
+          "start": 4500.0,
+          "vehicleSeconds": 46479.17,
+          "meanSpeedMph": 46.44,
+          "entries": 353,
+          "starts": 0
+        },
+        {
+          "start": 5400.0,
+          "vehicleSeconds": 13122.38,
+          "meanSpeedMph": 50.58,
+          "entries": 97,
+          "starts": 0
+        },
+        {
+          "start": 6300.0,
+          "vehicleSeconds": 7134.15,
+          "meanSpeedMph": 51.16,
+          "entries": 60,
+          "starts": 0
+        },
+        {
+          "start": 7200.0,
+          "vehicleSeconds": 5294.02,
+          "meanSpeedMph": 52.19,
+          "entries": 48,
+          "starts": 0
+        },
+        {
+          "start": 8100.0,
+          "vehicleSeconds": 3888.21,
+          "meanSpeedMph": 52.57,
+          "entries": 33,
+          "starts": 0
+        }
+      ],
+      "meanSpeedMph": 47.7,
+      "entriesPlusStarts": 1586,
+      "screenlineCaveat": "Single directed SUMO edge near the target; entries plus starts across the configured peak, not unique corridor travelers. No observed calibration."
+    },
+    {
+      "label": "CA 85 \u00b7 Sunnyvale",
+      "route": "CA 85",
+      "direction": "Southbound",
+      "edge": "848748039",
+      "lengthMeters": 2076,
+      "anchor": [
+        -122.063,
+        37.364399999999996
+      ],
+      "approxDistanceFromTargetMeters": 164,
+      "vehicleSeconds": 108442.66,
+      "distanceMeters": 2817198.7067000004,
+      "entries": 1352,
+      "starts": 0,
+      "intervals": [
+        {
+          "start": 1800.0,
+          "vehicleSeconds": 12379.37,
+          "meanSpeedMph": 58.23,
+          "entries": 156,
+          "starts": 0
+        },
+        {
+          "start": 2700.0,
+          "vehicleSeconds": 17171.34,
+          "meanSpeedMph": 57.89,
+          "entries": 213,
+          "starts": 0
+        },
+        {
+          "start": 3600.0,
+          "vehicleSeconds": 22335.06,
+          "meanSpeedMph": 57.0,
+          "entries": 285,
+          "starts": 0
+        },
+        {
+          "start": 4500.0,
+          "vehicleSeconds": 25662.31,
+          "meanSpeedMph": 56.75,
+          "entries": 313,
+          "starts": 0
+        },
+        {
+          "start": 5400.0,
+          "vehicleSeconds": 17443.09,
+          "meanSpeedMph": 58.74,
+          "entries": 212,
+          "starts": 0
+        },
+        {
+          "start": 6300.0,
+          "vehicleSeconds": 7781.39,
+          "meanSpeedMph": 61.05,
+          "entries": 100,
+          "starts": 0
+        },
+        {
+          "start": 7200.0,
+          "vehicleSeconds": 3834.16,
+          "meanSpeedMph": 62.61,
+          "entries": 49,
+          "starts": 0
+        },
+        {
+          "start": 8100.0,
+          "vehicleSeconds": 1835.94,
+          "meanSpeedMph": 64.2,
+          "entries": 24,
+          "starts": 0
+        }
+      ],
+      "meanSpeedMph": 58.11,
+      "entriesPlusStarts": 1352,
+      "screenlineCaveat": "Single directed SUMO edge near the target; entries plus starts across the configured peak, not unique corridor travelers. No observed calibration."
+    },
+    {
+      "label": "CA 85 \u00b7 Sunnyvale",
+      "route": "CA 85",
+      "direction": "Northbound",
+      "edge": "848743564",
+      "lengthMeters": 2060,
+      "anchor": [
+        -122.06281333333334,
+        37.36441333333333
+      ],
+      "approxDistanceFromTargetMeters": 181,
+      "vehicleSeconds": 1386848.0899999999,
+      "distanceMeters": 9308227.0091,
+      "entries": 4506,
+      "starts": 0,
+      "intervals": [
+        {
+          "start": 1800.0,
+          "vehicleSeconds": 39102.53,
+          "meanSpeedMph": 54.72,
+          "entries": 459,
+          "starts": 0
+        },
+        {
+          "start": 2700.0,
+          "vehicleSeconds": 52825.0,
+          "meanSpeedMph": 53.44,
+          "entries": 637,
+          "starts": 0
+        },
+        {
+          "start": 3600.0,
+          "vehicleSeconds": 69372.33,
+          "meanSpeedMph": 52.19,
+          "entries": 776,
+          "starts": 0
+        },
+        {
+          "start": 4500.0,
+          "vehicleSeconds": 140552.58,
+          "meanSpeedMph": 26.98,
+          "entries": 914,
+          "starts": 0
+        },
+        {
+          "start": 5400.0,
+          "vehicleSeconds": 416444.23,
+          "meanSpeedMph": 6.31,
+          "entries": 610,
+          "starts": 0
+        },
+        {
+          "start": 6300.0,
+          "vehicleSeconds": 325416.7,
+          "meanSpeedMph": 8.48,
+          "entries": 527,
+          "starts": 0
+        },
+        {
+          "start": 7200.0,
+          "vehicleSeconds": 201722.02,
+          "meanSpeedMph": 9.95,
+          "entries": 385,
+          "starts": 0
+        },
+        {
+          "start": 8100.0,
+          "vehicleSeconds": 141412.7,
+          "meanSpeedMph": 7.45,
+          "entries": 198,
+          "starts": 0
+        }
+      ],
+      "meanSpeedMph": 15.01,
+      "entriesPlusStarts": 4506,
+      "screenlineCaveat": "Single directed SUMO edge near the target; entries plus starts across the configured peak, not unique corridor travelers. No observed calibration."
+    }
+  ]
+}
