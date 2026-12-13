@@ -26,7 +26,7 @@ def exercise(engine, browser, edition, width, height):
     start=perf_counter()
     page.goto(OFFLINE.as_uri() if offline else HOST,wait_until='domcontentloaded')
     # Wait for the first meaningful result, not only markup.
-    page.wait_for_function("document.getElementById('resident-finding').textContent.includes('Mixed results')")
+    page.wait_for_function("document.getElementById('resident-finding').textContent.includes('net new homes') || document.getElementById('resident-finding').textContent.includes('net homes')")
     first_ms=round((perf_counter()-start)*1000)
     assert page.locator('nav button[aria-current]').inner_text()=='Overview'
     assert page.get_by_role('link',name='© OpenStreetMap contributors').is_visible()
@@ -41,6 +41,9 @@ def exercise(engine, browser, edition, width, height):
     page.get_by_role('link',name='Compare a drive').click()
     page.locator('#drive-origin').select_option('Cupertino')
     assert 'Sunnyvale via CA 85' in page.locator('#drive-destination').inner_text()
+    if page.locator('#drive-scenario option[value="am-reconciled-100"]').count():
+        assert page.locator('#drive-scenario').input_value()=='am-reconciled-100'
+        page.locator('#drive-scenario').select_option('am-100')
     assert '0.39 min slower' in page.locator('#drive-readout').inner_text()
     page.locator('#drive-detail summary').click()
     assert page.get_by_role('columnheader',name='15-minute interval').is_visible()
@@ -53,7 +56,7 @@ def exercise(engine, browser, edition, width, height):
     assert page.locator('#drive-scenario option').count()==1
     assert 'evening' in page.locator('.resident-comparison').inner_text()
     page.locator('#drive-period').select_option('am')
-    assert page.locator('#drive-scenario option').count()==5
+    assert page.locator('#drive-scenario option').count() in (5,6)
     page.locator('#drive-scenario').select_option('am-expanded-100')
     assert '2,831 net homes' in page.locator('#resident-scenarios').inner_text()
     page.locator('#drive-scenario').select_option('am-100')
@@ -109,7 +112,7 @@ with sync_playwright() as p:
                 page=context.new_page()
                 start=perf_counter()
                 page.goto(HOST,wait_until='domcontentloaded')
-                page.wait_for_function("document.getElementById('resident-finding').textContent.includes('Mixed results')")
+                page.wait_for_function("document.getElementById('resident-finding').textContent.includes('net new homes') || document.getElementById('resident-finding').textContent.includes('net homes')")
                 load.append(round((perf_counter()-start)*1000))
                 context.close()
             print(json.dumps({'engine':engine,'freshHostedMs':load,'medianMs':median(load)}),flush=True)

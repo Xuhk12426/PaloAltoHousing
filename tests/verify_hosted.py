@@ -20,7 +20,7 @@ assert 'network' not in manifest and 'resident' in manifest and 'cohorts' in man
 assert manifest['networkAsset'].startswith('./assets/network.json.gz')
 with gzip.open(SITE/'assets/network.json.gz','rt') as source:
     assert 'packedEdges' in json.load(source)
-assert len(manifest['scenarios'])==8
+assert len(manifest['scenarios']) in (8,9)
 for scenario in manifest['scenarios']:
     sid=scenario['id'];summary=SITE/f'assets/scenarios/{sid}.json.gz'
     assert summary.is_file()

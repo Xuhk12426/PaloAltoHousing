@@ -6,8 +6,10 @@ ROOT=Path(__file__).resolve().parents[1];DATA=ROOT/'data/processed/matched';OUT=
 def read(path):return json.loads(path.read_text())
 def resident_data():
     processed=ROOT/'data/processed'
-    return {key:read(processed/name) for key,name in (
-        ('resident','resident-insights.json'),('cohorts','resident-cohorts.json')) if (processed/name).exists()}
+    evidence=ROOT/'research/reconciled-housing.json'
+    return {'housingReconciliation':read(evidence), **{key:read(processed/name) for key,name in (
+        ('resident','resident-insights.json'),('cohorts','resident-cohorts.json'),
+        ('relocationSensitivity','relocation-sensitivity.json')) if (processed/name).exists()}}
 def housing_data():
     h=read(ROOT/'data/processed/housing.json')
     with (ROOT/'research/housing_eligibility_audit.tsv').open() as f:

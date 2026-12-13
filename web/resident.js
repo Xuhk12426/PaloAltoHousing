@@ -20,10 +20,15 @@
       signed(after-before,decimals)+unit+(before ? ' ('+signed(percent(before,after),2)+'%)':'');
     const show = (value, decimals=1) => value==null ? '—' : fmt(value,decimals);
     const runs = Object.fromEntries(insights.runs.map(run=>[run.id,run]));
+    function speedChange(item) {
+      const a=item.values['am-0'].mph, b=item.values[morningId].mph;
+      return a==null||b==null?null:b-a;
+    }
+    const morningId=runs['am-reconciled-100']?'am-reconciled-100':'am-100';
     const names = {
       'am-0':'Existing housing','pm-0':'Existing housing','am-25':'25% verified',
       'am-50':'50% verified','am-75':'75% verified','am-100':'100% verified',
-      'am-expanded-100':'Expanded pipeline · high estimate','pm-100':'100% verified'
+      'am-expanded-100':'Earlier expanded high estimate','am-reconciled-100':'Reconciled pipeline','pm-100':'100% verified'
     };
     const highlights = [['US 101 · Palo Alto','Northbound'],['SR 237 · Sunnyvale','Eastbound'],['CA 85 · Sunnyvale','Northbound']].map(
       ([corridor,direction])=>insights.screenlines.find(probe=>probe.corridor===corridor&&probe.direction===direction)
@@ -94,21 +99,24 @@
         for(const item of highlights){
           const [x,y]=project(...item.near);
           ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);
-          ctx.fillStyle=item.values['am-100'].mph>item.values['am-0'].mph?'#16715d':'#a4432b';
+          const delta=speedChange(item);
+          ctx.fillStyle=delta==null||Math.abs(delta)<.005?'#60716c':delta>0?'#16715d':'#a4432b';
           ctx.strokeStyle='#f8f9f5';ctx.lineWidth=2;ctx.fill();ctx.stroke();
         }
       }
     }
 
     function renderHeadline() {
-      const am = [runs['am-0'].metrics,runs['am-100'].metrics];
+      const am = [runs['am-0'].metrics,runs[morningId].metrics];
       const pm = [runs['pm-0'].metrics,runs['pm-100'].metrics];
       const morning = percent(am[0].vht,am[1].vht);
       const evening = percent(pm[0].vht,pm[1].vht);
-      $('resident-finding').innerHTML='<strong>Mixed results for '+fmt(runs['am-100'].allocation.units)+' net new homes.</strong> Across the modeled region, drivers collectively spent '+fmt(Math.abs(morning),2)+'% '+(morning>=0?'more':'less')+' time on the road in the morning and '+fmt(Math.abs(evening),2)+'% '+(evening>=0?'more':'less')+' in the evening. Effects vary by road and direction.';
+      const homes=fmt(runs[morningId].allocation.units);
+      $('resident-morning-case').textContent=names[morningId]+' · '+homes+' homes';
+      $('resident-finding').innerHTML='<strong>'+homes+' net homes in the morning housing case.</strong> Across the modeled region, time spent on the road '+(morning>=0?'rose ':'fell ')+fmt(Math.abs(morning),2)+'% compared with existing housing. In the separate evening case with 2,368 homes, it '+(evening>=0?'rose ':'fell ')+fmt(Math.abs(evening),2)+'%. Changes vary by road and direction.';
       $('resident-snapshot').innerHTML=highlights.map(item=>{
-        const value=item.values['am-100'].mph-item.values['am-0'].mph;
-        return '<div><strong class="'+(value>0?'better':value<0?'worse':'unchanged')+'">'+signed(value,2)+' mph</strong><span>'+safe(item.corridor)+'<br>'+safe(item.direction)+'</span></div>';
+        const value=speedChange(item);
+        return '<div><strong class="'+(value>0?'better':value<0?'worse':'unchanged')+'">'+(value==null?'Insufficient data':signed(value,2)+' mph')+'</strong><span>'+safe(item.corridor)+'<br>'+safe(item.direction)+'</span></div>';
       }).join('');
       drawPreview($('resident-region'));
     }
@@ -124,7 +132,7 @@
       const list = insights.runs.filter(run=>run.id.startsWith(period.value+'-')&&!run.id.endsWith('-0'));
       const previous = scenario.value;
       scenario.replaceChildren(...list.map(run=>new Option(fmt(run.allocation.units)+' homes · '+names[run.id],run.id)));
-      scenario.value = list.some(run=>run.id===previous)?previous:period.value+'-100';
+      scenario.value = list.some(run=>run.id===previous)?previous:period.value==='am'?morningId:'pm-100';
     }
 
     function updateAnnual() {
@@ -230,20 +238,29 @@
     function renderScenarios() {
       const base=runs[baselineId()].metrics;
       const cases=insights.runs.filter(run=>run.id.startsWith(period.value+'-'));
-      const summary=period.value==='am' ? '<p class="resident-lede">In the morning model, the 25% case used '+fmt(base.vht-runs['am-25'].metrics.vht,1)+' fewer vehicle-hours and the full verified case used '+fmt(runs['am-100'].metrics.vht-base.vht,1)+' more. The model shows no consistent drop in time spent driving as more homes open.</p>' : '';
+      const revised=runs['am-reconciled-100'];
+      const diagnostic=D.relocationSensitivity;
+      const sensitivity=period.value==='am'&&revised&&diagnostic?
+        '<details class="resident-detail"><summary>How sensitive is the morning result to who moves?</summary>'+
+        '<p class="resident-small">All cases use the same 3,725-home inventory. The higher-access case also shifts some shorter journeys away from driving. Single runs do not estimate day-to-day variation.</p>'+
+        rows('Relocation sensitivity',['Relocation assumption','Palo Alto work trips redirected','Peak vehicle hours','Never entered'],[
+          ['Lower access influence',diagnostic.low],['Central',revised],['Higher access influence and mode shift',diagnostic.high]
+        ].map(([name,run])=>[name,fmt(run.allocation.changes.existingPaloAltoInboundWorkersRelocated),
+          fmt(run.metrics.vht,1)+'<small>'+change(base.vht,run.metrics.vht,' hr',1)+'</small>',fmt(run.metrics.neverInserted)]))+'</details>':'';
+      const summary=period.value==='am'&&revised ? '<p class="resident-lede">The reconciled case includes '+fmt(revised.allocation.units)+' net homes across '+fmt(revised.allocation.projects.length)+' sites. The inventory sensitivity spans '+fmt(revised.allocation.coverageLow)+' to '+fmt(revised.allocation.coverageHigh)+' homes. The earlier cases use the original relocation method.</p>' : '';
       $('resident-scenarios').innerHTML=summary+rows('Region totals by housing case',['Housing case','Scheduled trips','Miles driven','Hours driven','Trips still incomplete'],
         cases.map(({id,allocation,metrics:m})=>[
           (id===runId()?'<span class="current-case">Selected</span> ':'')+safe(names[id])+'<small>'+fmt(allocation.units)+' net homes · '+fmt(allocation.changes.existingWorkersRelocated||0)+' work trips redirected</small>',
           fmt(m.scheduled),fmt(m.vmt,1)+'<small>'+change(base.vmt,m.vmt,' mi',1)+'</small>',
           fmt(m.vht,1)+'<small>'+change(base.vht,m.vht,' hr',1)+'</small>',
           fmt(m.unfinished+m.neverInserted)+'<small>'+fmt(m.unfinished)+' in network · '+fmt(m.neverInserted)+' never entered</small>'
-        ]))+'<p class="resident-small">Miles and hours count vehicle movement during the measured period, including partial journeys. Incomplete totals use the end of the run. Cases where more vehicles stay queued or fail to finish can look better on some averages, so the table shows those trips explicitly.</p>';
+        ]))+'<p class="resident-small">Miles and hours count vehicle movement during the measured period, including partial journeys. Incomplete totals use the end of the run. Cases where more vehicles stay queued or fail to finish can look better on some averages, so the table shows those trips explicitly.</p>'+sensitivity;
     }
 
     function renderCohorts() {
       const matched=D.cohorts?.groups;
       if (!matched?.length) return;
-      $('resident-cohorts').innerHTML='<details class="resident-detail" open><summary>Who gains or loses time on the morning commute?</summary><p class="resident-small">This paired comparison follows the same scheduled work trips in the morning baseline and 100% verified case. It counts time from scheduled departure through arrival, including insertion delay. Trips missing an arrival or teleporting in either run stay outside the time comparison.</p>'+
+      $('resident-cohorts').innerHTML='<details class="resident-detail" open><summary>Who gains or loses time on the morning commute?</summary><p class="resident-small">This paired comparison follows the same scheduled work trips in the morning baseline and earlier 2,368-home case. The reconciled case is a separate comparison. It counts time from scheduled departure through arrival, including insertion delay. Trips missing an arrival or teleporting in either run stay outside the time comparison.</p>'+
         '<div class="cohort-controls"><label>Modeled work trips<select id="cohort-group"></select></label><label>Time difference that matters to you<select id="cohort-threshold"><option value="1">At least 1 minute</option><option value="3" selected>At least 3 minutes</option><option value="5">At least 5 minutes</option></select></label></div><div id="cohort-readout" aria-live="polite"></div></details>';
       const group=$('cohort-group'), threshold=$('cohort-threshold');
       group.replaceChildren(...matched.map((item,i)=>new Option(item.name,i)));

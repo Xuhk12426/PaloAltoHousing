@@ -1,0 +1,54 @@
+"""Measure valid arrival pairs for the audited, same-ID corrected morning scenario."""
+import gzip
+import json
+from pathlib import Path
+from statistics import mean, median
+import sys
+
+from expanded_release import ROOT, DATA, read
+from prepare_resident_insights import children
+from summarize_commute_cohort import teleported
+
+WORK=ROOT/'simulation/work'
+
+
+def trip_records(path, selected):
+    opener=gzip.open if path.suffix=='.gz' else open
+    records={}
+    with opener(path,'rb') as stream:
+        for item in children(stream):
+            idx=int(item.get('id'))
+            if idx in selected:
+                records[idx]=(float(item.get('depart')),float(item.get('arrival')))
+    return records
+
+
+def main():
+    audit=read(WORK/'expanded-am-reconciled-100/paired-route-audit.json')
+    selected={idx:local for idx,purpose,local,peak in audit['moved'] if purpose=='work' and peak}
+    baseline=DATA/'diagnostics/expanded-tls-sensitivity'
+    future=WORK/'expanded-am-reconciled-100'
+    before=trip_records(baseline/'trips-out.xml.gz',selected)
+    after=trip_records(Path(sys.argv[1]),selected)
+    exclude=teleported(baseline/'sumo.log.gz')|teleported(future/'sumo.log')
+    groups={}
+    # Paired departure schedules are identical, so arrival-time differences
+    # include modeled insertion delay even when actual departures differ.
+    for group,ids in (('all',set(selected)),('paloAltoWorkplace',{i for i in selected if selected[i]})):
+        matched=[i for i in ids if before.get(i,(-1,-1))[1]>=0 and after.get(i,(-1,-1))[1]>=0 and i not in exclude]
+        differences=[(after[i][1]-before[i][1])/60 for i in matched]
+        groups[group]={'scheduled':len(ids),'baselineInserted':sum(before.get(i,(-1,-1))[0]>=0 for i in ids),
+                       'futureInserted':sum(after.get(i,(-1,-1))[0]>=0 for i in ids),
+                       'baselineArrived':sum(before.get(i,(-1,-1))[1]>=0 for i in ids),
+                       'futureArrived':sum(after.get(i,(-1,-1))[1]>=0 for i in ids),
+                       'matched':len(matched),'meanMinutesChange':round(mean(differences),3) if differences else None,
+                       'medianMinutesChange':round(median(differences),3) if differences else None}
+    report={'baseline':'am-0','future':'am-reconciled-100','groups':groups,
+            'routePairsVerified':audit['verifiedRoutePairs']}
+    target=ROOT/'research/diagnostics/reconciled-paired-trips.json'
+    target.write_text(json.dumps(report,indent=2)+'\n')
+    print(json.dumps(report,indent=2))
+
+
+if __name__=='__main__':
+    main()

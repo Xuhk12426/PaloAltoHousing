@@ -67,6 +67,12 @@ function selectProject(p,zoom=false){
   box.hidden=!p;
   if(p){
     const breakdown=p.dashboardAffordability;
+    const coverage=D.housingReconciliation;
+    const included=coverage?.includes[p.name];
+    const held=coverage?.held[p.name];
+    const reassessed=included?'<p><strong>Reconciled scenario:</strong> '+fmt(included[0])+' modeled net homes'+
+      (included[1]!==included[2]?' ('+fmt(included[1])+'–'+fmt(included[2])+' tested inventory range)':'')+'. '+safe(included[3])+'</p>':
+      held?'<p><strong>Reconciled scenario:</strong> '+safe(held)+'</p>':'';
     const affordability=breakdown?Object.entries({veryLow:'very low',low:'low',moderate:'moderate'}).filter(([k])=>breakdown[k]>0).map(([k,l])=>fmt(breakdown[k])+' '+l).join(', '):'';
     const lines=[
       ['Street address',p.address],['Coordinates',p.coordinates.slice().reverse().map(n=>n.toFixed(5)).join(', ')],
@@ -77,7 +83,7 @@ function selectProject(p,zoom=false){
       ['Estimated completion',null],['City file numbers',p.docket.join(', ')||null]];
     box.innerHTML='<button class="close" aria-label="Close project details">×</button><div class="stage-tag">'+dot(STATUS[p.status][1])+STATUS[p.status][0]+'</div>'+
       '<h2>'+safe(p.name)+'</h2><div class="unit-grid">'+[['Gross homes',p.gross],['Income-restricted',p.restricted],['Net additions',p.net]].map(([l,n])=>'<div><b>'+(n===null?'—':fmt(n))+'</b><small>'+l+'</small></div>').join('')+'</div>'+
-      '<p>'+safe(p.note||p.description)+'</p>'+
+      '<p>'+safe(p.note||p.description)+'</p>'+reassessed+
       (p.note&&p.description?'<details><summary>City project description</summary><p>'+safe(p.description)+'</p></details>':'')+
       '<dl>'+lines.map(([label,v])=>'<dt>'+label+'</dt><dd>'+text(v)+'</dd>').join('')+'</dl>'+
       '<ul class="sources">'+p.links.map(a=>'<li>'+link(a.url,a.title)+'</li>').join('')+'</ul>'+
@@ -98,7 +104,7 @@ function selectProject(p,zoom=false){
 const scenarios=D.scenarios;
 const periods=[...new Set(scenarios.map(s=>s.id.split('-')[0]))];
 const percentage=s=>Number(s.id.split('-').at(-1));
-const label=s=>s.id.includes('-expanded-')?'Expanded active pipeline · high case · '+percentage(s)+'%':percentage(s)===0?'Existing housing':percentage(s)+'% of verified homes';
+const label=s=>s.id==='am-reconciled-100'?'Reconciled pipeline · '+fmt(s.allocation.units)+' net homes':s.id.includes('-expanded-')?'Expanded active pipeline · high case · '+percentage(s)+'%':percentage(s)===0?'Existing housing':percentage(s)+'% of verified homes';
 let paintedLegend='',paintedClock='',lastRoadBin=-1;
 let swapped=false,paloFocus=false,playbackFps=0;
 const pairedMode=()=>mode==='split'||mode==='swipe';
@@ -498,7 +504,7 @@ function renderMetrics(){
   const a=baseline.metrics,b=current.metrics,{allocation:h}=current;
   $('traffic-headline').innerHTML=stat(fmt(h.units),'Modeled net homes')+stat(fmt(h.occupied),'Estimated occupied')+stat(fmt(h.residents),'Estimated site residents');
   $('traffic-data').innerHTML='<h2>Existing vs. '+safe(label(current).toLowerCase())+'</h2>'+
-    (h.units?'<p class="scenario-scope">'+fmt(h.projects.length)+' real development sites · '+fmt(h.verifiedUnits??h.units)+' verified modeled net homes'+(h.estimatedUnits? ' · '+fmt(h.estimatedUnits)+' high-case estimated net homes (gross units assumed net; prior housing unknown)':'')+'. Completion share is applied to documented site capacity; the expanded case is bounded, not an official forecast.</p>':'')+
+    (h.relocationModel?'<p class="scenario-scope">'+fmt(h.projects.length)+' real sites · '+fmt(h.units)+' modeled net homes · '+fmt(h.changes.existingWorkersRelocated)+' work vehicle trips reassigned across the run. The inventory estimate spans '+fmt(h.coverageLow)+'–'+fmt(h.coverageHigh)+' net homes. The case retains the same regional population and work destinations.</p>':h.units?'<p class="scenario-scope">'+fmt(h.projects.length)+' real development sites · '+fmt(h.verifiedUnits??h.units)+' verified modeled net homes'+(h.estimatedUnits? ' · '+fmt(h.estimatedUnits)+' high-case estimated net homes (gross units assumed net; prior housing unknown)':'')+'. Completion share is applied to documented site capacity; the expanded case is bounded, not an official forecast.</p>':'')+
     '<table><thead><tr><th>Measure</th><th>Existing</th><th>Selected</th><th>Δ · %</th></tr></thead><tbody>'+
     metricRows.map(([label,key,dp])=>{const delta=b[key]-a[key],pct=a[key]?delta/a[key]*100:null;return '<tr><th scope="row">'+label+'</th><td>'+fmt(a[key],dp)+'</td><td>'+fmt(b[key],dp)+'</td><td>'+(delta>0?'+':'')+fmt(delta,dp)+' · '+(pct===null?'—':(pct>0?'+':'')+fmt(pct,1)+'%')+'</td></tr>'}).join('')+
     '</tbody></table><p>Road speed, miles and hours cover the displayed window. Trip time averages completed trips over the full run. Queued and unfinished demand limits the comparison.</p>'+

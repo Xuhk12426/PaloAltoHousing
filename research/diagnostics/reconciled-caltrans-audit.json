@@ -1,0 +1,136 @@
+{
+  "source": "https://caltrans-gis.dot.ca.gov/arcgis/rest/services/CHhighway/SHN_Postmiles_Tenth/FeatureServer/0",
+  "workbook": "https://dot.ca.gov/-/media/dot-media/programs/traffic-operations/documents/census/2024/2024-ca-peak-hours-a11y.xlsx",
+  "scope": "Single-hour directional comparisons to nearest named, directional edge; a diagnostic, without adjustments to baseline traffic.",
+  "sites": [
+    {
+      "route": 101,
+      "county": "SCL",
+      "postmile": 48.103,
+      "direction": "NB",
+      "edge": 118306,
+      "label": "US\u2011101",
+      "edgeMatchMeters": 0.6,
+      "observedPeakHour": 7,
+      "observedDay": "WED",
+      "observedMonth": "OCT",
+      "observedYear": 2022,
+      "observedVehicles": 6230,
+      "simulatedEntries": 6157,
+      "signedDifferencePercent": -1.2,
+      "comparableModeledMinutes": 60,
+      "postmileGeometry": [
+        -122.06992736964327,
+        37.40884997361424
+      ],
+      "nearbyDirectionalMatches": 2,
+      "sourcePostmilePoints": [
+        {
+          "attributes": {
+            "Route": 101,
+            "PM": 48.0,
+            "Direction": "NB",
+            "AlignCode": "Right"
+          },
+          "geometry": {
+            "x": -122.06822312127466,
+            "y": 37.40819314264349
+          }
+        },
+        {
+          "attributes": {
+            "Route": 101,
+            "PM": 48.09999847,
+            "Direction": "NB",
+            "AlignCode": "Right"
+          },
+          "geometry": {
+            "x": -122.0698824946574,
+            "y": 37.40880551812573
+          }
+        },
+        {
+          "attributes": {
+            "Route": 101,
+            "PM": 48.20000076,
+            "Direction": "NB",
+            "AlignCode": "Right"
+          },
+          "geometry": {
+            "x": -122.07153235398293,
+            "y": 37.40946854743321
+          }
+        }
+      ],
+      "station": 452,
+      "leg": "B"
+    },
+    {
+      "route": 237,
+      "postmile": 9.335,
+      "status": "No name- and direction-matched modeled link within 80 m"
+    },
+    {
+      "route": 84,
+      "county": "SM",
+      "postmile": 21.537,
+      "direction": "SB",
+      "edge": 88922,
+      "label": "SR\u201184",
+      "edgeMatchMeters": 21.8,
+      "observedPeakHour": 8,
+      "observedDay": "WED",
+      "observedMonth": "JAN",
+      "observedYear": 2024,
+      "observedVehicles": 1616,
+      "simulatedEntries": null,
+      "signedDifferencePercent": null,
+      "comparableModeledMinutes": 30,
+      "postmileGeometry": [
+        -122.24329536277274,
+        37.435206706224555
+      ],
+      "nearbyDirectionalMatches": 5,
+      "sourcePostmilePoints": [
+        {
+          "attributes": {
+            "Route": 84,
+            "PM": 21.39999962,
+            "Direction": "SB",
+            "AlignCode": "Left"
+          },
+          "geometry": {
+            "x": -122.24544079321528,
+            "y": 37.43378022860862
+          }
+        },
+        {
+          "attributes": {
+            "Route": 84,
+            "PM": 21.5,
+            "Direction": "SB",
+            "AlignCode": "Left"
+          },
+          "geometry": {
+            "x": -122.24397303317765,
+            "y": 37.43508648232249
+          }
+        },
+        {
+          "attributes": {
+            "Route": 84,
+            "PM": 21.60000038,
+            "Direction": "SB",
+            "AlignCode": "Left"
+          },
+          "geometry": {
+            "x": -122.2423087747564,
+            "y": 37.43586267982015
+          }
+        }
+      ],
+      "station": 202,
+      "leg": "A"
+    }
+  ]
+}

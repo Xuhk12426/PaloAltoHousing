@@ -16,7 +16,8 @@ def load_expanded():
     network = read(DATA / 'expanded-network.json')
     settings = read(ROOT / 'simulation/expanded-production.json')
     runs = []
-    for sid in SCENARIOS:
+    optional = ('am-reconciled-100',) if (folder/'am-reconciled-100.json').is_file() else ()
+    for sid in (*SCENARIOS[:-2],*optional,*SCENARIOS[-2:]):
         run = read(folder / f'{sid}.json')
         if (run['id'], run['coordinateOrigin'], run['coordinateScale'], run['edgeFormatVersion']) != (
             sid, network['origin'], network['scale'], 3

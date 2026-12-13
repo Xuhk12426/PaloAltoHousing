@@ -59,7 +59,7 @@ with sync_playwright() as playwright:
             page.wait_for_function("playing")
             page.locator("#play").click()
             if page.evaluate("D.expandedRegionalModel"):
-                assert page.evaluate("""() => roads.length===167669 && D.scenarios.length===8 &&
+                assert page.evaluate("""() => roads.length===167669 && D.scenarios.length>=8 &&
                     new Set(D.scenarios.map(s=>s.captureProbability+':'+s.stride)).size===1""")
                 for period, options in [("am", ["0", "25", "50", "75", "100", "expanded-100"]),
                                         ("pm", ["0", "100"])]:

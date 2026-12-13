@@ -1,0 +1,34 @@
+{
+  "snapshot": "November 2026 dashboard; City files checked December 13, 2026",
+  "includes": {
+    "70 Encina Ave": [10, 10, 10, "24PLN-00095 replaces a surface parking lot; the older 20-unit concept and subsequent subdivision are the same site."],
+    "3225 El Camino Real": [8, 8, 8, "City project replaces a retail building; the active dashboard independently lists eight units."],
+    "640 Waverley Street": [3, 3, 3, "City record identifies one prior residential home; APR records three net."],
+    "4103 Old Trace Road": [16, 16, 16, "City record documents a vacant tract; use the latest 16-unit formal application, not the 15-unit prescreen."],
+    "429 University Ave": [3, 3, 4, "City 14PLN-00222 replaces two commercial structures and describes four units; the newer permit dashboard lists three, used centrally."],
+    "156 CALIFORNIA AVE": [390, 382, 390, "May 18, 2026 staff report (pages 2–3 and presentation Existing Uses) shows grocery and parking replacing no homes. Current formal AB 1893 application has 390 units; earlier 382-unit design is a mutually exclusive alternative."],
+    "3606 El Camino Real": [301, 281, 316, "City 24PLN-00162 and Cycle 2 vesting tentative map document mixed-use demolition. Multiple residential street numbers are listed without a dwelling tally. Use 20 replacement units, testing a 5–40 dwelling planning allowance; it is not a verified count or legal bound."],
+    "3781 El Camino Real": [163, 143, 178, "City 24PLN-00161 and Cycle 1 demolition plans document mixed-use demolition over multiple parcels and street numbers. Use 20 replacement units and a 5–40 dwelling planning allowance. The 169-unit prescreen is superseded by the 183-unit filing."],
+    "3300 EL CAMINO REAL": [194, 0, 194, "Active dashboard housing entry; the separate 21PLN-00028 office application is not housing evidence. Retain the existing high case for a commercial redevelopment site with no confirmed dwelling loss or housing decision."],
+    "3350 West Bayshore": [269, 0, 269, "Active dashboard proposal at identifiable site; retain existing gross-as-net upper estimate because the development record does not establish replacement units."]
+  },
+  "held": {
+    "332 Forest Avenue": "City calls the vacant-site proposal an 82-unit Council prescreen; dashboard status alone does not establish formal approval or application.",
+    "3265 El Camino Real": "Dashboard has 55 permitted units but the located City project file describes three. Do not infer identity or count both without a matching permit.",
+    "824 San Antonio": "Active dashboard and APR entries require project and prior-use reconciliation; retain atlas record.",
+    "2731 Byron St": "Active dashboard shows three gross units without matching prior-unit count.",
+    "3980 El Camino Real / Buena Vista": "Replacement of an occupied mobile-home park with relocation and right-to-return; obtain a compatible occupied dwelling baseline before treating it as net additions.",
+    "1451-1601 California Ave": "Archived 13PLN-00433 decision is not evidence of current activity or remaining units.",
+    "425 Page Mill Rd": "Archived 13PLN-00307 decision lacks corroborated current activity.",
+    "2515 El Camino Real": "Confirmed prior commercial use but old approval lacks current pipeline corroboration.",
+    "3585 El Camino Real": "Older planning decision without corroborated current activity.",
+    "160 Waverley St": "Archived preliminary parcel map without current activity corroboration."
+  },
+  "sources": [
+    "https://www.paloalto.gov/City-Hall/Housing#Dashboard",
+    "https://www.paloalto.gov/Departments/Planning-Development-Services/Current-Planning/Projects/156-California-Avenue",
+    "https://www.paloalto.gov/files/assets/public/v/1/planning-amp-development-services/new-development-projects/156-california/156-california-ave-staff-report.pdf",
+    "https://www.paloalto.gov/files/assets/public/v/1/planning-amp-development-services/new-development-projects/3606-el-camino/vtm-c2_3606ecr_plans.pdf",
+    "https://www.paloalto.gov/files/assets/public/v/1/planning-amp-development-services/new-development-projects/3781-el-camino/c1_3781-el-camino-real_plans.pdf"
+  ]
+}
