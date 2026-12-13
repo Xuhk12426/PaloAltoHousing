@@ -18,7 +18,8 @@ with sync_playwright() as playwright:
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(url)
-            assert page.locator(".mast nav button").all_inner_texts() == ["Housing", "Traffic", "About"]
+            assert page.locator(".mast nav button").all_inner_texts() == ["Overview", "Housing", "Traffic map", "Methods"]
+            page.get_by_role("button", name="Housing", exact=True).click()
             assert page.locator("#project-list button").count() == 54
             assert page.locator("#atlas-area").bounding_box()["height"] > height / 2
             if not page.locator("#project-list").is_visible():
@@ -27,7 +28,7 @@ with sync_playwright() as playwright:
             page.locator("#project-list button").click()
             assert page.locator("#project-detail").is_visible()
             page.screenshot(path=ROOT / f"dist/submission-housing-{edition}-{width}.png")
-            page.get_by_role("button", name="Traffic", exact=True).click()
+            page.get_by_role("button", name="Traffic map", exact=True).click()
             page.wait_for_function("first.impact?.results.length>0 && !first.queued")
             assert page.locator("#mode button").all_inner_texts() == ["Traffic Impact", "Side-by-Side", "Before/After Slider"]
             assert page.locator("#impact-metric").input_value() == "speed"
@@ -71,7 +72,7 @@ with sync_playwright() as playwright:
                     page.locator("#show-vehicles").check()
                     page.wait_for_function("current.trajectory?.some(frame=>frame?.length)")
                     page.locator("#show-vehicles").uncheck()
-            page.get_by_role("button", name="About", exact=True).click()
+            page.get_by_role("button", name="Methods", exact=True).click()
             assert page.get_by_role("heading", name="Housing, work and distance").is_visible()
             assert not errors, errors
             print(edition, width, "passed", flush=True)

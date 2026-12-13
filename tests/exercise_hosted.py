@@ -18,8 +18,9 @@ with sync_playwright() as playwright:
         page.on("request", lambda request: requests.append(request.url))
         start = perf_counter()
         page.goto(os.environ.get("PAH_TEST_URL", "http://127.0.0.1:8876/"))
+        page.locator("nav button[data-view='housing']").click()
         page.wait_for_selector(".project-row")
-        page.wait_for_function("atlas.painted && !atlas.dirty && !atlas.queued")
+        page.wait_for_function("roads.length > 0 && atlas.painted && !atlas.dirty && !atlas.queued")
         housing_ms = round((perf_counter() - start) * 1000)
 
         assert page.title() == "Palo Alto Housing & Traffic Atlas"

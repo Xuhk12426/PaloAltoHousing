@@ -4,6 +4,10 @@ from pathlib import Path
 from expanded_release import load_expanded, expanded_corridors
 ROOT=Path(__file__).resolve().parents[1];DATA=ROOT/'data/processed/matched';OUT=ROOT/'dist/site';WEB=ROOT/'web'
 def read(path):return json.loads(path.read_text())
+def resident_data():
+    processed=ROOT/'data/processed'
+    return {key:read(processed/name) for key,name in (
+        ('resident','resident-insights.json'),('cohorts','resident-cohorts.json')) if (processed/name).exists()}
 def housing_data():
     h=read(ROOT/'data/processed/housing.json')
     with (ROOT/'research/housing_eligibility_audit.tsv').open() as f:
@@ -66,18 +70,22 @@ def main():
         (OUT/'assets/scenarios'/f'{sid}.json.gz').write_bytes(gzip.compress(json.dumps(payload,separators=(',',':')).encode(),compresslevel=6,mtime=0))
         manifest.append({k:v for k,v in s.items() if k not in ('fcd','edgeData','fcdChunks','frameCounts','uniqueCapturedVehicles','discardedPositions')}|{'asset':f'./assets/scenarios/{sid}.json.gz?v={version}','edgeData':None})
     # Compact summaries retain edge measures only in each lazy scenario asset.
-    core={'network':packed_network(network),'housing':housing_data(),
+    road_count=len(network['edges'])
+    network_bytes=json.dumps(packed_network(network),separators=(',',':')).encode()
+    (OUT/'assets/network.json.gz').write_bytes(gzip.compress(network_bytes,compresslevel=6,mtime=0))
+    core={'networkAsset':f'./assets/network.json.gz?v={version}','roadCount':road_count,'housing':housing_data(),
       'context':read(ROOT/'data/processed/context.json'),'commuting':{'groups':c['groups'],'zoneCount':len(c['zones']),'homeCounties':c['homeCounties']},
       'config':config,'sources':read(ROOT/'research/sources.json'),'scenarios':manifest,
-      'visualShare':1,'householdDemand':read(ROOT/'research/household-demand.json'),'corridors':corridors,'expandedRegionalModel':use_expanded}
+      'visualShare':1,'householdDemand':read(ROOT/'research/household-demand.json'),'corridors':corridors,'expandedRegionalModel':use_expanded,**resident_data()}
     page=(WEB/'index.html').read_text().replace('<style>/* STYLES */</style>','<link rel="stylesheet" href="./styles.css">')
     page=page.replace('/* PAYLOAD */',json.dumps(core,separators=(',',':')).replace('<','\\u003c'))
     page=page.replace('<script>/* MAP */</script>','<script defer src="./map.js"></script>')
     page=page.replace('<script>/* APP */</script>','<script defer src="./app.js"></script><script defer src="./method.js"></script>')
-    for asset in ('styles.css','map.js','app.js','method.js'):
+    page=page.replace('<script>/* RESIDENT */</script>','<script defer src="./resident.js"></script>')
+    for asset in ('styles.css','map.js','app.js','method.js','resident.js'):
         page=page.replace(f'./{asset}',f'./{asset}?v={version}')
     (OUT/'index.html').write_text(page)
-    for f in ('styles.css','map.js','app.js','method.js'):shutil.copy2(WEB/f,OUT/f)
+    for f in ('styles.css','map.js','app.js','method.js','resident.js'):shutil.copy2(WEB/f,OUT/f)
     total=sum(p.stat().st_size for p in OUT.rglob('*') if p.is_file())
     print(json.dumps({'scenarios':len(runs),'files':sum(p.is_file() for p in OUT.rglob('*')),'deploymentBytes':total,'deploymentMiB':round(total/1048576,2),'trajectoryChunkFiles':sum(len(s['fcdChunks']) for s in runs)}))
 if __name__=='__main__':main()

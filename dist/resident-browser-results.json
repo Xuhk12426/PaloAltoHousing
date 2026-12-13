@@ -1,0 +1,116 @@
+{
+  "environment": "Cloud Linux; hosted measurements use loopback HTTP; offline file uses disabled network or HTTP interception. Click-to-Traffic-ready includes geometry and scenario loading. Chromium heap is a browser-reported estimate after exercising the flow.",
+  "priorHousingFirstViewMs": [
+    2312,
+    1323,
+    1829
+  ],
+  "freshOverviewChromiumMs": [
+    213,
+    191,
+    192
+  ],
+  "freshOverviewWebKitMs": [
+    877,
+    941,
+    1083
+  ],
+  "checks": [
+    {
+      "engine": "chromium",
+      "edition": "hosted",
+      "size": {
+        "width": 1440,
+        "height": 900
+      },
+      "overviewMs": 448,
+      "trafficMs": 6123,
+      "jsHeap": 286000000,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "edition": "hosted",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "overviewMs": 334,
+      "trafficMs": 5558,
+      "jsHeap": 188000000,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "edition": "hosted",
+      "size": {
+        "width": 844,
+        "height": 390
+      },
+      "overviewMs": 413,
+      "trafficMs": 6147,
+      "jsHeap": 177000000,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "edition": "offline",
+      "size": {
+        "width": 1440,
+        "height": 900
+      },
+      "overviewMs": 3861,
+      "trafficMs": 5946,
+      "jsHeap": 322000000,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "edition": "offline",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "overviewMs": 2097,
+      "trafficMs": 3255,
+      "jsHeap": 304000000,
+      "errors": []
+    },
+    {
+      "engine": "chromium",
+      "edition": "offline",
+      "size": {
+        "width": 844,
+        "height": 390
+      },
+      "overviewMs": 1721,
+      "trafficMs": 3551,
+      "jsHeap": 322000000,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "edition": "hosted",
+      "size": {
+        "width": 1440,
+        "height": 900
+      },
+      "overviewMs": 3062,
+      "trafficMs": 7373,
+      "jsHeap": null,
+      "errors": []
+    },
+    {
+      "engine": "webkit",
+      "edition": "offline",
+      "size": {
+        "width": 1440,
+        "height": 900
+      },
+      "overviewMs": 9630,
+      "trafficMs": 6661,
+      "jsHeap": null,
+      "errors": []
+    }
+  ]
+}

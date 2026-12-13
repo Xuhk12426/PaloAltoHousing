@@ -1,10 +1,10 @@
 **[Open the live website](https://xuhk12426.github.io/PaloAltoHousing/)**
 
-# Palo Alto Housing
+# Palo Alto Housing & Traffic Atlas
 
-An offline development atlas and regional SUMO scenario viewer for an Ethnic Studies assignment.
+A public guide to Palo Alto housing development and its possible effects on Bay Area commutes. The Overview presents directional road measurements, fixed-route travel examples, paired morning trips and trade-offs across housing cases. The Housing and Traffic maps preserve the underlying research and simulation.
 
-`dist/site/index.html` is the hosted multi-file edition. It downloads scenario data only after Traffic Simulation is opened and fetches vehicle positions in five-minute chunks as playback advances. `dist/PaloAltoHousing.html` is a self-contained offline edition that opens directly from a file URL. It keeps the complete research and full-run traffic statistics and retains one tenth of the hosted vehicle sample. The eight hosted scenarios uniformly record 15% of simulated vehicles every five seconds.
+`dist/site/index.html` is the hosted multi-file edition. It defers geometry until a map opens and downloads simulation data only when the Traffic map is opened and fetches vehicle positions in five-minute chunks as playback advances. `dist/PaloAltoHousing.html` is a self-contained offline edition that opens directly from a file URL. It keeps the complete research and full-run traffic statistics and retains one tenth of the hosted vehicle sample. The eight hosted scenarios uniformly record 15% of simulated vehicles every five seconds.
 
 The traffic controls include a persistent **Show vehicles** preference. Turning it off leaves SUMO road congestion colors, playback, statistics, and comparison maps active while skipping trajectory downloads and decoding. The same setting applies to both comparison views and is stored locally by the browser.
 
@@ -14,7 +14,7 @@ The traffic controls include a persistent **Show vehicles** preference. Turning 
 
 The atlas combines Palo Alto’s November 2026 multifamily dashboard, public planning project map, individual applications and approved plans, Annual Progress Reports, the certified Housing Element, and City GIS. The dashboard reports 3,951 active units and 338 construction-complete units. The atlas matches 3,502 active units, or 88.6% of the dashboard total. The broader calendar-year APRs for 2023–2025 record 4,119 proposed homes in applications and 503 units issued occupancy certificates. These are separate milestone counts and use a different scope.
 
-The model uses 2024 California LODES job links, Census block geography, ACS context, OSM roads and Eclipse SUMO. The baseline uses estimated onsite attendance, auto occupancy and peak-period participation. The model locates selected net housing additions at their actual project addresses. It redirects eligible existing commute trips and adds trips for other households. The model is an educational comparison and has no observed detector calibration.
+The model uses 2024 California LODES job links, Census block geography, ACS context, OSM roads and Eclipse SUMO. The baseline uses estimated onsite attendance, auto occupancy and peak-period participation. The model locates selected net housing additions at their actual project addresses. The expanded release redirects selected existing work and non-work trips with fixed regional scheduled demand. The model is an educational comparison and has no observed detector calibration.
 
 ## Source layout
 
@@ -104,4 +104,4 @@ Traffic offers Traffic Impact, Side-by-Side and Before/After Slider views. Selec
 
 Reproduce the estimates with `python3 tools/household_demand.py` and run their accounting checks with `python3 tests/test_household_demand.py`. See [methodology](research/methodology.md) for source definitions and uncertainty.
 
-The classroom edition opens directly to the housing map. Use **Find a project** to search or apply additional filters. Traffic opens to speed change in mph with vehicle markers off for new visitors. **Advanced Options** holds extra display and scenario settings, **Details** holds numerical comparisons, and **About** contains sources, methods and the offline download. The focused Chromium check is `tests/verify_submission.py` and accepts the hosted URL through `PAH_TEST_URL`.
+The website opens to the Overview. Its resident comparisons and limitations are documented in [analysis methods](research/resident-analysis.md). Select **Housing** to open the atlas. Use **Find a project** to search or apply additional filters. Traffic opens to speed change in mph with vehicle markers off for new visitors. **Advanced Options** holds extra display and scenario settings, **Details** holds numerical comparisons, and **Methods** contains sources, methods and the offline download. The focused Chromium check is `tests/verify_submission.py` and accepts the hosted URL through `PAH_TEST_URL`.

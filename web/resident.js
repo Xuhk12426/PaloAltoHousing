@@ -1,0 +1,295 @@
+'use strict';
+
+{
+  const insights = D.resident;
+  if (insights) {
+    const routeOptions = insights.routes.filter(route => {
+      return ['am', 'pm'].some(period => {
+        const start = route.scenarios[period+'-0'];
+        const end = route.scenarios[period+'-100'];
+        return start?.minutes != null && end?.minutes != null;
+      });
+    });
+    const round = (value, digits=0) => Number(value.toFixed(digits));
+    const signed = (value, digits=1) => {
+      const rounded = round(value,digits);
+      return (rounded>0?'+':rounded<0?'−':'')+fmt(Math.abs(rounded),digits);
+    };
+    const percent = (before, after) => before ? (after-before)/before*100 : null;
+    const change = (before, after, unit='', decimals=1) => before==null || after==null ? '—' :
+      signed(after-before,decimals)+unit+(before ? ' ('+signed(percent(before,after),2)+'%)':'');
+    const show = (value, decimals=1) => value==null ? '—' : fmt(value,decimals);
+    const runs = Object.fromEntries(insights.runs.map(run=>[run.id,run]));
+    const names = {
+      'am-0':'Existing housing','pm-0':'Existing housing','am-25':'25% verified',
+      'am-50':'50% verified','am-75':'75% verified','am-100':'100% verified',
+      'am-expanded-100':'Expanded pipeline · high estimate','pm-100':'100% verified'
+    };
+    const highlights = [['US 101 · Palo Alto','Northbound'],['SR 237 · Sunnyvale','Eastbound'],['CA 85 · Sunnyvale','Northbound']].map(
+      ([corridor,direction])=>insights.screenlines.find(probe=>probe.corridor===corridor&&probe.direction===direction)
+    );
+    const rows = (caption, headers, values) => '<div class="resident-grid-scroll" role="region" tabindex="0" aria-label="'+safe(caption)+'"><table><caption class="visually-hidden">'+safe(caption)+'</caption><thead><tr>'+
+      headers.map(header=>'<th scope="col">'+header+'</th>').join('')+'</tr></thead><tbody>'+
+      values.map(row=>'<tr><th scope="row">'+row[0]+'</th>'+row.slice(1).map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+
+      '</tbody></table></div>';
+
+    const period = $('drive-period');
+    const scenario = $('drive-scenario');
+    const origin = $('drive-origin');
+    const destination = $('drive-destination');
+    const runId = () => scenario.value;
+    const baselineId = () => period.value+'-0';
+    const selectedRoute = () => routeOptions.find(route=>route.id===destination.value);
+    const compare = (data) => [data[baselineId()],data[runId()]];
+    let annualChange = null;
+    let corridorChart = 0;
+
+    function drawPreview(canvas, route) {
+      const width = canvas.clientWidth, height = canvas.clientHeight;
+      if (!width || !height) return;
+      const dpr = Math.min(devicePixelRatio||1,2);
+      canvas.width=width*dpr; canvas.height=height*dpr;
+      const ctx=canvas.getContext('2d');
+      ctx.scale(dpr,dpr);
+      const bounds = route ? route.points.reduce((box,[x,y])=>[
+        Math.min(box[0],x),Math.min(box[1],y),Math.max(box[2],x),Math.max(box[3],y)
+      ],[Infinity,Infinity,-Infinity,-Infinity]) : [-122.234,37.304,-121.876,37.534];
+      const [left,bottom,right,top] = bounds;
+      const scale = Math.min((width-36)/Math.max((right-left)*.795,.02),(height-(route?82:22))/Math.max(top-bottom,.025));
+      const project = (x,y) => [width/2+(x-(left+right)/2)*scale*.795,height/2-(y-(bottom+top)/2)*scale-(route?14:0)];
+      function path(points) {
+        points.forEach(([x,y],index)=>ctx[index?'lineTo':'moveTo'](...project(x,y)));
+      }
+      ctx.fillStyle='#e9eeea';
+      ctx.fillRect(0,0,width,height);
+      ctx.fillStyle='#cce1e4';
+      for (const polygon of D.context.water) {
+        ctx.beginPath();
+        for (const ring of polygon) {path(ring);ctx.closePath()}
+        ctx.fill('evenodd');
+      }
+      ctx.lineWidth=route?4:2.7;
+      ctx.lineJoin='round';ctx.lineCap='round';
+      ctx.strokeStyle=route?'#167365':'#5e8c83';
+      for (const line of route?[route]:insights.routes) {ctx.beginPath();path(line.points);ctx.stroke()}
+      function place(name,x,y,color) {
+        const [px,py]=project(x,y);
+        if (px<4||px>width-4||py<13||py>height-12) return;
+        ctx.beginPath();ctx.arc(px,py,route?4:3,0,Math.PI*2);
+        ctx.fillStyle=color;ctx.fill();
+        ctx.font='700 11px system-ui';
+        ctx.textAlign=px>width*.67?'right':'left';
+        const offset=px>width*.67?-6:6;
+        ctx.strokeStyle='#e9eeea';ctx.lineWidth=3.5;ctx.strokeText(name,px+offset,py-5);
+        ctx.fillText(name,px+offset,py-5);
+      }
+      if (route) {
+        place('Start',...route.points[0],'#145954');
+        place('End',...route.points.at(-1),'#145954');
+      } else {
+        for (const [name,x,y] of [
+          ['Redwood City',-122.215,37.492],['Palo Alto',-122.151,37.435],['Sunnyvale',-122.04,37.386],
+          ['Fremont',-121.948,37.524],['Milpitas',-121.92,37.427],['San José',-121.908,37.333]
+        ]) place(name,x,y,name==='Palo Alto'?'#185c51':'#3d5e64');
+        for(const item of highlights){
+          const [x,y]=project(...item.near);
+          ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);
+          ctx.fillStyle=item.values['am-100'].mph>item.values['am-0'].mph?'#16715d':'#a4432b';
+          ctx.strokeStyle='#f8f9f5';ctx.lineWidth=2;ctx.fill();ctx.stroke();
+        }
+      }
+    }
+
+    function renderHeadline() {
+      const am = [runs['am-0'].metrics,runs['am-100'].metrics];
+      const pm = [runs['pm-0'].metrics,runs['pm-100'].metrics];
+      const morning = percent(am[0].vht,am[1].vht);
+      const evening = percent(pm[0].vht,pm[1].vht);
+      $('resident-finding').innerHTML='<strong>Mixed results for '+fmt(runs['am-100'].allocation.units)+' net new homes.</strong> Across the modeled region, drivers collectively spent '+fmt(Math.abs(morning),2)+'% '+(morning>=0?'more':'less')+' time on the road in the morning and '+fmt(Math.abs(evening),2)+'% '+(evening>=0?'more':'less')+' in the evening. Effects vary by road and direction.';
+      $('resident-snapshot').innerHTML=highlights.map(item=>{
+        const value=item.values['am-100'].mph-item.values['am-0'].mph;
+        return '<div><strong class="'+(value>0?'better':value<0?'worse':'unchanged')+'">'+signed(value,2)+' mph</strong><span>'+safe(item.corridor)+'<br>'+safe(item.direction)+'</span></div>';
+      }).join('');
+      drawPreview($('resident-region'));
+    }
+
+    function setOrigin() {
+      const available = routeOptions.filter(route=>route.from===origin.value);
+      const previous = destination.value;
+      destination.replaceChildren(...available.map(route=>new Option(route.to+' via '+route.road,route.id)));
+      if (available.some(route=>route.id===previous)) destination.value=previous;
+    }
+
+    function setPeriod() {
+      const list = insights.runs.filter(run=>run.id.startsWith(period.value+'-')&&!run.id.endsWith('-0'));
+      const previous = scenario.value;
+      scenario.replaceChildren(...list.map(run=>new Option(fmt(run.allocation.units)+' homes · '+names[run.id],run.id)));
+      scenario.value = list.some(run=>run.id===previous)?previous:period.value+'-100';
+    }
+
+    function updateAnnual() {
+      const output=$('drive-annual');
+      if (annualChange===null) {output.textContent='Annual estimate unavailable';return}
+      const days=Math.min(14,Math.max(0,Math.floor(Number($('drive-days').value))));
+      const weeks=Math.min(52,Math.max(0,Math.floor(Number($('drive-weeks').value))));
+      const hours=round(Math.abs(annualChange)*days*weeks/60,1);
+      output.textContent=hours ? fmt(hours,1)+' hours '+(annualChange<0?'less':'more')+' per year' : '0 hours per year at this pace';
+    }
+
+    function binName(index) {
+      const start = (period.value==='am'?390:930)+index*15;
+      const clock = minutes=>Math.floor(minutes/60)%12+':'+String(minutes%60).padStart(2,'0');
+      return clock(start)+'–'+clock(start+15)+(period.value==='am'?' AM':' PM');
+    }
+
+    function renderDrive() {
+      const route = selectedRoute();
+      if (!route) return;
+      const [a,b]=compare(route.scenarios);
+      const complete = a.minutes!==null && b.minutes!==null;
+      const unusual = complete && Math.min(a.mph,b.mph)<5;
+      annualChange=complete&&!unusual?round(b.minutes-a.minutes,2):null;
+      const result=$('drive-readout');
+      const title='<h3>'+safe(route.road)+' · '+fmt(route.miles,2)+' miles of modeled roadway</h3>';
+      const note=complete ? '<div class="time-pair"><span>Existing housing<strong>'+fmt(a.minutes,2)+' min</strong></span><span>Selected housing case<strong>'+fmt(b.minutes,2)+' min</strong></span></div>' : '';
+      if (!complete) {
+        result.innerHTML=title+'<p class="resident-delta unchanged">Too little route data</p><p class="resident-small">At least one segment lacks enough measured traffic in this comparison. The corridor table can still show counts at specific points.</p>';
+      } else if (unusual) {
+        result.innerHTML=title+'<p class="resident-delta unchanged">Severe modeled slowdown</p>'+note+'<p class="resident-small">The implied route speed falls below 5 mph in at least one case. The simulated data is shown above. The yearly calculator is paused because this estimate is especially sensitive to very slow segments.</p>';
+      } else {
+        const delta=annualChange;
+        const wording = delta ? fmt(Math.abs(delta),2)+' min '+(delta < 0?'faster':'slower') : 'No change at this precision';
+        const pct = delta ? ' ('+signed(percent(a.minutes,b.minutes),2)+'%)' : '';
+        let practical = 'Estimate sums segment travel times from the peak’s average modeled speeds.';
+        if (delta && period.value==='pm') practical+=' With the same departure, you would reach the modeled endpoint about '+fmt(Math.abs(delta),2)+' minutes '+(delta<0?'earlier.':'later.');
+        result.innerHTML=title+'<p class="resident-delta '+(delta<0?'better':delta>0?'worse':'unchanged')+'">'+wording+pct+'</p>'+note+'<p class="resident-small">'+practical+'</p>';
+      }
+      $('drive-bins').innerHTML='<p class="resident-small">Each row uses its own speed measurements and the same route. A dash means a segment lacks usable measurements.</p>'+
+        rows('Fixed-route times by interval',['Departure-period speeds','Existing housing','Selected housing case','Difference'],
+          a.bins.map((minutes,i)=>[binName(i),show(minutes,2),show(b.bins[i],2),change(minutes,b.bins[i],' min',2)]));
+      $('drive-on-map').onclick=()=>openTraffic(a.probe,route.points[Math.floor(route.points.length/2)]);
+      updateAnnual();
+      drawPreview($('resident-drive'),route);
+    }
+
+    async function openTraffic(edge, near) {
+      $('period').value=period.value;
+      $('expanded-scenarios').checked=runId().includes('expanded');
+      scenarioOptions();
+      $('scenario').value=runId();
+      await switchView('traffic');
+      if (!current || current.id!==runId() || !roads.length) return;
+      const road=roads[edge];
+      first.focus(road?[road.anchorX,road.anchorY]:near,.045);
+      selectRoad(edge);
+    }
+
+    function renderCorridors() {
+      const section=$('resident-corridors');
+      const sheet=insights.screenlines;
+      section.innerHTML='<p class="resident-comparison">Showing '+(period.value==='am'?'morning':'evening')+' · '+safe(names[runId()])+'</p>'+
+        rows('Directional road counts and speeds',['Road and direction','Vehicles crossing','Speed (mph)','Slow minutes'],sheet.map((item,index)=>{
+          const [a,b]=compare(item.values);
+          const count=fmt(a.count)+' → '+fmt(b.count)+'<small>'+change(a.count,b.count,'',0)+'</small>';
+          const speed=show(a.mph,2)+' → '+show(b.mph,2)+'<small>'+change(a.mph,b.mph,' mph',2)+'</small>';
+          const slow=fmt(a.slowBins*15)+' → '+fmt(b.slowBins*15)+'<small>'+a.observedBins+'/8 and '+b.observedBins+'/8 intervals measured</small>';
+          return ['<button class="resident-corridor-select" data-probe="'+index+'" title="Inspect this road on the Traffic map">'+safe(item.corridor)+'</button><small>'+safe(item.direction)+'</small>',count,speed,slow];
+        }))+
+        '<details class="resident-detail" id="corridor-hourly"><summary>Compare speeds and counts over time</summary><div class="corridor-series"><label>Direction and count location<select id="resident-probe"></select></label><div id="resident-probe-chart"></div></div></details>';
+      for (const button of section.querySelectorAll('[data-probe]')) button.onclick=()=>{
+        const probe=sheet[Number(button.dataset.probe)];
+        openTraffic(probe.edge,probe.near);
+      };
+      const select=$('resident-probe');
+      select.replaceChildren(...sheet.map((item,i)=>new Option(item.corridor+' · '+item.direction,i)));
+      select.value=String(corridorChart);
+      select.onchange=()=>{corridorChart=Number(select.value);renderCorridorChart()};
+      renderCorridorChart();
+    }
+
+    function renderCorridorChart() {
+      const [a,b]=compare(insights.screenlines[corridorChart].values);
+      const max=Math.max(1,...a.counts,...b.counts);
+      const bar=(value,kind)=>'<span class="series-bar '+kind+'"><span style="width:'+value/max*100+'%"></span><b>'+fmt(value)+'</b></span>';
+      $('resident-probe-chart').innerHTML='<p class="resident-small">Vehicle crossings in each 15-minute interval. Both cases share a '+fmt(max)+'-vehicle scale. Segment time uses length and speed in the same interval.</p>'+
+        rows('Directional crossings by interval',['Interval','Existing housing','Selected housing case','Edge time (min)'],a.counts.map((count,i)=>[
+          binName(i),bar(count,'before'),bar(b.counts[i],'after'),show(a.bins[i],2)+' → '+show(b.bins[i],2)
+        ]));
+    }
+
+    function renderAreas() {
+      const ranked = [...(insights.areas[runId()]||[])].sort((a,b)=>(b.after-b.before)-(a.after-a.before));
+      const fastest=ranked[0], slowest=ranked.at(-1);
+      const summary = fastest&&slowest ? '<p>Among the sampled local roads, '+safe(fastest.name)+' had the highest change in average speed ('+signed(fastest.after-fastest.before,2)+' mph). '+safe(slowest.name)+' had the lowest ('+signed(slowest.after-slowest.before,2)+' mph).</p>' : '';
+      $('resident-areas').innerHTML=summary+'<p class="resident-small">These samples cover measured surface-street segments within 2 km of each place marker. Both cases use baseline traffic exposure as weights on the same roads. The measured roads cover a portion of each city.</p>'+
+        rows('Local sample speed comparisons',['Local road sample','Existing mph','Selected mph','Difference','Comparable edges'],
+          ranked.map(item=>[safe(item.name),fmt(item.before,2),fmt(item.after,2),change(item.before,item.after,' mph',2),
+            fmt(item.edges)+' / '+fmt(item.baselineEdges)]));
+    }
+
+    function renderScenarios() {
+      const base=runs[baselineId()].metrics;
+      const cases=insights.runs.filter(run=>run.id.startsWith(period.value+'-'));
+      const summary=period.value==='am' ? '<p class="resident-lede">In the morning model, the 25% case used '+fmt(base.vht-runs['am-25'].metrics.vht,1)+' fewer vehicle-hours and the full verified case used '+fmt(runs['am-100'].metrics.vht-base.vht,1)+' more. The model shows no consistent drop in time spent driving as more homes open.</p>' : '';
+      $('resident-scenarios').innerHTML=summary+rows('Region totals by housing case',['Housing case','Scheduled trips','Miles driven','Hours driven','Trips still incomplete'],
+        cases.map(({id,allocation,metrics:m})=>[
+          (id===runId()?'<span class="current-case">Selected</span> ':'')+safe(names[id])+'<small>'+fmt(allocation.units)+' net homes · '+fmt(allocation.changes.existingWorkersRelocated||0)+' work trips redirected</small>',
+          fmt(m.scheduled),fmt(m.vmt,1)+'<small>'+change(base.vmt,m.vmt,' mi',1)+'</small>',
+          fmt(m.vht,1)+'<small>'+change(base.vht,m.vht,' hr',1)+'</small>',
+          fmt(m.unfinished+m.neverInserted)+'<small>'+fmt(m.unfinished)+' in network · '+fmt(m.neverInserted)+' never entered</small>'
+        ]))+'<p class="resident-small">Miles and hours count vehicle movement during the measured period, including partial journeys. Incomplete totals use the end of the run. Cases where more vehicles stay queued or fail to finish can look better on some averages, so the table shows those trips explicitly.</p>';
+    }
+
+    function renderCohorts() {
+      const matched=D.cohorts?.groups;
+      if (!matched?.length) return;
+      $('resident-cohorts').innerHTML='<details class="resident-detail" open><summary>Who gains or loses time on the morning commute?</summary><p class="resident-small">This paired comparison follows the same scheduled work trips in the morning baseline and 100% verified case. It counts time from scheduled departure through arrival, including insertion delay. Trips missing an arrival or teleporting in either run stay outside the time comparison.</p>'+
+        '<div class="cohort-controls"><label>Modeled work trips<select id="cohort-group"></select></label><label>Time difference that matters to you<select id="cohort-threshold"><option value="1">At least 1 minute</option><option value="3" selected>At least 3 minutes</option><option value="5">At least 5 minutes</option></select></label></div><div id="cohort-readout" aria-live="polite"></div></details>';
+      const group=$('cohort-group'), threshold=$('cohort-threshold');
+      group.replaceChildren(...matched.map((item,i)=>new Option(item.name,i)));
+      const update=()=>{
+        const item=matched[Number(group.value)];
+        const {faster,slower}=item.thresholds[threshold.value];
+        const within=item.matched-faster-slower;
+        const share=n=>n/item.matched*100;
+        const legend=(name,n,css)=>'<span class="'+css+'"><strong>'+fmt(n)+' ('+fmt(share(n),1)+'%)</strong> '+name+'</span>';
+        $('cohort-readout').innerHTML='<p class="cohort-time"><strong>'+fmt(item.baselineMinutes,2)+' → '+fmt(item.futureMinutes,2)+' min</strong> average '+change(item.baselineMinutes,item.futureMinutes,' min',2)+' · median '+signed(item.medianChange,2)+' min</p>'+
+          '<div class="cohort-bar" aria-hidden="true"><span class="faster-fill" style="width:'+share(faster)+'%"></span><span style="width:'+share(within)+'%"></span><span class="slower-fill" style="width:'+share(slower)+'%"></span></div>'+
+          '<div class="cohort-legend">'+legend('faster',faster,'better')+legend('within the threshold',within,'unchanged')+legend('slower',slower,'worse')+'</div>'+
+          '<p class="resident-small">'+fmt(item.matched)+' of '+fmt(item.scheduled)+' scheduled trips entered this paired comparison. '+fmt(item.baselineCompleted)+' finished in the baseline and '+fmt(item.futureCompleted)+' in the housing case. Results describe trips the model could pair. The selected time threshold reflects personal relevance.</p>';
+      };
+      group.onchange=threshold.onchange=update;
+      update();
+    }
+
+    function renderAffordability() {
+      const totals=dashboard.activeAffordability;
+      const rent=D.context.acs.B25064.B25064001;
+      $('resident-affordability').innerHTML='<p class="resident-lede">Palo Alto’s '+safe(dashboard.cards.asOf)+' dashboard lists '+fmt(totals.veryLow)+' very-low-income, '+fmt(totals.low)+' low-income and '+fmt(totals.moderate)+' moderate-income units in the active multifamily pipeline, alongside '+fmt(totals.aboveModerate)+' above-moderate units. The dashboard counts gross units. The traffic cases use net additions.</p>'+
+        '<p class="resident-small">The 2020–2024 American Community Survey estimates a median gross rent of $'+fmt(rent)+' a month among Palo Alto households paying cash rent. At 30% of gross income, that rent would require about $'+fmt(rent*40)+' a year. This is a citywide benchmark. '+link(sourceByKey.acs.url,'Census housing costs')+'</p>'+
+        '<p class="resident-small">Income eligibility depends on each project’s requirements and household size. The traffic model does not identify individual essential workers or predict which households qualify, move or find a home.</p><button data-view="housing">Check income restrictions by project</button> '+link(sourceByKey.dashboard.url,'City housing dashboard');
+    }
+
+    function renderComparison() {
+      renderDrive();
+      renderCorridors();
+      renderAreas();
+      renderScenarios();
+    }
+
+    origin.replaceChildren(...[...new Set(routeOptions.map(route=>route.from))].sort().map(name=>new Option(name)));
+    origin.value='Cupertino';
+    setOrigin();
+    setPeriod();
+    origin.onchange=()=>{setOrigin();renderDrive()};
+    destination.onchange=renderDrive;
+    period.onchange=()=>{setPeriod();renderComparison()};
+    scenario.onchange=renderComparison;
+    $('drive-days').oninput=$('drive-weeks').oninput=updateAnnual;
+    new ResizeObserver(()=>{drawPreview($('resident-region'));drawPreview($('resident-drive'),selectedRoute())}).observe($('overview'));
+    renderHeadline();
+    renderComparison();
+    renderCohorts();
+    renderAffordability();
+  }
+}

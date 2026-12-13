@@ -8,13 +8,18 @@ page=(SITE/'index.html').read_text()
 assert 'src="./map.js?v=' in page
 assert 'src="./app.js?v=' in page
 assert 'src="./method.js?v=' in page
+assert 'src="./resident.js?v=' in page
 assert 'href="./styles.css?v=' in page
 assert '/* MAP */' not in page and '/* APP */' not in page
 assert '<script defer' in page
 assert 'let offset=0;' in (ROOT/'web/app.js').read_text()
-for name in ('map.js','app.js','method.js','styles.css'):
+for name in ('map.js','app.js','method.js','resident.js','styles.css'):
     assert (SITE/name).is_file() and (SITE/name).stat().st_size>100
-manifest={'scenarios':json.loads(page.split('id="payload"',1)[1].split('>',1)[1].split('</script>',1)[0])['scenarios']}
+manifest=json.loads(page.split('id="payload"',1)[1].split('>',1)[1].split('</script>',1)[0])
+assert 'network' not in manifest and 'resident' in manifest and 'cohorts' in manifest
+assert manifest['networkAsset'].startswith('./assets/network.json.gz')
+with gzip.open(SITE/'assets/network.json.gz','rt') as source:
+    assert 'packedEdges' in json.load(source)
 assert len(manifest['scenarios'])==8
 for scenario in manifest['scenarios']:
     sid=scenario['id'];summary=SITE/f'assets/scenarios/{sid}.json.gz'

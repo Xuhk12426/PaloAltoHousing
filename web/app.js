@@ -12,16 +12,10 @@ const house=D.housing, projects=house.projects, potential=house.potentialSites||
 const sourceByKey=Object.fromEntries(D.sources.map(s=>[s.key,s]));
 const count=(list,k)=>list.reduce((sum,item)=>sum+(item[k]||0),0);
 const annualTotals=Object.fromEntries(['applications','entitled','permitted','completed'].map(k=>[k,count(house.annual,k)]));
-const roads=geometry(D.network);
-const roadIndex=buildRoadIndex(roads);
-const expandedBounds=D.expandedRegionalModel?roads.reduce((bounds,road)=>{
-  bounds.west=Math.min(bounds.west,road.minX);bounds.east=Math.max(bounds.east,road.maxX);
-  bounds.south=Math.min(bounds.south,road.minY);bounds.north=Math.max(bounds.north,road.maxY);
-  return bounds;
-},{west:Infinity,east:-Infinity,south:Infinity,north:-Infinity}):undefined;
-const mapOptions={roads,roadIndex,maxSpan:D.expandedRegionalModel?1.05:.64,bounds:expandedBounds,water:D.context.water,places:D.context.places,boundary:house.boundary};
+let roads=[], roadsReady;
+const mapOptions={roads,roadIndex:buildRoadIndex(roads),maxSpan:D.expandedRegionalModel?1.05:.64,water:D.context.water,places:D.context.places,boundary:house.boundary};
 const atlas=new AtlasMap($('atlas-map'),{...mapOptions,view:housingView,onPick:p=>p.status==='potential'?selectPotential(p):selectProject(p,true)});
-let selected=null,view='housing';
+let selected=null,view='overview';
 
 $('housing-stats').textContent=fmt(projects.length)+' developments · '+fmt(count(projects,'gross'))+' gross homes';
 $('potential-sites').disabled=!potential.length;
@@ -125,6 +119,27 @@ function sync(from,to,v){
 }
 const first=new AtlasMap($('first-map'),{...mapOptions,view:regionView,onView:v=>sync(first,second,v),onPick:p=>selectTrafficSite(p),onRoad:selectRoad});
 second=new AtlasMap($('second-map'),{...mapOptions,view:regionView,onView:v=>sync(second,first,v),onPick:p=>selectTrafficSite(p),onRoad:selectRoad});
+
+function ensureRoads(){
+  roadsReady??=(async()=>{
+    if(!D.network){
+      const response=await fetch(D.networkAsset);
+      if(!response.ok)throw new Error('Map geometry unavailable');
+      const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
+      D.network=await new Response(stream).json();
+    }
+    roads=geometry(D.network);
+    const roadIndex=buildRoadIndex(roads);
+    const bounds=roads.reduce((box,road)=>({west:Math.min(box.west,road.minX),east:Math.max(box.east,road.maxX),south:Math.min(box.south,road.minY),north:Math.max(box.north,road.maxY)}),
+      {west:Infinity,east:-Infinity,south:Infinity,north:-Infinity});
+    for(const map of [atlas,first,second]){
+      map.roads=roads;map.roadIndex=roadIndex;
+      if(D.expandedRegionalModel)map.bounds=bounds;
+      map.invalidate();
+    }
+  })().catch(error=>{roadsReady=undefined;throw error});
+  return roadsReady;
+}
 
 async function unpack(source){
   const encoded=Uint8Array.from(atob(source),c=>c.charCodeAt(0));
@@ -501,16 +516,26 @@ function renderMetrics(){
 async function switchView(name){
   if(view!==name&&playing)togglePlay(false);
   view=name;
-  for(const lid of ['housing','traffic','method'])$(lid).hidden=lid!==name;
+  for(const lid of ['overview','housing','traffic','method'])$(lid).hidden=lid!==name;
   for(const b of document.querySelectorAll('.mast button')){
     if(b.dataset.view===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   }
-  if(name==='traffic'){
-    first.resize();second.resize();
-    if(!current)await setScenario();else updateTrafficMaps();
+  window.scrollTo(0,0);
+  if(name==='traffic'||name==='housing'){
+    try{await ensureRoads()}
+    catch{
+      $('geometry-status').hidden=false;
+      if(name==='traffic')trafficStatus('The map could not load. Return to the Overview or select Traffic map to try again.');
+      return;
+    }
+    $('geometry-status').hidden=true;
+    if(view!==name)return;
+    if(name==='housing')atlas.resize();
+    else{
+      first.resize();second.resize();
+      if(!current||current.id!==$('scenario').value)await setScenario();else updateTrafficMaps();
+    }
   }
-  if(name==='housing')atlas.resize();
-  if(name==='method')window.scrollTo(0,0);
 }
 const toolbarMenus=document.querySelectorAll('.toolbar-menu');
 document.addEventListener('click',event=>{

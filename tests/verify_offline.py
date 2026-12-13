@@ -29,6 +29,7 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
         page.on('request',lambda request:network.append(request.url) if request.url.startswith(('http:','https:')) else None)
         start=perf_counter()
         page.goto(artifact.as_uri())
+        page.locator("nav button[data-view='housing']").click()
         page.wait_for_selector('.project-row')
         assert page.title()=='Palo Alto Housing & Traffic Atlas'
         assert page.locator('.identity strong').inner_text()=='Palo Alto Housing & Traffic Atlas'
@@ -36,7 +37,7 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
         assert page.locator('.brand-mark').count()==0 and page.locator('.course').count()==0
         assert page.locator('#mode button').all_inner_texts()==['Traffic Impact','Side-by-Side','Before/After Slider']
         assert page.locator('#mode button[aria-pressed="true"]').get_attribute('data-mode')=='diff'
-        page.wait_for_function("atlas.painted && !atlas.dirty && !atlas.queued")
+        page.wait_for_function("roads.length > 0 && atlas.painted && !atlas.dirty && !atlas.queued")
         initial_ms=round((perf_counter()-start)*1000)
         assert page.locator('.project-row').count()>=40
         assert page.locator('#housing').is_visible()
@@ -240,7 +241,7 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
         assert page.locator('#methods').get_by_text('Audit all 54 mapped housing projects').count()==1
         if not housing_only:
             page.reload()
-            page.wait_for_selector('.project-row')
+            page.wait_for_selector('#resident-finding')
             assert page.locator('#show-vehicles').is_checked(), 'vehicle visibility preference should survive a file:// reload'
         assert not errors,errors
         assert not network,network

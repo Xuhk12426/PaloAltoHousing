@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import struct
 from expanded_release import load_expanded, expanded_corridors
+from build_hosted import resident_data
 
 ROOT=Path(__file__).resolve().parents[1]
 WEB=ROOT/'web'
@@ -107,13 +108,14 @@ def main():
         corridors=expanded_corridors()
         c=read(DATA/'commutes-expanded.json')
     payload={
+        'roadCount':len(network['edges']),**resident_data(),
         'network':pack_network(network),'housing':housing_data(),
         'context':read(DATA/'context.json'),'commuting':{'groups':c['groups'],'zoneCount':len(c['zones']),'homeCounties':c['homeCounties']},
         'config':config,'sources':read(ROOT/'research/sources.json'),
         'scenarios':scenarios,'householdDemand':read(ROOT/'research/household-demand.json'),'corridors':corridors,'expandedRegionalModel':use_expanded,
     }
     page=(WEB/'index.html').read_text()
-    for label,file in [('STYLES','styles.css'),('MAP','map.js'),('APP','app.js')]:
+    for label,file in [('STYLES','styles.css'),('MAP','map.js'),('APP','app.js'),('RESIDENT','resident.js')]:
         asset=(WEB/file).read_text()
         if label=='APP':asset+='\n'+(WEB/'method.js').read_text()
         page=page.replace(f'/* {label} */',asset)

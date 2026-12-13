@@ -10,13 +10,70 @@
 <header class="mast">
   <div class="identity"><div><strong>Palo Alto Housing &amp; Traffic Atlas</strong><small>Housing development · Regional traffic analysis</small></div></div>
   <nav aria-label="Main navigation">
-    <button data-view="housing" aria-current="page">Housing</button>
-    <button data-view="traffic">Traffic</button>
-    <button data-view="method">About</button>
+    <button data-view="overview" aria-current="page">Overview</button>
+    <button data-view="housing">Housing</button>
+    <button data-view="traffic">Traffic map</button>
+    <button data-view="method">Methods</button>
   </nav>
 </header>
-<main>
-<section id="housing" class="view" aria-label="Housing atlas">
+<main id="main">
+<p id="geometry-status" class="geometry-status" role="status" hidden>The road map is temporarily unavailable. Select Housing or Traffic map to retry.</p>
+<section id="overview" class="view resident" aria-label="Housing and commute findings">
+  <div class="resident-wrap">
+    <section class="resident-hero" aria-labelledby="resident-title">
+      <div class="resident-intro">
+        <p class="resident-kicker">Palo Alto and the South Bay</p>
+        <h1 id="resident-title">What could new housing mean for your commute?</h1>
+        <p id="resident-finding" class="resident-finding"></p>
+        <div class="resident-actions"><a class="resident-primary" href="#commute">Compare a drive <span aria-hidden="true">↓</span></a><button data-view="housing">Find housing projects</button></div>
+        <p class="resident-note">Educational traffic model. Housing cases move existing households within the region. The results use one simulated run per case.</p>
+        <nav class="resident-jump" aria-label="Overview sections"><a href="#corridor-comparison">Roads and neighborhoods</a><a href="#housing-tradeoffs">Housing scenarios</a></nav>
+      </div>
+      <div class="resident-figure">
+        <div class="resident-figure-head"><span>Morning speed changes</span><span>Full verified housing</span></div>
+        <canvas id="resident-region" aria-hidden="true"></canvas>
+        <div id="resident-snapshot"></div>
+      </div>
+    </section>
+    <section class="resident-section" id="commute" aria-labelledby="commute-title">
+      <p class="resident-kicker">Your drive</p>
+      <h2 id="commute-title">Compare a road stretch</h2>
+      <p class="resident-lede">Choose two modeled access points and a housing case. Estimated times use simulated speeds along a fixed route. Local approaches, parking and your exact departure are outside the estimate.</p>
+      <div class="resident-controls">
+        <label for="drive-origin">Start near<select id="drive-origin"></select></label>
+        <label for="drive-destination">End near<select id="drive-destination"></select></label>
+        <label for="drive-period">Time of day<select id="drive-period"><option value="am">Morning · 6:30–8:30 AM</option><option value="pm">Evening · 3:30–5:30 PM</option></select></label>
+        <label for="drive-scenario">Homes completed<select id="drive-scenario"></select></label>
+      </div>
+      <div class="drive-result">
+        <div id="drive-readout" aria-live="polite"></div>
+        <div class="drive-map"><canvas id="resident-drive" aria-hidden="true"></canvas><button id="drive-on-map">Inspect in traffic map ↗</button></div>
+      </div>
+      <div class="annualizer">
+        <div><h3>What would that add up to?</h3><p>Count how often you drive this one-way leg. The estimate repeats the modeled difference for every trip.</p></div>
+        <label for="drive-days">Trips per week<input id="drive-days" type="number" min="0" max="14" step="1" value="5"></label>
+        <label for="drive-weeks">Weeks per year<input id="drive-weeks" type="number" min="0" max="52" step="1" value="46"></label>
+        <output id="drive-annual" for="drive-days drive-weeks"></output>
+      </div>
+      <details class="resident-detail" id="drive-detail"><summary>See traffic by 15-minute interval</summary><div id="drive-bins"></div></details>
+    </section>
+    <section class="resident-section" id="corridor-comparison" aria-labelledby="corridor-title">
+      <p class="resident-kicker">Roads near you</p><h2 id="corridor-title">Where traffic changes</h2>
+      <p class="resident-lede">Compare both directions on the same road. Counts come from one fixed edge per direction. The slow-minute measure totals measured 15-minute intervals below 60% of that edge’s modeled limit.</p>
+      <div id="resident-corridors"></div>
+      <details class="resident-detail" id="area-detail"><summary>Compare local roads around nearby cities</summary><div id="resident-areas"></div></details>
+    </section>
+    <section class="resident-section" id="housing-tradeoffs" aria-labelledby="tradeoff-title">
+      <p class="resident-kicker">The trade-offs</p><h2 id="tradeoff-title">What changes as more homes open?</h2>
+      <p class="resident-lede">Each case keeps the period’s scheduled regional trips fixed. Changes in vehicle miles and hours reflect where people start and end trips and how far vehicles move during the measured period.</p>
+      <div id="resident-scenarios"></div>
+      <div id="resident-cohorts"></div>
+      <details class="resident-detail" id="affordability-story"><summary>Who could afford to live closer?</summary><div id="resident-affordability"></div></details>
+    </section>
+    <div class="resident-footer"><button data-view="method">Read the sources and methods</button><a href="./PaloAltoHousing.html" download>Download offline edition</a></div>
+  </div>
+</section>
+<section id="housing" class="view" aria-label="Housing atlas" hidden>
   <div class="atlas-body">
     <div class="atlas-toolbar">
       <label>Development stage<select id="stage"><option value="">All stages</option></select></label>
@@ -97,5 +154,6 @@
 <script id="payload" type="application/json">/* PAYLOAD */</script>
 <script>/* MAP */</script>
 <script>/* APP */</script>
+<script>/* RESIDENT */</script>
 </body>
 </html>
