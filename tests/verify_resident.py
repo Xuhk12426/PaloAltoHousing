@@ -29,6 +29,7 @@ def exercise(engine, browser, edition, width, height):
     page.wait_for_function("document.getElementById('resident-finding').textContent.includes('Mixed results')")
     first_ms=round((perf_counter()-start)*1000)
     assert page.locator('nav button[aria-current]').inner_text()=='Overview'
+    assert page.get_by_role('link',name='© OpenStreetMap contributors').is_visible()
     assert page.locator('#housing').is_hidden() and page.locator('#traffic').is_hidden()
     assert not any('/assets/' in url for url in requests)
     assert page.evaluate("roads.length===0 && performance.getEntriesByType('resource').every(r=>!r.name.includes('assets/'))")
@@ -41,6 +42,9 @@ def exercise(engine, browser, edition, width, height):
     page.locator('#drive-origin').select_option('Cupertino')
     assert 'Sunnyvale via CA 85' in page.locator('#drive-destination').inner_text()
     assert '0.39 min slower' in page.locator('#drive-readout').inner_text()
+    page.locator('#drive-detail summary').click()
+    assert page.get_by_role('columnheader',name='15-minute interval').is_visible()
+    page.locator('#drive-detail summary').click()
     assert '1.5 hours more' in page.locator('#drive-annual').inner_text()
     page.locator('#drive-days').fill('10')
     assert '3 hours more' in page.locator('#drive-annual').inner_text()

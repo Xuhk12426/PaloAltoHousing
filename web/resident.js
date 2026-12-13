@@ -164,8 +164,8 @@
         if (delta && period.value==='pm') practical+=' With the same departure, you would reach the modeled endpoint about '+fmt(Math.abs(delta),2)+' minutes '+(delta<0?'earlier.':'later.');
         result.innerHTML=title+'<p class="resident-delta '+(delta<0?'better':delta>0?'worse':'unchanged')+'">'+wording+pct+'</p>'+note+'<p class="resident-small">'+practical+'</p>';
       }
-      $('drive-bins').innerHTML='<p class="resident-small">Each row uses its own speed measurements and the same route. A dash means a segment lacks usable measurements.</p>'+
-        rows('Fixed-route times by interval',['Departure-period speeds','Existing housing','Selected housing case','Difference'],
+      $('drive-bins').innerHTML='<p class="resident-small">Times are in minutes and use the measured speeds within each interval along the same route. A dash means a segment lacks usable measurements.</p>'+
+        rows('Fixed-route times by interval',['15-minute interval','Existing housing','Selected housing case','Difference'],
           a.bins.map((minutes,i)=>[binName(i),show(minutes,2),show(b.bins[i],2),change(minutes,b.bins[i],' min',2)]));
       $('drive-on-map').onclick=()=>openTraffic(a.probe,route.points[Math.floor(route.points.length/2)]);
       updateAnnual();
