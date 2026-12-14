@@ -6,11 +6,9 @@ from pathlib import Path
 from statistics import mean, median
 import sys
 
-from expanded_release import ROOT, DATA, read
+from expanded_release import ROOT, DATA
 from prepare_resident_insights import children
 from summarize_commute_cohort import teleported
-
-WORK=ROOT/'simulation/work'
 
 
 def trip_records(path, selected):
@@ -25,13 +23,16 @@ def trip_records(path, selected):
 
 
 def main():
-    audit=read(WORK/'expanded-am-reconciled-100/paired-route-audit.json')
+    archive=DATA/'diagnostics/reconciled-am-100'
+    with gzip.open(archive/'paired-route-audit.json.gz','rt') as stream:
+        audit=json.load(stream)
     selected={idx:local for idx,purpose,local,peak in audit['moved'] if purpose=='work' and peak}
     baseline=DATA/'diagnostics/expanded-tls-sensitivity'
-    future=WORK/'expanded-am-reconciled-100'
+    future=archive
+    trip_path=Path(sys.argv[1]) if len(sys.argv)>1 else future/'trips-out.xml.gz'
     before=trip_records(baseline/'trips-out.xml.gz',selected)
-    after=trip_records(Path(sys.argv[1]),selected)
-    exclude=teleported(baseline/'sumo.log.gz')|teleported(future/'sumo.log')
+    after=trip_records(trip_path,selected)
+    exclude=teleported(baseline/'sumo.log.gz')|teleported(future/'sumo.log.gz')
     groups={}
     # Paired departure schedules are identical, so arrival-time differences
     # include modeled insertion delay even when actual departures differ.
@@ -47,7 +48,6 @@ def main():
     with gzip.open(future/'route-origins.json.gz','rt') as stream:
         origins=json.load(stream)
     inserted=set()
-    trip_path=Path(sys.argv[1])
     opener=gzip.open if trip_path.suffix=='.gz' else open
     with opener(trip_path,'rb') as stream:
         for item in children(stream):
