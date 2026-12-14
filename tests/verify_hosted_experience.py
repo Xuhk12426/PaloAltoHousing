@@ -32,6 +32,10 @@ def exercise(browser,width,height):
     page.locator('#drive-on-map').click()
     traffic_start=perf_counter()
     page.wait_for_function("current?.id==='am-reconciled-100' && impactState?.results?.length>0",timeout=90000)
+    disclaimer=page.locator('#traffic .traffic-disclaimer').inner_text()
+    assert 'Modeled estimates, not predictions' in disclaimer
+    assert 'one vehicle joining a queue' in disclaimer
+    assert 'One run cannot capture every possible outcome' in disclaimer
     traffic_ms=round((perf_counter()-traffic_start)*1000)
     assert page.locator('#impact-filter-bar').is_visible()
     assert page.locator('#impact-filter').input_value()=='improvements'
