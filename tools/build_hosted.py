@@ -25,7 +25,7 @@ def impact_reliability(road_count=None):
         seed_sensitive=max(abs(left),abs(right))>=1 and spread>mean_magnitude
         baseline_exposure=[seeds[s]['baseline']['exposureVehicleSeconds'] for s in ('367','368')
                            if s in seeds and 'baseline' in seeds[s]]
-        short_low_exposure=(row['lengthM']<=10 and baseline_exposure and min(baseline_exposure)<500)
+        short_low_exposure=(row['lengthM']<=10 and baseline_exposure and max(baseline_exposure)<500)
         default_muted=seed_sensitive or bool(short_low_exposure)
         reasons=[]
         if seed_sensitive:reasons.append('The matched speed-change estimates are seed-sensitive')

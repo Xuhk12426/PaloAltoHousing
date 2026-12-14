@@ -40,6 +40,9 @@ class ImpactReliabilityTests(unittest.TestCase):
         self.assertLess(edge['baselineExposure368'],500)
         self.assertAlmostEqual(edge['seed367Mph'],-57.84,places=2)
         self.assertAlmostEqual(edge['seed368Mph'],-56.24,places=2)
+        bridge=self.edge_named('SR‑84',7)
+        self.assertTrue(bridge['seedSensitive'])
+        self.assertFalse(bridge['shortLowExposure'])
 
     def test_reproducible_approach_queue_is_not_muted(self):
         edge=self.edge_named('East Trimble Road',188)
