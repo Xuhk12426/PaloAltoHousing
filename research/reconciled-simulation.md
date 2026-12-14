@@ -23,7 +23,7 @@ The project’s affordable-unit share determines the approximate share of restri
 | Net homes | 2,368 | 3,725 |
 | Occupied at 95% | 2,250 | 3,539 |
 | Residents at 2.35 per occupied home | 5,287 | 8,316 |
-| Workers at 1.20 per home | 2,700 | 4,246 |
+| Workers at 1.20 per occupied home | 2,700 | 4,246 |
 | Onsite workers at 70% attendance, approximate | 1,890 | 2,972 |
 | Auto travelers at 70% of onsite workers, approximate | 1,323 | 2,080 |
 | One-way commute vehicles at 1.13 people/vehicle, approximate | 1,171 | 1,841 |

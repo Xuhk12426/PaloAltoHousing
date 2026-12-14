@@ -71,7 +71,7 @@ function selectProject(p,zoom=false){
     const included=coverage?.includes[p.name];
     const held=coverage?.held[p.name];
     const reassessed=included?'<p><strong>Reconciled scenario:</strong> '+fmt(included[0])+' modeled net homes'+
-      (included[1]!==included[2]?' ('+fmt(included[1])+'–'+fmt(included[2])+' tested inventory range)':'')+'. '+safe(included[3])+'</p>':
+      (included[1]!==included[2]?' ('+fmt(included[1])+'–'+fmt(included[2])+' inventory estimate range)':'')+'. '+safe(included[3])+'</p>':
       held?'<p><strong>Reconciled scenario:</strong> '+safe(held)+'</p>':'';
     const affordability=breakdown?Object.entries({veryLow:'very low',low:'low',moderate:'moderate'}).filter(([k])=>breakdown[k]>0).map(([k,l])=>fmt(breakdown[k])+' '+l).join(', '):'';
     const lines=[
