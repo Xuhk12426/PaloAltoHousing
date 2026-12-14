@@ -15,6 +15,7 @@ assert '<script defer' in page
 assert 'let offset=0;' in (ROOT/'web/app.js').read_text()
 for name in ('map.js','app.js','method.js','resident.js','styles.css'):
     assert (SITE/name).is_file() and (SITE/name).stat().st_size>100
+assert 'Targeted checks of reported road changes' in (SITE/'method.js').read_text()
 manifest=json.loads(page.split('id="payload"',1)[1].split('>',1)[1].split('</script>',1)[0])
 assert 'network' not in manifest and 'resident' in manifest and 'cohorts' in manifest
 assert manifest['networkAsset'].startswith('./assets/network.json.gz')

@@ -4,17 +4,12 @@
   "checks": [
     {
       "viewport": "1440x900",
-      "offlineLoadMs": 7839,
+      "offlineLoadMs": 9394,
       "medianCanvasRenderMs": 0
     },
     {
       "viewport": "390x844",
-      "offlineLoadMs": 11351,
-      "medianCanvasRenderMs": 0.1
-    },
-    {
-      "viewport": "844x390",
-      "offlineLoadMs": 7636,
+      "offlineLoadMs": 11812,
       "medianCanvasRenderMs": 0
     }
   ]

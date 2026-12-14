@@ -16,6 +16,10 @@ The atlas combines Palo Alto’s November 2026 multifamily dashboard, public pla
 
 The model uses 2024 California LODES job links, Census block geography, ACS context, OSM roads and Eclipse SUMO. The baseline uses estimated onsite attendance, auto occupancy and peak-period participation. The model locates selected net housing additions at their actual project addresses. The expanded release redirects selected existing work and non-work trips with fixed regional scheduled demand. The model is an educational comparison and has no observed detector calibration.
 
+## Targeted regional road diagnostics
+
+December 2026 reruns inspected six reported locations, ran four matched full-network baseline/future diagnostics over two SUMO seeds plus a fifth future-only original-lane control, and compared 67 local directional links. These labeled diagnostics do not replace the published simulation. The 6 m East Trimble link shows a large difference with very low baseline vehicle exposure; Donohoe and Lean edge impacts reverse across tested seeds. Full findings, trip insertion counts, exposures, limitations and reproduction scripts are in [the diagnostic report](research/diagnostics/local-traffic-reruns.md) and [numeric data](research/diagnostics/local-traffic-reruns.json). The candidate East Trimble lane correction changes local modeled speeds but was not merged into the site’s production scenario.
+
 ## Source layout
 
 | Location | Contents |

@@ -1,0 +1,1444 @@
+{
+  "title": "Targeted traffic diagnostic reconciliation",
+  "status": "diagnostic only; not production results",
+  "runs": {
+    "baseline-seed367": {
+      "timeSeconds": 9840.0,
+      "scheduled": 177811,
+      "loaded": 177811,
+      "inserted": 174141,
+      "neverInserted": 3670,
+      "neverInsertedPct": 2.06,
+      "arrived": 141370,
+      "unfinishedOfScheduled": 36441,
+      "unfinishedOfInserted": 32771,
+      "running": 32771,
+      "waiting": 3670,
+      "teleports": 459,
+      "meanTripTimeSeconds": 1304.4,
+      "meanSpeedMps": 16.83
+    },
+    "baseline-seed368": {
+      "timeSeconds": 9840.0,
+      "scheduled": 177811,
+      "loaded": 177811,
+      "inserted": 174462,
+      "neverInserted": 3349,
+      "neverInsertedPct": 1.88,
+      "arrived": 142505,
+      "unfinishedOfScheduled": 35306,
+      "unfinishedOfInserted": 31957,
+      "running": 31957,
+      "waiting": 3349,
+      "teleports": 324,
+      "meanTripTimeSeconds": 1323.2,
+      "meanSpeedMps": 17.89
+    },
+    "future-3725-seed367": {
+      "timeSeconds": 9840.0,
+      "scheduled": 177811,
+      "loaded": 177811,
+      "inserted": 174183,
+      "neverInserted": 3628,
+      "neverInsertedPct": 2.04,
+      "arrived": 141477,
+      "unfinishedOfScheduled": 36334,
+      "unfinishedOfInserted": 32706,
+      "running": 32706,
+      "waiting": 3628,
+      "teleports": 433,
+      "meanTripTimeSeconds": 1307.8,
+      "meanSpeedMps": 16.99
+    },
+    "future-3725-seed368": {
+      "timeSeconds": 9840.0,
+      "scheduled": 177811,
+      "loaded": 177811,
+      "inserted": 174370,
+      "neverInserted": 3441,
+      "neverInsertedPct": 1.94,
+      "arrived": 142012,
+      "unfinishedOfScheduled": 35799,
+      "unfinishedOfInserted": 32358,
+      "running": 32358,
+      "waiting": 3441,
+      "teleports": 361,
+      "meanTripTimeSeconds": 1315.3,
+      "meanSpeedMps": 17.07
+    },
+    "future-3725-original-lane-seed367": {
+      "timeSeconds": 9840.0,
+      "scheduled": 177811,
+      "loaded": 177811,
+      "inserted": 174205,
+      "neverInserted": 3606,
+      "neverInsertedPct": 2.03,
+      "arrived": 141492,
+      "unfinishedOfScheduled": 36319,
+      "unfinishedOfInserted": 32713,
+      "running": 32713,
+      "waiting": 3606,
+      "teleports": 424,
+      "meanTripTimeSeconds": 1311.0,
+      "meanSpeedMps": 16.75
+    }
+  },
+  "publishedSourceMetrics": {
+    "am-0": {
+      "scheduled": 177811,
+      "routed": 177811,
+      "departed": 174178,
+      "arrived": 141621,
+      "unfinished": 32557,
+      "neverInserted": 3633,
+      "routingFailures": 0,
+      "teleports": 464,
+      "meanTripMins": 21.81,
+      "meanTripMiles": 13.5,
+      "meanDelayMins": 7.06,
+      "vmt": 1959768.5,
+      "vht": 76670.5,
+      "speedMph": 25.56,
+      "elapsedSeconds": 600.7
+    },
+    "am-reconciled-100": {
+      "scheduled": 177811,
+      "routed": 177811,
+      "departed": 174208,
+      "arrived": 141779,
+      "unfinished": 32429,
+      "neverInserted": 3603,
+      "routingFailures": 0,
+      "teleports": 426,
+      "meanTripMins": 21.95,
+      "meanTripMiles": 13.48,
+      "meanDelayMins": 7.22,
+      "vmt": 1954919.9,
+      "vht": 76738.9,
+      "speedMph": 25.47,
+      "elapsedSeconds": 805.0
+    }
+  },
+  "edgeComparisons": [
+    {
+      "label": "East Trimble Road \u00b7 short 6 m link",
+      "edgeId": "1424937048",
+      "lengthM": 6,
+      "published": {
+        "baseline": {
+          "mph": 61.58,
+          "exposureVehicleSeconds": 391,
+          "entered": 1879,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 2.21,
+          "exposureVehicleSeconds": 10790,
+          "entered": 1869,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -59.37
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 61.59,
+            "exposureVehicleSeconds": 392,
+            "entered": 1879,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 3.75,
+            "exposureVehicleSeconds": 6412,
+            "entered": 1869,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -57.84
+        },
+        "368": {
+          "baseline": {
+            "mph": 61.41,
+            "exposureVehicleSeconds": 394,
+            "entered": 1882,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 5.17,
+            "exposureVehicleSeconds": 4663,
+            "entered": 1873,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -56.24
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 2.23,
+        "exposureVehicleSeconds": 10791,
+        "entered": 1869,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": 1.52
+    },
+    {
+      "label": "East Trimble Road \u00b7 queue approach",
+      "edgeId": "416196796#0",
+      "lengthM": 62,
+      "published": {
+        "baseline": {
+          "mph": 11.91,
+          "exposureVehicleSeconds": 21565,
+          "entered": 1868,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 2.65,
+          "exposureVehicleSeconds": 96194,
+          "entered": 1858,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -9.26
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 11.94,
+            "exposureVehicleSeconds": 21565,
+            "entered": 1868,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 3.01,
+            "exposureVehicleSeconds": 85012,
+            "entered": 1858,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -8.93
+        },
+        "368": {
+          "baseline": {
+            "mph": 51.9,
+            "exposureVehicleSeconds": 4965,
+            "entered": 1871,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 3.14,
+            "exposureVehicleSeconds": 81809,
+            "entered": 1862,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -48.76
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 2.66,
+        "exposureVehicleSeconds": 96195,
+        "entered": 1858,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": 0.35
+    },
+    {
+      "label": "East Trimble Road \u00b7 posted 45 mph segment",
+      "edgeId": "933889695#1",
+      "lengthM": 188,
+      "published": {
+        "baseline": {
+          "mph": 42.25,
+          "exposureVehicleSeconds": 15534,
+          "entered": 1564,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 20.64,
+          "exposureVehicleSeconds": 32085,
+          "entered": 1578,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -21.61
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 42.25,
+            "exposureVehicleSeconds": 15534,
+            "entered": 1564,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 8.85,
+            "exposureVehicleSeconds": 74677,
+            "entered": 1574,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -33.4
+        },
+        "368": {
+          "baseline": {
+            "mph": 42.7,
+            "exposureVehicleSeconds": 15382,
+            "entered": 1564,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 7.36,
+            "exposureVehicleSeconds": 89321,
+            "entered": 1565,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -35.34
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 20.64,
+        "exposureVehicleSeconds": 32084,
+        "entered": 1578,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": -11.79
+    },
+    {
+      "label": "Junction Avenue near East Trimble",
+      "edgeId": "-554270447#2",
+      "lengthM": 596,
+      "published": {
+        "baseline": {
+          "mph": 21.84,
+          "exposureVehicleSeconds": 84062,
+          "entered": 1315,
+          "starts": 104
+        },
+        "future3725": {
+          "mph": 17.39,
+          "exposureVehicleSeconds": 103663,
+          "entered": 1291,
+          "starts": 104
+        },
+        "futureMinusBaselineMph": -4.45
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 21.85,
+            "exposureVehicleSeconds": 84063,
+            "entered": 1315,
+            "starts": 104
+          },
+          "future3725": {
+            "mph": 17.39,
+            "exposureVehicleSeconds": 103685,
+            "entered": 1291,
+            "starts": 104
+          },
+          "futureMinusBaselineMph": -4.46
+        },
+        "368": {
+          "baseline": {
+            "mph": 19.62,
+            "exposureVehicleSeconds": 93421,
+            "entered": 1314,
+            "starts": 104
+          },
+          "future3725": {
+            "mph": 18.76,
+            "exposureVehicleSeconds": 94837,
+            "entered": 1279,
+            "starts": 104
+          },
+          "futureMinusBaselineMph": -0.86
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 17.39,
+        "exposureVehicleSeconds": 103664,
+        "entered": 1291,
+        "starts": 104
+      },
+      "laneCorrectionEffectMph": 0.0
+    },
+    {
+      "label": "East Trimble approach segment",
+      "edgeId": "933889695#1-AddedOffRampEdge",
+      "lengthM": 94,
+      "published": {
+        "baseline": {
+          "mph": 8.25,
+          "exposureVehicleSeconds": 39999,
+          "entered": 1564,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 3.2,
+          "exposureVehicleSeconds": 103850,
+          "entered": 1578,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -5.05
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 8.26,
+            "exposureVehicleSeconds": 40000,
+            "entered": 1564,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 2.87,
+            "exposureVehicleSeconds": 115917,
+            "entered": 1574,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -5.39
+        },
+        "368": {
+          "baseline": {
+            "mph": 42.89,
+            "exposureVehicleSeconds": 7711,
+            "entered": 1566,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 2.65,
+            "exposureVehicleSeconds": 124882,
+            "entered": 1567,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -40.24
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 3.21,
+        "exposureVehicleSeconds": 103850,
+        "entered": 1578,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": -0.34
+    },
+    {
+      "label": "Lakeshore Drive",
+      "edgeId": "90446347#4",
+      "lengthM": 83,
+      "published": {
+        "baseline": {
+          "mph": 22.4,
+          "exposureVehicleSeconds": 6111,
+          "entered": 737,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 13.32,
+          "exposureVehicleSeconds": 10372,
+          "entered": 744,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -9.08
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 22.41,
+            "exposureVehicleSeconds": 6110,
+            "entered": 737,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 13.96,
+            "exposureVehicleSeconds": 9901,
+            "entered": 744,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -8.45
+        },
+        "368": {
+          "baseline": {
+            "mph": 15.71,
+            "exposureVehicleSeconds": 8790,
+            "entered": 743,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 21.38,
+            "exposureVehicleSeconds": 6473,
+            "entered": 745,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 5.67
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 13.33,
+        "exposureVehicleSeconds": 10372,
+        "entered": 744,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": 0.63
+    },
+    {
+      "label": "Unnamed Mountain View interchange link",
+      "edgeId": "8927566",
+      "lengthM": 233,
+      "published": {
+        "baseline": {
+          "mph": 47.83,
+          "exposureVehicleSeconds": 3249,
+          "entered": 298,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 35.94,
+          "exposureVehicleSeconds": 4320,
+          "entered": 298,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -11.89
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 47.83,
+            "exposureVehicleSeconds": 3248,
+            "entered": 298,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 47.96,
+            "exposureVehicleSeconds": 3239,
+            "entered": 298,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 0.13
+        },
+        "368": {
+          "baseline": {
+            "mph": 47.95,
+            "exposureVehicleSeconds": 3251,
+            "entered": 299,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 48.07,
+            "exposureVehicleSeconds": 3243,
+            "entered": 299,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 0.12
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 35.95,
+        "exposureVehicleSeconds": 4322,
+        "entered": 298,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": 12.01
+    },
+    {
+      "label": "US 101 link adjoining the Mountain View interchange segment",
+      "edgeId": "394368089",
+      "lengthM": 330,
+      "published": {
+        "baseline": {
+          "mph": 11.23,
+          "exposureVehicleSeconds": 619558,
+          "entered": 9501,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 9.45,
+          "exposureVehicleSeconds": 713723,
+          "entered": 9211,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -1.78
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 11.24,
+            "exposureVehicleSeconds": 619557,
+            "entered": 9501,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 10.8,
+            "exposureVehicleSeconds": 627224,
+            "entered": 9234,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -0.44
+        },
+        "368": {
+          "baseline": {
+            "mph": 10.01,
+            "exposureVehicleSeconds": 658733,
+            "entered": 8985,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 11.38,
+            "exposureVehicleSeconds": 594447,
+            "entered": 9205,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 1.37
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 9.45,
+        "exposureVehicleSeconds": 713723,
+        "entered": 9211,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": 1.35
+    },
+    {
+      "label": "Donohoe Street",
+      "edgeId": "-28617701",
+      "lengthM": 32,
+      "published": {
+        "baseline": {
+          "mph": 48.46,
+          "exposureVehicleSeconds": 483,
+          "entered": 325,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 2.26,
+          "exposureVehicleSeconds": 10447,
+          "entered": 328,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -46.2
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 48.47,
+            "exposureVehicleSeconds": 482,
+            "entered": 325,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 2.25,
+            "exposureVehicleSeconds": 10451,
+            "entered": 328,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -46.22
+        },
+        "368": {
+          "baseline": {
+            "mph": 48.63,
+            "exposureVehicleSeconds": 480,
+            "entered": 325,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 48.68,
+            "exposureVehicleSeconds": 492,
+            "entered": 333,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 0.05
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 2.25,
+        "exposureVehicleSeconds": 10447,
+        "entered": 328,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": 0.0
+    },
+    {
+      "label": "Donohoe adjacent ramp",
+      "edgeId": "1054626559",
+      "lengthM": 209,
+      "published": {
+        "baseline": {
+          "mph": 36.86,
+          "exposureVehicleSeconds": 4501,
+          "entered": 355,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 1.68,
+          "exposureVehicleSeconds": 90637,
+          "entered": 333,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -35.18
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 36.86,
+            "exposureVehicleSeconds": 4501,
+            "entered": 355,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 1.68,
+            "exposureVehicleSeconds": 90607,
+            "entered": 333,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -35.18
+        },
+        "368": {
+          "baseline": {
+            "mph": 38.28,
+            "exposureVehicleSeconds": 4337,
+            "entered": 355,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 38.82,
+            "exposureVehicleSeconds": 4383,
+            "entered": 363,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 0.54
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 1.67,
+        "exposureVehicleSeconds": 90637,
+        "entered": 333,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": 0.01
+    },
+    {
+      "label": "Chestnut Street",
+      "edgeId": "396714871",
+      "lengthM": 13,
+      "published": {
+        "baseline": {
+          "mph": 49.08,
+          "exposureVehicleSeconds": 371,
+          "entered": 643,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 23.4,
+          "exposureVehicleSeconds": 840,
+          "entered": 696,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -25.68
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 49.07,
+            "exposureVehicleSeconds": 370,
+            "entered": 643,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 22.93,
+            "exposureVehicleSeconds": 825,
+            "entered": 670,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -26.14
+        },
+        "368": {
+          "baseline": {
+            "mph": 48.86,
+            "exposureVehicleSeconds": 531,
+            "entered": 919,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 48.86,
+            "exposureVehicleSeconds": 507,
+            "entered": 877,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 0.0
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 23.4,
+        "exposureVehicleSeconds": 840,
+        "entered": 696,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": -0.47
+    },
+    {
+      "label": "Chestnut Street \u00b7 upstream segment",
+      "edgeId": "396714870",
+      "lengthM": 26,
+      "published": {
+        "baseline": {
+          "mph": 45.92,
+          "exposureVehicleSeconds": 817,
+          "entered": 640,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 36.1,
+          "exposureVehicleSeconds": 1127,
+          "entered": 693,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -9.82
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 45.92,
+            "exposureVehicleSeconds": 818,
+            "entered": 640,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 35.83,
+            "exposureVehicleSeconds": 1092,
+            "entered": 668,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -10.09
+        },
+        "368": {
+          "baseline": {
+            "mph": 45.05,
+            "exposureVehicleSeconds": 1192,
+            "entered": 916,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 45.48,
+            "exposureVehicleSeconds": 1127,
+            "entered": 875,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 0.43
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 36.1,
+        "exposureVehicleSeconds": 1126,
+        "entered": 693,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": -0.27
+    },
+    {
+      "label": "Chestnut Street \u00b7 downstream segment",
+      "edgeId": "1079304607",
+      "lengthM": 40,
+      "published": {
+        "baseline": {
+          "mph": 34.57,
+          "exposureVehicleSeconds": 1649,
+          "entered": 644,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 11.83,
+          "exposureVehicleSeconds": 5206,
+          "entered": 697,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -22.74
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 34.57,
+            "exposureVehicleSeconds": 1649,
+            "entered": 644,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 11.51,
+            "exposureVehicleSeconds": 5160,
+            "entered": 671,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -23.06
+        },
+        "368": {
+          "baseline": {
+            "mph": 20.92,
+            "exposureVehicleSeconds": 3885,
+            "entered": 919,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 48.86,
+            "exposureVehicleSeconds": 1587,
+            "entered": 877,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 27.94
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 11.85,
+        "exposureVehicleSeconds": 5207,
+        "entered": 697,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": -0.34
+    },
+    {
+      "label": "SR 84 approach near Chestnut Street",
+      "edgeId": "394461205",
+      "lengthM": 88,
+      "published": {
+        "baseline": {
+          "mph": 34.44,
+          "exposureVehicleSeconds": 1030,
+          "entered": 178,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 25.35,
+          "exposureVehicleSeconds": 1388,
+          "entered": 177,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -9.09
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 34.43,
+            "exposureVehicleSeconds": 1029,
+            "entered": 178,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 25.33,
+            "exposureVehicleSeconds": 1383,
+            "entered": 176,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -9.1
+        },
+        "368": {
+          "baseline": {
+            "mph": 34.75,
+            "exposureVehicleSeconds": 1074,
+            "entered": 189,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 34.77,
+            "exposureVehicleSeconds": 1011,
+            "entered": 178,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 0.02
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 25.38,
+        "exposureVehicleSeconds": 1389,
+        "entered": 177,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": -0.05
+    },
+    {
+      "label": "SR 84 short downstream segment",
+      "edgeId": "417324874#1",
+      "lengthM": 7,
+      "published": {
+        "baseline": {
+          "mph": 33.87,
+          "exposureVehicleSeconds": 81,
+          "entered": 181,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 5.72,
+          "exposureVehicleSeconds": 476,
+          "entered": 180,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -28.15
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 33.91,
+            "exposureVehicleSeconds": 81,
+            "entered": 181,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 5.74,
+            "exposureVehicleSeconds": 476,
+            "entered": 179,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -28.17
+        },
+        "368": {
+          "baseline": {
+            "mph": 5.13,
+            "exposureVehicleSeconds": 562,
+            "entered": 189,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 34.45,
+            "exposureVehicleSeconds": 79,
+            "entered": 178,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 29.32
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 5.76,
+        "exposureVehicleSeconds": 476,
+        "entered": 180,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": -0.02
+    },
+    {
+      "label": "Main Street",
+      "edgeId": "-655290901#1",
+      "lengthM": 83,
+      "published": {
+        "baseline": {
+          "mph": 23.73,
+          "exposureVehicleSeconds": 5515,
+          "entered": 687,
+          "starts": 23
+        },
+        "future3725": {
+          "mph": 13.67,
+          "exposureVehicleSeconds": 9936,
+          "entered": 713,
+          "starts": 23
+        },
+        "futureMinusBaselineMph": -10.06
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 23.73,
+            "exposureVehicleSeconds": 5516,
+            "entered": 687,
+            "starts": 23
+          },
+          "future3725": {
+            "mph": 13.53,
+            "exposureVehicleSeconds": 9889,
+            "entered": 701,
+            "starts": 23
+          },
+          "futureMinusBaselineMph": -10.2
+        },
+        "368": {
+          "baseline": {
+            "mph": 18.77,
+            "exposureVehicleSeconds": 8345,
+            "entered": 825,
+            "starts": 23
+          },
+          "future3725": {
+            "mph": 18.57,
+            "exposureVehicleSeconds": 8234,
+            "entered": 805,
+            "starts": 23
+          },
+          "futureMinusBaselineMph": -0.2
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 13.68,
+        "exposureVehicleSeconds": 9936,
+        "entered": 713,
+        "starts": 23
+      },
+      "laneCorrectionEffectMph": -0.15
+    },
+    {
+      "label": "Main Street \u00b7 severe existing queue upstream",
+      "edgeId": "-573865587#0",
+      "lengthM": 78,
+      "published": {
+        "baseline": {
+          "mph": 6.22,
+          "exposureVehicleSeconds": 19741,
+          "entered": 688,
+          "starts": 14
+        },
+        "future3725": {
+          "mph": 7.14,
+          "exposureVehicleSeconds": 17812,
+          "entered": 713,
+          "starts": 13
+        },
+        "futureMinusBaselineMph": 0.92
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 6.23,
+            "exposureVehicleSeconds": 19740,
+            "entered": 688,
+            "starts": 14
+          },
+          "future3725": {
+            "mph": 7.05,
+            "exposureVehicleSeconds": 17725,
+            "entered": 701,
+            "starts": 13
+          },
+          "futureMinusBaselineMph": 0.82
+        },
+        "368": {
+          "baseline": {
+            "mph": 10.66,
+            "exposureVehicleSeconds": 13810,
+            "entered": 826,
+            "starts": 14
+          },
+          "future3725": {
+            "mph": 15.42,
+            "exposureVehicleSeconds": 9296,
+            "entered": 805,
+            "starts": 13
+          },
+          "futureMinusBaselineMph": 4.76
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 7.14,
+        "exposureVehicleSeconds": 17811,
+        "entered": 713,
+        "starts": 13
+      },
+      "laneCorrectionEffectMph": -0.09
+    },
+    {
+      "label": "Parallel connection \u00b7 severe existing queue",
+      "edgeId": "655290901#1",
+      "lengthM": 83,
+      "published": {
+        "baseline": {
+          "mph": 0.96,
+          "exposureVehicleSeconds": 66564,
+          "entered": 367,
+          "starts": 10
+        },
+        "future3725": {
+          "mph": 0.98,
+          "exposureVehicleSeconds": 66635,
+          "entered": 382,
+          "starts": 15
+        },
+        "futureMinusBaselineMph": 0.02
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 0.95,
+            "exposureVehicleSeconds": 66563,
+            "entered": 367,
+            "starts": 10
+          },
+          "future3725": {
+            "mph": 0.97,
+            "exposureVehicleSeconds": 66636,
+            "entered": 383,
+            "starts": 13
+          },
+          "futureMinusBaselineMph": 0.02
+        },
+        "368": {
+          "baseline": {
+            "mph": 1.12,
+            "exposureVehicleSeconds": 65982,
+            "entered": 416,
+            "starts": 16
+          },
+          "future3725": {
+            "mph": 0.95,
+            "exposureVehicleSeconds": 67739,
+            "entered": 371,
+            "starts": 16
+          },
+          "futureMinusBaselineMph": -0.17
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 0.98,
+        "exposureVehicleSeconds": 66635,
+        "entered": 382,
+        "starts": 15
+      },
+      "laneCorrectionEffectMph": -0.01
+    },
+    {
+      "label": "Main Street \u00b7 next segment",
+      "edgeId": "-655290901#0",
+      "lengthM": 80,
+      "published": {
+        "baseline": {
+          "mph": 46.58,
+          "exposureVehicleSeconds": 2705,
+          "entered": 701,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 46.95,
+          "exposureVehicleSeconds": 2783,
+          "entered": 727,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": 0.37
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 46.58,
+            "exposureVehicleSeconds": 2705,
+            "entered": 701,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 47.04,
+            "exposureVehicleSeconds": 2735,
+            "entered": 716,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 0.46
+        },
+        "368": {
+          "baseline": {
+            "mph": 46.53,
+            "exposureVehicleSeconds": 3236,
+            "entered": 838,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 47.01,
+            "exposureVehicleSeconds": 3133,
+            "entered": 819,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 0.48
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 46.96,
+        "exposureVehicleSeconds": 2782,
+        "entered": 727,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": 0.08
+    },
+    {
+      "label": "SR 84 nearby Main Street connection",
+      "edgeId": "394465020",
+      "lengthM": 32,
+      "published": {
+        "baseline": {
+          "mph": 34.46,
+          "exposureVehicleSeconds": 214,
+          "entered": 103,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 27.08,
+          "exposureVehicleSeconds": 302,
+          "entered": 114,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -7.38
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 34.46,
+            "exposureVehicleSeconds": 215,
+            "entered": 103,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 26.94,
+            "exposureVehicleSeconds": 295,
+            "entered": 111,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -7.52
+        },
+        "368": {
+          "baseline": {
+            "mph": 34.45,
+            "exposureVehicleSeconds": 289,
+            "entered": 138,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 21.36,
+            "exposureVehicleSeconds": 435,
+            "entered": 129,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -13.09
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 27.13,
+        "exposureVehicleSeconds": 303,
+        "entered": 114,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": -0.19
+    },
+    {
+      "label": "Lean Avenue",
+      "edgeId": "-393691880#2",
+      "lengthM": 48,
+      "published": {
+        "baseline": {
+          "mph": 49.24,
+          "exposureVehicleSeconds": 588,
+          "entered": 271,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 8.05,
+          "exposureVehicleSeconds": 3609,
+          "entered": 271,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -41.19
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 49.24,
+            "exposureVehicleSeconds": 588,
+            "entered": 271,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 11.37,
+            "exposureVehicleSeconds": 2547,
+            "entered": 271,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -37.87
+        },
+        "368": {
+          "baseline": {
+            "mph": 7.06,
+            "exposureVehicleSeconds": 4102,
+            "entered": 271,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 49.53,
+            "exposureVehicleSeconds": 584,
+            "entered": 271,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 42.47
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 8.02,
+        "exposureVehicleSeconds": 3608,
+        "entered": 271,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": 3.35
+    },
+    {
+      "label": "Lean Avenue west-side connection",
+      "edgeId": "393658327",
+      "lengthM": 350,
+      "published": {
+        "baseline": {
+          "mph": 47.19,
+          "exposureVehicleSeconds": 3663,
+          "entered": 219,
+          "starts": 0
+        },
+        "future3725": {
+          "mph": 13.22,
+          "exposureVehicleSeconds": 12901,
+          "entered": 217,
+          "starts": 0
+        },
+        "futureMinusBaselineMph": -33.97
+      },
+      "fullContextCorrectedLane": {
+        "367": {
+          "baseline": {
+            "mph": 47.19,
+            "exposureVehicleSeconds": 3663,
+            "entered": 219,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 13.17,
+            "exposureVehicleSeconds": 12943,
+            "entered": 217,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": -34.02
+        },
+        "368": {
+          "baseline": {
+            "mph": 43.58,
+            "exposureVehicleSeconds": 3976,
+            "entered": 221,
+            "starts": 0
+          },
+          "future3725": {
+            "mph": 44.42,
+            "exposureVehicleSeconds": 3848,
+            "entered": 218,
+            "starts": 0
+          },
+          "futureMinusBaselineMph": 0.84
+        }
+      },
+      "fullContextOriginalLaneFutureSeed367": {
+        "mph": 13.21,
+        "exposureVehicleSeconds": 12901,
+        "entered": 217,
+        "starts": 0
+      },
+      "laneCorrectionEffectMph": -0.04
+    }
+  ],
+  "networkCorrection": {
+    "originalObjects": 1768853,
+    "candidateObjects": 1768853,
+    "changedTopLevelObjects": [
+      {
+        "tag": "edge",
+        "id": "1424937048"
+      }
+    ],
+    "onlyExpectedEdgeChanged": true,
+    "soleIntendedChange": "edge 1424937048 lane index 5 allow=bicycle",
+    "originalPath": "simulation/work/expanded.net.xml.gz"
+  },
+  "interpretation": [
+    "All full-context runs used the complete 167,669-edge regional network, all 177,811 scheduled trips, SUMO mesoscopic mode, seed 367 or 368, traffic-light penalty 0, and edgeData for only 67 audited links. They are targeted diagnostics, not replacement scenario files.",
+    "Localized boundary-replay crops did not reproduce important full-network speeds or queues at East Trimble and several future cases. Crop results are therefore not used to infer housing effects.",
+    "The East Trimble 6 m link still shows about a 56\u201358 mph baseline/future difference in both rerun seeds after correction. Baseline exposure is only 392\u2013394 vehicle-seconds over two hours versus 4,663\u20136,412 seconds in the future. This is low-exposure on a very short link, so it is not a reliable estimate of a traveler\u2019s speed change. The adjacent 188 m link remains slow in both future runs, indicating that a queue persists on the approach.",
+    "Several large changes are seed-sensitive: Donohoe Street changes by \u221246.22 mph in seed 367 but +0.05 mph in seed 368; Lean Avenue changes by \u221237.87 mph versus +42.47 mph. These edge impacts are not robust to the two tested seeds.",
+    "The East Trimble permission correction is verified as the sole top-level change in the candidate SUMO network. The original-lane control reuses the same future routes, seed and SUMO settings to isolate the lane edit; results do not establish a broadly improved regional model. The candidate was not promoted into public production outputs.",
+    "Un-tagged urban-road posted speed limits and actual signal/ramp-meter schedules were not available in the retained source data. No speculative speeds or signal timings were substituted.",
+    "No matched independent detector observations were available for these exact links. Results are simulated, not observed, calibrated, or statistically significant."
+  ]
+}

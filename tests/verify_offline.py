@@ -271,6 +271,9 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
             }''')
         page.locator('nav button[data-view="method"]').click()
         assert page.get_by_role('heading',name='Housing, work and distance').is_visible()
+        assert page.get_by_role('heading',name='Targeted checks of reported road changes').is_visible()
+        assert '392–394 vehicle-seconds' in page.locator('#methods').inner_text()
+        assert page.locator('#methods a[href*="local-traffic-reruns.md"]').count()==1
         assert page.locator('#methods a').count()>15
         assert page.locator('#methods').get_by_text('Audit all 54 mapped housing projects').count()==1
         if not housing_only:
