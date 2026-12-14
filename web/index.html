@@ -39,10 +39,14 @@
     <section class="resident-section" id="commute" aria-labelledby="commute-title">
       <p class="resident-kicker">Your drive</p>
       <h2 id="commute-title">Compare a road stretch</h2>
-      <p class="resident-lede">Choose two modeled access points and a housing case. Estimated times use simulated speeds along a fixed route. Local approaches, parking and your exact departure are outside the estimate.</p>
+      <p class="resident-lede">Choose the areas you are traveling between. The route uses connected modeled roads; a travel-time comparison appears only when both simulations measured every road section along it. This is not a door-to-door navigation estimate.</p>
       <div class="resident-controls">
+        <label for="drive-origin-search">Find a start area<input id="drive-origin-search" type="search" placeholder="For example, North San Jose" autocomplete="off"></label>
         <label for="drive-origin">Start near<select id="drive-origin"></select></label>
+        <button type="button" id="drive-swap" class="drive-swap" aria-label="Swap start and end locations">Swap ↕</button>
         <label for="drive-destination">End near<select id="drive-destination"></select></label>
+        <label for="drive-destination-search">Find an end area<input id="drive-destination-search" type="search" placeholder="For example, Downtown Palo Alto" autocomplete="off"></label>
+        <label for="drive-preferred">Preferred highway or road<select id="drive-preferred"><option value="any">Any suitable route</option></select></label>
         <label for="drive-period">Time of day<select id="drive-period"><option value="am">Morning · 6:30–8:30 AM</option><option value="pm">Evening · 3:30–5:30 PM</option></select></label>
         <label for="drive-scenario">Homes completed<select id="drive-scenario"></select></label>
       </div>

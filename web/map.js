@@ -315,6 +315,16 @@ class AtlasMap{
         ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.stroke();
       }
     }
+    if(this.routeHighlight?.size){
+      const highlighted=this.renderRoads.filter(i=>this.routeHighlight.has(i));
+      if(highlighted.length){
+        ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.setLineDash([7,4]);
+        ctx.beginPath();for(const i of highlighted)this.routePath(ctx,this.roads[i].coords,true);
+        ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();
+        ctx.beginPath();for(const i of highlighted)this.routePath(ctx,this.roads[i].coords,true);
+        ctx.strokeStyle='#176fa8';ctx.lineWidth=2.4;ctx.stroke();ctx.restore();
+      }
+    }
     ctx.beginPath();
     for(const ring of this.boundary){this.routePath(ctx,ring,false);ctx.closePath()}
     ctx.strokeStyle='#458779';ctx.lineWidth=this.traffic?.seconds?1:1.5;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);

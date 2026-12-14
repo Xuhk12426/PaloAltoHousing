@@ -42,9 +42,16 @@
     const scenario = $('drive-scenario');
     const origin = $('drive-origin');
     const destination = $('drive-destination');
+    const preferred = $('drive-preferred');
+    const originSearch = $('drive-origin-search');
+    const destinationSearch = $('drive-destination-search');
     const runId = () => scenario.value;
     const baselineId = () => period.value+'-0';
-    const selectedRoute = () => routeOptions.find(route=>route.id===destination.value);
+    let geographicRoutes=null,geographicRouteById=null,geographicRoutesPromise=null;
+    let geographicControlsInitialized=false;
+    const selectedRoute = () => geographicRoutes
+      ? geographicRouteById.get(origin.value+'|'+destination.value+'|'+preferred.value)
+      : routeOptions.find(route=>route.id===destination.value);
     const compare = (data) => [data[baselineId()],data[runId()]];
     let annualChange = null;
     let corridorChart = 0;
@@ -159,6 +166,7 @@
     }
 
     function renderDrive() {
+      if (geographicRoutes) return renderGeographicDrive();
       const route = selectedRoute();
       if (!route) return;
       const [a,b]=compare(route.scenarios);
@@ -188,7 +196,113 @@
       drawPreview($('resident-drive'),route);
     }
 
-    async function openTraffic(edge, near) {
+    function renderGeographicDrive() {
+      const route=selectedRoute();
+      const result=$('drive-readout');
+      if(!route){
+        annualChange=null;updateAnnual();drawPreview($('resident-drive'));
+        const same=origin.value&&origin.value===destination.value;
+        result.innerHTML='<p class="resident-delta unchanged">'+(same?'Choose two different areas':'No connected route for these choices')+'</p><p class="resident-small">'+(same?'A route needs distinct start and end areas.':'Try another area pair or clear one of the searches. This directory covers selected modeled areas, not every address.')+'</p>';
+        $('drive-bins').innerHTML='';$('drive-on-map').disabled=true;return;
+      }
+      $('drive-on-map').disabled=false;
+      const a=route.scenarios[baselineId()]?.peak,b=route.scenarios[runId()]?.peak;
+      const complete=a?.minutes!=null&&b?.minutes!=null;
+      const coverage=(x)=>x?fmt(x.coverage)+' of '+fmt(x.segments)+' links ('+fmt((x.distanceCoverage||0)*100,1)+'% of road distance)':'No measurement data';
+      const access='<p class="resident-small">Modeled access: '+safe(route.fromAccess.road)+' near '+safe(geographicRouteById.locations.get(route.fromId).name)+' ('+fmt(route.fromAccess.offsetM)+' m from the area reference) → '+safe(route.toAccess.road)+' near '+safe(geographicRouteById.locations.get(route.toId).name)+' ('+fmt(route.toAccess.offsetM)+' m from its reference).</p>';
+      const choice=route.preference==='any'?'Automatic free-flow path':safe(route.preferenceLabel);
+      const lines='<p class="resident-small"><strong>'+choice+':</strong> '+safe(route.road)+'. '+fmt(route.miles,2)+' network miles along '+fmt(route.edges.length)+' connected directional road sections. The shown access offsets are approximate straight-line distances from each area reference; the route is not door-to-door.</p>';
+      const title='<h3>'+safe(geographicRouteById.locations.get(route.fromId).name)+' → '+safe(geographicRouteById.locations.get(route.toId).name)+'</h3>';
+      if(complete){
+        const delta=b.minutes-a.minutes;annualChange=round(delta,2);
+        const pct=percent(a.minutes,b.minutes);
+        const wording=Math.abs(delta)<.005?'No change at this precision':fmt(Math.abs(delta),2)+' min '+(delta<0?'faster':'slower');
+        const reliability=route.miles<2?'This is a short modeled corridor; small access differences may matter.':'This is an access-to-access modeled route, not door-to-door navigation.';
+        result.innerHTML=title+'<p class="resident-delta '+(delta<0?'better':delta>0?'worse':'unchanged')+'">'+wording+(pct==null?'':' ('+signed(pct,1)+'%)')+'</p>'+
+          '<div class="time-pair"><span>Existing housing<strong>'+fmt(a.minutes,2)+' min</strong></span><span>Selected housing<strong>'+fmt(b.minutes,2)+' min</strong></span></div>'+lines+access+
+          '<p class="resident-small">Lower travel time is generally preferable. '+reliability+' Fixed peak-period speed averages are applied to the same route; actual departure-time routing and independent significance testing are not available.</p>';
+      } else {
+        annualChange=null;
+        result.innerHTML=title+'<p class="resident-delta unchanged">Full route time unavailable</p>'+lines+access+
+          '<p class="resident-small">The retained simulation did not measure every section well enough to calculate a complete route time. Existing housing: '+coverage(a)+'. Selected housing: '+coverage(b)+'. The route remains connected and viewable, but no partial time is presented as a full journey.</p>';
+      }
+      const baseProbe=route.scenarios[baselineId()]?.peak, futureProbe=route.scenarios[runId()]?.peak;
+      const scenarioText=(x)=>x?fmt(x.probeEntries)+' midpoint-edge crossings; '+fmt((x.distanceCoverage||0)*100,1)+'% of path distance measured':'No measurement';
+      const routeBins=route.scenarios[baselineId()]?.bins||[],futureBins=route.scenarios[runId()]?.bins||[];
+      $('drive-bins').innerHTML='<p class="resident-small">Full-route times appear only when every section meets the existing exposure screen. Coverage is shown by link count and share of modeled road distance. A row marked unavailable means coverage was incomplete, not unchanged traffic.</p>'+
+        rows('Fixed route times by interval',['15-minute interval','Existing housing','Selected housing','Difference','Measured sections'],
+          routeBins.map((minutes,i)=>{
+            const next=futureBins[i];const ac=route.scenarios[baselineId()].binCoverage[i],bc=route.scenarios[runId()].binCoverage[i];
+            const textValue=(v,c)=>v==null?'Unavailable ('+c+'/'+route.edges.length+')':fmt(v,2)+' min';
+            return [binName(i),textValue(minutes,ac),textValue(next,bc),minutes==null||next==null?'—':change(minutes,next,' min',2),fmt(ac)+' / '+fmt(bc)];
+          }))+'<p class="resident-small">Peak midpoint volumes: '+scenarioText(baseProbe)+' · '+scenarioText(futureProbe)+'.</p>';
+      $('drive-on-map').onclick=()=>openTraffic(route.probe,route.points[Math.floor(route.points.length/2)],route);
+      updateAnnual();drawPreview($('resident-drive'),route);
+    }
+
+    async function ensureGeographicRoutes(){
+      if(geographicRoutes)return geographicRoutes;
+      if(geographicRoutesPromise)return geographicRoutesPromise;
+      geographicRoutesPromise=(async()=>{
+        let data;
+        if(D.geographicRoutesGzip){
+          const bytes=Uint8Array.from(atob(D.geographicRoutesGzip),c=>c.charCodeAt(0));
+          const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+          data=JSON.parse(await new Response(stream).text());
+        }else if(D.geographicRoutesAsset){
+          const response=await fetch(D.geographicRoutesAsset);
+          if(!response.ok)throw new Error('Geographic route directory unavailable');
+          const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
+          data=JSON.parse(await new Response(stream).text());
+        }else throw new Error('Geographic route directory missing');
+        geographicRoutes=data;
+        geographicRouteById=new Map(data.routes.map(route=>[route.id,route]));
+        geographicRouteById.locations=new Map(data.locations.map(place=>[place.id,place]));
+        fillGeographicLocations();updatePreferredRoutes();renderDrive();
+        return data;
+      })().catch(error=>{geographicRoutesPromise=null;throw error});
+      return geographicRoutesPromise;
+    }
+
+    function fillGeographicLocations(){
+      if(!geographicRoutes)return;
+      const previousStart=geographicControlsInitialized?(origin.value==='Cupertino'?'cupertino-central':origin.value):'san-jose-north';
+      const previousEnd=geographicControlsInitialized?(destination.value==='Page Mill Road'?'stanford':destination.value):'paloalto-downtown';
+      function fill(select,query,old){
+        const normalized=query.trim().toLocaleLowerCase();
+        const filtered=geographicRoutes.locations.filter(place=>!normalized||(place.name+' '+place.city).toLocaleLowerCase().includes(normalized));
+        const cities=[...new Set(filtered.map(place=>place.city))];
+        const groups=cities.map(city=>{const group=document.createElement('optgroup');group.label=city;
+          for(const place of filtered.filter(row=>row.city===city))group.append(new Option(place.name,place.id));return group});
+        select.replaceChildren(...groups);
+        if(filtered.some(place=>place.id===old))select.value=old;
+        else if(filtered.length)select.value=filtered[0].id;
+        else {const option=new Option(query.trim()?'No matching area':'Select an area','');option.disabled=true;option.selected=true;select.add(option);}
+      }
+      fill(origin,originSearch.value,previousStart);
+      fill(destination,destinationSearch.value,previousEnd);
+      geographicControlsInitialized=true;
+      updatePreferredRoutes();
+    }
+
+    function updatePreferredRoutes(){
+      if(!geographicRoutes)return;
+      const old=preferred.value;
+      const choices=geographicRoutes.routes.filter(route=>route.fromId===origin.value&&route.toId===destination.value);
+      const byPreference=new Map(choices.map(route=>[route.preference,route.preferenceLabel]));
+      const available=[...byPreference.entries()];
+      preferred.replaceChildren(...(available.length?available.map(([id,label])=>new Option(label,id)):[new Option('No route available','')]));
+      preferred.value=byPreference.has(old)?old:(byPreference.has('any')?'any':available[0]?.[0]||'any');
+    }
+
+    function swapLocations(){
+      if(!geographicRoutes){const a=origin.value;origin.value=destination.value;destination.value=a;setOrigin();renderDrive();return}
+      const a=origin.value,b=destination.value;
+      originSearch.value='';destinationSearch.value='';fillGeographicLocations();
+      origin.value=b;destination.value=a;updatePreferredRoutes();renderDrive();
+    }
+
+    async function openTraffic(edge, near, route=null) {
       $('period').value=period.value;
       $('expanded-scenarios').checked=runId().includes('expanded');
       scenarioOptions();
@@ -196,7 +310,10 @@
       await switchView('traffic');
       if (!current || current.id!==runId() || !roads.length) return;
       const road=roads[edge];
-      first.focus(road?[road.anchorX,road.anchorY]:near,.045);
+      const selectedRouteEdges=route?new Set(route.edges):null;
+      for(const map of [first,second]){map.routeHighlight=selectedRouteEdges;map.invalidate()}
+      const span=route?Math.min(1.05,Math.max(.08,route.miles/45)):0.045;
+      first.focus(route?near:(road?[road.anchorX,road.anchorY]:near),span);
       selectRoad(edge);
     }
 
@@ -311,8 +428,12 @@
     origin.value='Cupertino';
     setOrigin();
     setPeriod();
-    origin.onchange=()=>{setOrigin();renderDrive()};
-    destination.onchange=renderDrive;
+    origin.onchange=()=>{if(geographicRoutes){updatePreferredRoutes();renderDrive()}else{setOrigin();renderDrive()}};
+    destination.onchange=()=>{if(geographicRoutes)updatePreferredRoutes();renderDrive()};
+    preferred.onchange=renderDrive;
+    $('drive-swap').onclick=swapLocations;
+    originSearch.oninput=()=>{fillGeographicLocations();renderDrive()};
+    destinationSearch.oninput=()=>{fillGeographicLocations();renderDrive()};
     period.onchange=()=>{setPeriod();renderComparison()};
     scenario.onchange=renderComparison;
     $('drive-days').oninput=$('drive-weeks').oninput=updateAnnual;
@@ -321,5 +442,15 @@
     renderComparison();
     renderCohorts();
     renderAffordability();
+    const routeLoader=new IntersectionObserver(entries=>{
+      if(!entries.some(entry=>entry.isIntersecting))return;
+      routeLoader.disconnect();
+      $('drive-readout').innerHTML='<p class="resident-small">Loading the modeled area directory…</p>';
+      ensureGeographicRoutes().catch(error=>{
+        $('drive-readout').innerHTML='<p class="resident-small">The area directory could not load. Reload the page and try again.</p>';
+        console.warn('Geographic route directory failed:',error);
+      });
+    },{rootMargin:'300px'});
+    routeLoader.observe($('commute'));
   }
 }

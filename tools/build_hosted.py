@@ -14,6 +14,15 @@ def resident_data():
         correction['caltransAudit']=read(audit)
     if paired.exists():
         correction['reconciledPairs']=read(paired)
+    route_file=processed/'resident-geographic-routes.json'
+    if route_file.exists():
+        route_raw=route_file.read_bytes()
+        route_asset='geographic-routes-'+__import__('hashlib').sha256(route_raw).hexdigest()[:12]+'.json.gz'
+        (OUT/'assets').mkdir(parents=True,exist_ok=True)
+        (OUT/'assets'/route_asset).write_bytes(gzip.compress(route_raw,compresslevel=6,mtime=0))
+        correction['geographicRoutesAsset']='./assets/'+route_asset
+        route_index=read(route_file)
+        correction['geographicLocationCount']=len(route_index['locations'])
     return {**correction, **{key:read(processed/name) for key,name in (
         ('resident','resident-insights.json'),('cohorts','resident-cohorts.json'),
         ('relocationSensitivity','relocation-sensitivity.json')) if (processed/name).exists()}}

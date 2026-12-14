@@ -114,6 +114,9 @@ def main():
         'config':config,'sources':read(ROOT/'research/sources.json'),
         'scenarios':scenarios,'householdDemand':read(ROOT/'research/household-demand.json'),'corridors':corridors,'expandedRegionalModel':use_expanded,
     }
+    route_file=ROOT/'data/processed/resident-geographic-routes.json'
+    if route_file.exists():
+        payload['geographicRoutesGzip']=base64.b64encode(gzip.compress(route_file.read_bytes(),compresslevel=6,mtime=0)).decode('ascii')
     page=(WEB/'index.html').read_text()
     for label,file in [('STYLES','styles.css'),('MAP','map.js'),('APP','app.js'),('RESIDENT','resident.js')]:
         asset=(WEB/file).read_text()

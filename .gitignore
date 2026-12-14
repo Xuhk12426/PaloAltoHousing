@@ -8,3 +8,4 @@ dist/*.png
 dist/*.zip
 dist/site/
 data/processed/high-fidelity/
+data/processed/resident-geographic-routes-paths.json

@@ -2,7 +2,7 @@
 
 # Palo Alto Housing & Traffic Atlas
 
-A public guide to Palo Alto housing development and its possible effects on Bay Area commutes. The Overview presents directional road measurements, fixed-route travel examples, paired morning trips and trade-offs across housing cases. The Housing and Traffic maps preserve the underlying research and simulation.
+A public guide to Palo Alto housing development and its possible effects on Bay Area commutes. The Overview presents directional road measurements, connected modeled road paths, paired morning trips and trade-offs across housing cases. The Housing and Traffic maps preserve the underlying research and simulation.
 
 `dist/site/index.html` is the hosted multi-file edition. It defers geometry until a map opens and downloads simulation data only when the Traffic map is opened and fetches vehicle positions in five-minute chunks as playback advances. `dist/PaloAltoHousing.html` is a self-contained offline edition that opens directly from a file URL. It keeps the complete research and full-run traffic statistics and retains one tenth of the hosted vehicle sample. The nine hosted scenarios uniformly record 15% of simulated vehicles every five seconds.
 
@@ -105,6 +105,14 @@ Traffic offers Traffic Impact, Side-by-Side and Before/After Slider views. Selec
 Reproduce the estimates with `python3 tools/household_demand.py` and run their accounting checks with `python3 tests/test_household_demand.py`. See [methodology](research/methodology.md) for source definitions and uncertainty.
 
 The website opens to the Overview. Its resident comparisons and limitations are documented in [analysis methods](research/resident-analysis.md). Select **Housing** to open the atlas. Use **Find a project** to search or apply additional filters. Traffic opens to speed change in mph with vehicle markers off for new visitors. **Advanced Options** holds extra display and scenario settings, **Details** holds numerical comparisons, and **Methods** contains sources, methods and the offline download. The focused Chromium check is `tests/verify_submission.py` and accepts the hosted URL through `PAH_TEST_URL`.
+
+### Regional area-to-area route comparison
+
+The Overview's **Compare a road stretch** section offers 32 named modeled area reference points, separate start/end search, a swap control, available preferred-road paths, network distance and map highlighting. Paths use connected passenger-legal roads and remain fixed across the scenario comparison. In the retained SUMO outputs, common routes do not have sufficient measurements on every link for a full area-to-area trip time; the viewer reports road-distance coverage and does not extrapolate missing links. The directory is lazy-loaded when opened. See [route measurement and coverage rules](research/resident-analysis.md).
+
+### Reported morning edge changes
+
+The selected-road labels reported by residents reproduce from retained SUMO edge measurements. The audit distinguishes very short-link or temporary speed waves from the sustained modeled Donohoe/US 101 queue and documents missing posted-speed tags, a lane-count conversion discrepancy, and static crossing/ramp-meter signal programs. These are model limitations, not detector-validated explanations. See the [targeted road-change audit](research/diagnostics/reported-road-changes.md) and regenerate its data with `python3 tools/audit_reported_road_changes.py`. It reads archived outputs and does not run SUMO.
 
 ### Reconciled housing and traffic audit
 

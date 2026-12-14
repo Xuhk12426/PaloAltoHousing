@@ -107,7 +107,8 @@
 #resident-snapshot strong{font-size:1.1rem}
 .resident-section{padding:34px 0;border-bottom:1px solid #c6d0cb;scroll-margin-top:76px}
 .resident-lede{max-width:77ch;margin:0 0 14px;line-height:1.55;color:#465e63}
-.resident-controls{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin:19px 0 14px}
+.resident-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:19px 0 14px}
+.drive-swap{align-self:end;min-height:40px;white-space:nowrap}
 .resident label{font-size:.82rem;color:#33515a;font-weight:700;display:grid;gap:5px;align-content:start;min-width:0}
 .resident select,.resident input{margin:0;width:100%;min-height:40px;border:1px solid #b4c7c0;border-radius:4px;padding:6px 8px;background:white;color:#162e35;font:inherit;font-size:.92rem}
 .drive-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.68fr);border:1px solid #b9c9c5;background:#fff}
@@ -141,7 +142,7 @@
 .cohort-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.86rem}
 .resident-footer{padding:22px 0 32px;font-size:.87rem}
 @media(max-width:900px){.resident-wrap{padding:0 22px}.resident-hero{gap:23px;padding:34px 0}.resident-intro h1{font-size:clamp(2.25rem,5.5vw,3.35rem)}.resident-finding{font-size:1rem}}
-@media(max-width:680px){.resident-wrap{padding:0 15px}.resident-hero,.drive-result{grid-template-columns:1fr}.resident-hero{gap:17px;padding:25px 0}.resident-controls{grid-template-columns:1fr 1fr;gap:9px}.resident-section{padding:25px 0;scroll-margin-top:12px}.drive-map{border-left:0;border-top:1px solid #b9c9c5}.annualizer{grid-template-columns:1fr 1fr}.annualizer>div,.annualizer output{grid-column:1 / -1}#resident-region{height:155px}#resident-snapshot>div{padding:9px 8px}#resident-snapshot strong{font-size:1rem}.resident h1{max-width:17ch}.mast nav button{padding-inline:8px;font-size:.8rem}}
+@media(max-width:680px){.resident-wrap{padding:0 15px}.resident-hero,.drive-result{grid-template-columns:1fr}.resident-hero{gap:17px;padding:25px 0}.resident-controls{grid-template-columns:1fr 1fr;gap:9px}.resident-section{padding:25px 0;scroll-margin-top:12px}.drive-map{border-left:0;border-top:1px solid #b9c9c5}.annualizer{grid-template-columns:1fr 1fr}.annualizer>div,.annualizer output{grid-column:1 / -1}#resident-region{height:155px}#resident-snapshot>div{padding:9px 8px}#resident-snapshot strong{font-size:1rem}.resident h1{max-width:17ch}.mast nav button{padding-inline:8px;font-size:.8rem}.drive-swap{font-size:.82rem;padding-inline:8px}}
 .view#overview{height:auto;min-height:calc(100dvh - 66px);display:block}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .geometry-status{margin:0;padding:9px 15px;background:#fff4de;color:#69401d}
@@ -156,3 +157,4 @@
 .resident-jump{display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:700;font-size:.84rem}
 @media(min-width:1000px){.resident h1{max-width:15ch}}
 .resident-map-credit{padding:2px 9px;text-align:right;background:#e9eeea;font-size:.72rem}
+.road-panel .road-caution{margin:7px 0;padding:6px 7px;border-left:3px solid #d09337;background:#fbf4e8;color:#543c20;line-height:1.4}

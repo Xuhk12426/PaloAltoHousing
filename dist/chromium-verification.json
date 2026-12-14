@@ -3,33 +3,18 @@
   "version": "151.0.7922.34",
   "checks": [
     {
-      "viewport": "1280x800",
-      "offlineLoadMs": 1327,
-      "medianCanvasRenderMs": 0
-    },
-    {
-      "viewport": "1366x768",
-      "offlineLoadMs": 860,
-      "medianCanvasRenderMs": 0
-    },
-    {
       "viewport": "1440x900",
-      "offlineLoadMs": 1075,
-      "medianCanvasRenderMs": 0
-    },
-    {
-      "viewport": "1920x1080",
-      "offlineLoadMs": 1086,
+      "offlineLoadMs": 7839,
       "medianCanvasRenderMs": 0
     },
     {
       "viewport": "390x844",
-      "offlineLoadMs": 905,
-      "medianCanvasRenderMs": 0
+      "offlineLoadMs": 11351,
+      "medianCanvasRenderMs": 0.1
     },
     {
       "viewport": "844x390",
-      "offlineLoadMs": 958,
+      "offlineLoadMs": 7636,
       "medianCanvasRenderMs": 0
     }
   ]

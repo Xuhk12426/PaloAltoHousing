@@ -18,6 +18,12 @@ for name in ('map.js','app.js','method.js','resident.js','styles.css'):
 manifest=json.loads(page.split('id="payload"',1)[1].split('>',1)[1].split('</script>',1)[0])
 assert 'network' not in manifest and 'resident' in manifest and 'cohorts' in manifest
 assert manifest['networkAsset'].startswith('./assets/network.json.gz')
+assert manifest['geographicLocationCount']==32
+route_path=SITE/manifest['geographicRoutesAsset'].split('?')[0].removeprefix('./')
+assert route_path.is_file()
+with gzip.open(route_path,'rt') as handle:
+    route_data=json.load(handle)
+assert len(route_data['locations'])==32 and len(route_data['routes'])>=4000
 with gzip.open(SITE/'assets/network.json.gz','rt') as source:
     assert 'packedEdges' in json.load(source)
 assert len(manifest['scenarios']) in (8,9)

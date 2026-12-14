@@ -29,6 +29,40 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
         page.on('request',lambda request:network.append(request.url) if request.url.startswith(('http:','https:')) else None)
         start=perf_counter()
         page.goto(artifact.as_uri())
+        page.locator('#commute').scroll_into_view_if_needed()
+        page.wait_for_function("document.querySelector('#drive-origin').options.length >= 32")
+        assert page.locator('#drive-origin optgroup').count()>5
+        assert page.locator('#drive-destination optgroup').count()==page.locator('#drive-origin optgroup').count()
+        assert page.locator('#drive-origin').input_value()=='san-jose-north'
+        assert page.locator('#drive-destination').input_value()=='paloalto-downtown'
+        assert 'Full route time unavailable' in page.locator('#drive-readout').inner_text() or 'min' in page.locator('#drive-readout').inner_text()
+        page.locator('#drive-origin-search').fill('North San Jose')
+        assert page.locator('#drive-origin option').count()==1
+        page.locator('#drive-destination-search').fill('Downtown Palo Alto')
+        assert page.locator('#drive-destination option').count()==1
+        page.locator('#drive-swap').click()
+        assert page.locator('#drive-origin-search').input_value()==''
+        assert page.locator('#drive-destination-search').input_value()==''
+        assert page.locator('#drive-origin').input_value()=='paloalto-downtown'
+        assert page.locator('#drive-destination').input_value()=='san-jose-north'
+        page.locator('#drive-origin-search').fill('area-that-does-not-exist')
+        assert page.locator('#drive-origin option').count()==1
+        assert page.locator('#drive-origin').input_value()==''
+        assert page.locator('#drive-origin option').inner_text()=='No matching area'
+        page.locator('#drive-origin-search').fill('')
+        page.locator('#drive-destination-search').fill('')
+        assert page.locator('#drive-origin option').count()==32
+        page.locator('#drive-origin-search').fill('North San Jose')
+        page.locator('#drive-destination-search').fill('Downtown Palo Alto')
+        assert page.locator('#drive-origin').input_value()=='san-jose-north'
+        assert page.locator('#drive-destination').input_value()=='paloalto-downtown'
+        if page.locator('#drive-preferred option[value="us101"]').count():
+            page.locator('#drive-preferred').select_option('us101')
+            assert 'US' in page.locator('#drive-readout').inner_text()
+            page.locator('#drive-on-map').click()
+            page.wait_for_function('current?.id && first.routeHighlight?.size > 10')
+            assert page.evaluate('first.routeHighlight.size === second.routeHighlight.size')
+            page.locator('#road-panel button.close').click()
         page.locator("nav button[data-view='housing']").click()
         page.wait_for_selector('.project-row')
         assert page.title()=='Palo Alto Housing & Traffic Atlas'
@@ -254,13 +288,14 @@ if __name__=='__main__':
     parser.add_argument('--housing-only',action='store_true')
     parser.add_argument('--webkit',action='store_true')
     parser.add_argument('--viewport',choices=[f'{w}x{h}' for w,h in SIZES])
+    parser.add_argument('--executable',help='Use an already installed browser executable, e.g. /usr/bin/chromium')
     args=parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='palo-alto-offline-') as d:
         artifact=Path(d)/'PaloAltoHousing.html'
         shutil.copyfile(OUT/artifact.name,artifact)
         with sync_playwright() as p:
             engine='webkit' if args.webkit else 'chromium'
-            browser=p.webkit.launch() if args.webkit else p.chromium.launch(args=['--no-sandbox','--disable-dev-shm-usage'])
+            browser=p.webkit.launch(executable_path=args.executable) if args.webkit else p.chromium.launch(executable_path=args.executable,args=['--no-sandbox','--disable-dev-shm-usage'])
             sizes=[tuple(map(int,args.viewport.split('x')))] if args.viewport else ([(1440,900)] if args.webkit or args.housing_only else SIZES)
             results=check(browser,artifact,True,engine,sizes,args.housing_only)
             print(json.dumps({'engine':engine,'version':browser.version,'checks':results},indent=2))

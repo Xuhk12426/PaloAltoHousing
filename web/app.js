@@ -397,19 +397,40 @@ function selectRoad(id){
   if(id<0||!current)return;
   const r=roads[id],a=intervalAt(baseline),b=intervalAt(current),limit=fmt(r.speed*.621371)+' mph';
   const v=m=>m.seconds[id]?fmt(m.speed[id]/10*.621371,1)+' mph · '+fmt(m.entered[id]+m.departed[id])+' entries':'No vehicle measurement';
+  const firstPoint=[r.coords[0],r.coords[1]],lastPoint=[r.coords.at(-2),r.coords.at(-1)];
+  const dx=(lastPoint[0]-firstPoint[0])*.795,dy=lastPoint[1]-firstPoint[1];
+  const bearing=(Math.atan2(dx,dy)*180/Math.PI+360)%360;
+  const direction=['N','NE','E','SE','S','SW','W','NW'][Math.round(bearing/45)%8];
+  const heading='toward '+direction;
+  const pct=(before,after)=>before>0?' ('+((after-before)/before*100>0?'+':'')+fmt((after-before)/before*100,1)+'%)':'';
+  const value=(n,d=1,unit='')=>n==null?'Insufficient data':fmt(n,d)+unit;
+  const roadLabel=safe(r.name||'Unnamed simulated road');
   if(mode==='diff'&&impactState){
     const {metric,peak,results}=impactState,result=results[id];
     const unit=metric==='percent'?'mph':impactScales[metric][1];
-    const value=n=>n===null?'Unavailable':fmt(n,metric==='volume'?0:2)+' '+unit;
+    const impactText=n=>n===null?'Unavailable':fmt(n,metric==='volume'?0:2)+' '+unit;
     const note=metric==='travel'?'Estimated from segment length and exposure-weighted speed.':metric==='volume'?'Directional edge entries plus vehicles that start on this segment.':'Speed weighted by vehicle exposure.';
-    box.innerHTML='<button class="close" aria-label="Close road information">×</button><strong>'+safe(r.name||'Unnamed simulated road')+
-      '</strong><dl><dt>Baseline</dt><dd>'+value(result.before)+'</dd><dt>Future</dt><dd>'+value(result.after)+'</dd><dt>Change</dt><dd>'+
-      (result.missing?'Insufficient data':impactDelta(result,metric)+(result.neutral&&result.delta!==0?' · below display cutoff':''))+
-      '</dd><dt>Vehicle exposure</dt><dd>'+fmt(result.a?.exposure||0)+' s baseline · '+fmt(result.b?.exposure||0)+' s future</dd><dt>Entries + starts</dt><dd>'+fmt((result.a?.entries||0)+(result.a?.starts||0))+' baseline · '+fmt((result.b?.entries||0)+(result.b?.starts||0))+' future</dd></dl><small>Directional SUMO segment · '+(peak?'entire peak period':'current 15-minute interval')+'. '+note+' Comparisons require at least five recorded entries/starts and enough vehicle-seconds to keep rounded-exposure error at or below 2.5%; this is a measurement screen, not a confidence interval.</small>';
+    const aTime=result.a?.travel,bTime=result.b?.travel;
+    const timeDiff=aTime!=null&&bTime!=null?bTime-aTime:null;
+    const intervalRange=scenario=>{
+      const readings=scenario.intervals.filter(bin=>bin.seconds[id]>0).map(bin=>bin.speed[id]/10*.621371);
+      return readings.length?fmt(Math.min(...readings),1)+'–'+fmt(Math.max(...readings),1)+' mph across '+readings.length+' of '+scenario.intervals.length+' intervals':'No interval measurements';
+    };
+    const countA=(result.a?.entries||0)+(result.a?.starts||0),countB=(result.b?.entries||0)+(result.b?.starts||0);
+    const shortTime=timeDiff==null?'unavailable':(timeDiff>0?'+':'')+fmt(timeDiff,1)+' seconds across this link';
+    const shortNotice=r.length<100?'<p class="road-caution">This is a '+fmt(r.length)+' m modeled link. Its speed difference is specific to a short road section; the estimated time difference is '+shortTime+'. It is not a journey-time change.</p>':'';
+    const defaultNotice=r.cls<=3&&r.speed>=90?'<p class="road-caution">The network may have assigned a default speed limit because an OpenStreetMap limit was unavailable. Treat the reference limit as uncertain; the measured SUMO speed is shown separately.</p>':'';
+    box.innerHTML='<button class="close" aria-label="Close road information">×</button><strong>'+roadLabel+' · '+heading+'</strong><small>'+fmt(r.length)+' m directional segment · '+(peak?'entire peak period':'current 15-minute interval')+'</small>'+shortNotice+defaultNotice+
+      '<dl><dt>Selected impact measure</dt><dd>'+impactText(result.before)+' baseline → '+impactText(result.after)+' future · '+(result.missing?'insufficient data':impactDelta(result,metric))+'</dd>'+
+      '<dt>Average speed</dt><dd>'+value(result.a?.speed,1,' mph')+' → '+value(result.b?.speed,1,' mph')+' · '+(result.a?.speed==null||result.b?.speed==null?'insufficient data':((result.b.speed-result.a.speed>0?'+':'')+fmt(result.b.speed-result.a.speed,1)+' mph'+pct(result.a.speed,result.b.speed)))+'</dd>'+
+      (peak?'<dt>15-minute speed range</dt><dd>Baseline '+intervalRange(baseline)+' · future '+intervalRange(current)+'</dd>':'')+
+      '<dt>Estimated link travel time</dt><dd>'+value(aTime,1,' s')+' → '+value(bTime,1,' s')+' · '+(timeDiff==null?'insufficient data':((timeDiff>0?'+':'')+fmt(timeDiff,1)+' s'+pct(aTime,bTime)))+'</dd>'+
+      '<dt>Directional entries + starts</dt><dd>'+fmt(countA)+' baseline → '+fmt(countB)+' future'+pct(countA,countB)+'</dd>'+
+      '<dt>Vehicle exposure</dt><dd>'+fmt(result.a?.exposure||0)+' s baseline · '+fmt(result.b?.exposure||0)+' s future</dd></dl><small>Lower travel time is generally preferable; higher speed usually indicates less congestion. Vehicle volume can rise or fall for different reasons. These are modeled segment measurements, not a full-trip forecast. '+note+' The exposure screen (at least five entries/starts and 20 vehicle-seconds per measured interval) is a measurement safeguard, not a confidence interval or significance test. Peak values combine eight 15-minute intervals; a peak average can conceal a short-lived queue wave.</small>';
     box.querySelector('.close').onclick=()=>selectRoad(-1);
     return;
   }
-  box.innerHTML='<button class="close" aria-label="Close road information">×</button><strong>'+safe(r.name||'Unnamed simulated road')+'</strong><div>Model road speed limit '+limit+'</div><dl><dt>Existing housing</dt><dd>'+v(a)+'</dd><dt>'+label(current)+'</dt><dd>'+v(b)+'</dd></dl><small>Directional SUMO segment, current 15-minute bin.</small>';
+  box.innerHTML='<button class="close" aria-label="Close road information">×</button><strong>'+roadLabel+' · '+heading+'</strong><div>'+fmt(r.length)+' m · model reference speed '+limit+'</div><dl><dt>Existing housing</dt><dd>'+v(a)+'</dd><dt>'+label(current)+'</dt><dd>'+v(b)+'</dd></dl><small>Directional SUMO segment, current 15-minute interval. A model road limit can be inferred when OpenStreetMap has no posted limit.</small>';
   box.querySelector('.close').onclick=()=>selectRoad(-1);
 }
 const metricRows=[
