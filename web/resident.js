@@ -219,7 +219,9 @@
       const access='<p class="resident-small">Modeled access: '+safe(route.fromAccess.road)+' near '+safe(geographicRouteById.locations.get(route.fromId).name)+' ('+fmt(route.fromAccess.offsetM)+' m from the area reference) → '+safe(route.toAccess.road)+' near '+safe(geographicRouteById.locations.get(route.toId).name)+' ('+fmt(route.toAccess.offsetM)+' m from its reference).</p>';
       const choice=route.preference==='any'?'Automatic free-flow path':safe(route.preferenceLabel);
       const lines='<p class="resident-small"><strong>'+choice+':</strong> '+safe(route.road)+'. '+fmt(route.miles,2)+' network miles along '+fmt(route.edges.length)+' connected directional road sections. The shown access offsets are approximate straight-line distances from each area reference; the route is not door-to-door.</p>';
-      const title='<h3>'+safe(geographicRouteById.locations.get(route.fromId).name)+' → '+safe(geographicRouteById.locations.get(route.toId).name)+'</h3>';
+      const featured=route.id==='san-jose-downtown|sunnyvale-downtown|any';
+      const title=(featured?'<p class="resident-small"><strong>Example benefiting commute · not a regional average.</strong></p>':'')+
+        '<h3>'+safe(geographicRouteById.locations.get(route.fromId).name)+' → '+safe(geographicRouteById.locations.get(route.toId).name)+'</h3>';
       if(complete){
         const delta=b.minutes-a.minutes;annualChange=round(delta,2);
         const pct=percent(a.minutes,b.minutes);
@@ -239,7 +241,7 @@
           result.innerHTML=title+'<p class="resident-small"><strong>Measured road stretch · '+fmt(stretch.miles,2)+' mi</strong></p>'+
             '<p class="resident-delta '+(delta<0?'better':delta>0?'worse':'unchanged')+'">'+wording+(pct==null?'':' ('+signed(pct,1)+'%)')+'</p>'+
             '<div class="time-pair"><span>Existing housing<strong>'+fmt(stretch.beforeMinutes,2)+' min</strong></span><span>Selected housing case<strong>'+fmt(stretch.afterMinutes,2)+' min</strong></span></div>'+lines+access+
-            '<p class="resident-small">Compared the same continuous links'+endpoint+', which cover '+fmt(stretch.routeShare*100,1)+'% of this route. Every displayed link passes the traffic-observation screen in both cases. The remaining route sections do not have enough measurements, so this is a road-stretch time, not a full-journey estimate.</p>';
+            '<p class="resident-small">Compared the same continuous links'+endpoint+', which cover '+fmt(stretch.routeShare*100,1)+'% of this route. Every displayed link passes the traffic-observation screen in both cases; the least-observed section has '+fmt(stretch.minEntries)+' entries and '+fmt(stretch.minExposureS)+' vehicle-seconds. The remaining route sections do not have enough measurements, so this is a road-stretch time, not a full-journey estimate.</p>';
         }else{
           result.innerHTML=title+'<p class="resident-delta unchanged">No sufficiently long measured stretch</p>'+lines+access+
             '<p class="resident-small">The route is connected, but the retained simulation does not have a continuous 0.25-mile section with enough observations in both cases. Existing housing: '+coverage(a)+'. Selected housing: '+coverage(b)+'. No time is extrapolated across unmeasured links.</p>';
@@ -285,8 +287,8 @@
 
     function fillGeographicLocations(){
       if(!geographicRoutes)return;
-      const previousStart=geographicControlsInitialized?(origin.value==='Cupertino'?'cupertino-central':origin.value):'san-jose-north';
-      const previousEnd=geographicControlsInitialized?(destination.value==='Page Mill Road'?'stanford':destination.value):'paloalto-downtown';
+      const previousStart=geographicControlsInitialized?(origin.value==='Cupertino'?'cupertino-central':origin.value):'san-jose-downtown';
+      const previousEnd=geographicControlsInitialized?(destination.value==='Page Mill Road'?'stanford':destination.value):'sunnyvale-downtown';
       function fill(select,query,old){
         const normalized=query.trim().toLocaleLowerCase();
         const filtered=geographicRoutes.locations.filter(place=>!normalized||(place.name+' '+place.city).toLocaleLowerCase().includes(normalized));
@@ -300,8 +302,10 @@
       }
       fill(origin,originSearch.value,previousStart);
       fill(destination,destinationSearch.value,previousEnd);
+      const firstLoad=!geographicControlsInitialized;
       geographicControlsInitialized=true;
       updatePreferredRoutes();
+      if(firstLoad&&[...preferred.options].some(option=>option.value==='any'))preferred.value='any';
     }
 
     function updatePreferredRoutes(){
@@ -339,13 +343,13 @@
     function renderCorridors() {
       const section=$('resident-corridors');
       const sheet=insights.screenlines;
-      section.innerHTML='<p class="resident-comparison">Showing '+(period.value==='am'?'morning':'evening')+' · '+safe(names[runId()])+'</p>'+
-        rows('Directional road counts and speeds',['Road and direction','Vehicles crossing','Speed (mph)','Slow minutes'],sheet.map((item,index)=>{
+      section.innerHTML='<p class="resident-comparison">Showing '+(period.value==='am'?'morning':'evening')+' · '+safe(names[runId()])+'</p><p class="resident-small">Lower segment travel times are better. These estimates cover one fixed directional edge, not a full corridor journey; values round to whole seconds and percentages on short edges can magnify small changes.</p>'+
+        rows('Directional road counts and travel times',['Road and direction','Vehicles crossing','Speed (mph)','Estimated segment time (sec)'],sheet.map((item,index)=>{
           const [a,b]=compare(item.values);
           const count=fmt(a.count)+' → '+fmt(b.count)+'<small>'+change(a.count,b.count,'',0)+'</small>';
           const speed=show(a.mph,2)+' → '+show(b.mph,2)+'<small>'+change(a.mph,b.mph,' mph',2)+'</small>';
-          const slow=fmt(a.slowBins*15)+' → '+fmt(b.slowBins*15)+'<small>'+a.observedBins+'/8 and '+b.observedBins+'/8 intervals measured</small>';
-          return ['<button class="resident-corridor-select" data-probe="'+index+'" title="Inspect this road on the Traffic map">'+safe(item.corridor)+'</button><small>'+safe(item.direction)+'</small>',count,speed,slow];
+          const travel=fmt(a.minutes*60,0)+' → '+fmt(b.minutes*60,0)+'<small>'+change(a.minutes*60,b.minutes*60,' s',0)+' · '+a.observedBins+'/8 and '+b.observedBins+'/8 intervals measured</small>';
+          return ['<button class="resident-corridor-select" data-probe="'+index+'" title="Inspect this road on the Traffic map">'+safe(item.corridor)+'</button><small>'+safe(item.direction)+'</small>',count,speed,travel];
         }))+
         '<details class="resident-detail" id="corridor-hourly"><summary>Compare speeds and counts over time</summary><div class="corridor-series"><label>Direction and count location<select id="resident-probe"></select></label><div id="resident-probe-chart"></div></div></details>';
       for (const button of section.querySelectorAll('[data-probe]')) button.onclick=()=>{
@@ -405,24 +409,24 @@
     }
 
     function renderCohorts() {
-      const matched=D.cohorts?.groups;
-      if (!matched?.length) return;
-      const revised=D.reconciledPairs?.groups.all;
-      const newer=revised?'<p><strong>Reconciled morning case.</strong> '+fmt(revised.matched)+' of '+fmt(revised.scheduled)+' redirected work trips finished in both runs without a teleport. Their mean change was '+signed(revised.meanMinutesChange,2)+' minutes and the median change was '+signed(revised.medianMinutesChange,2)+' minutes. '+fmt(revised.baselineArrived)+' finished in the baseline and '+fmt(revised.futureArrived)+' in the housing case.</p>':'';
-      $('resident-cohorts').innerHTML=newer+'<details class="resident-detail" open><summary>Who gains or loses time on the morning commute?</summary><p class="resident-small">This paired comparison follows the same scheduled work trips in the morning baseline and earlier 2,368-home case. The reconciled case is a separate comparison. It counts time from scheduled departure through arrival, including insertion delay. Trips missing an arrival or teleporting in either run stay outside the time comparison.</p>'+
-        '<div class="cohort-controls"><label>Modeled work trips<select id="cohort-group"></select></label><label>Time difference that matters to you<select id="cohort-threshold"><option value="1">At least 1 minute</option><option value="3" selected>At least 3 minutes</option><option value="5">At least 5 minutes</option></select></label></div><div id="cohort-readout" aria-live="polite"></div></details>';
-      const group=$('cohort-group'), threshold=$('cohort-threshold');
-      group.replaceChildren(...matched.map((item,i)=>new Option(item.name,i)));
+      const groups=D.reconciledPairs?.groups;
+      const all=groups?.paloAltoWorkTrips,relocated=groups?.paloAltoWorkplace;
+      if(!all||!relocated)return;
+      const homes=fmt(runs['am-reconciled-100']?.allocation.units||0);
+      $('resident-cohorts').innerHTML='<details class="resident-detail" open><summary>How does housing affect commutes to Palo Alto?</summary><p class="resident-small">Existing housing compared with the reconciled morning pipeline ('+homes+' modeled net homes). Both choices include only morning work trips whose workplace is in Palo Alto. Travel time runs from scheduled departure through arrival, including insertion delay; trips missing an arrival or teleported in either run are excluded from the paired comparison. Shorter times are better.</p>'+
+        '<div class="cohort-controls"><label>Work trips<select id="cohort-group"><option value="paloAltoWorkTrips">All modeled morning work trips → Palo Alto</option><option value="paloAltoWorkplace">Relocated workers → Palo Alto</option></select></label><label>Time difference that matters<select id="cohort-threshold"><option value="1">At least 1 minute</option><option value="3">At least 3 minutes</option><option value="5" selected>At least 5 minutes</option></select></label></div><div id="cohort-readout" aria-live="polite"></div></details>';
+      const group=$('cohort-group'),threshold=$('cohort-threshold');
       const update=()=>{
-        const item=matched[Number(group.value)];
+        const item=groups[group.value];
+        if(!item||!item.matched){$('cohort-readout').textContent='No completed trips could be paired for this group.';return}
         const {faster,slower}=item.thresholds[threshold.value];
         const within=item.matched-faster-slower;
         const share=n=>n/item.matched*100;
         const legend=(name,n,css)=>'<span class="'+css+'"><strong>'+fmt(n)+' ('+fmt(share(n),1)+'%)</strong> '+name+'</span>';
-        $('cohort-readout').innerHTML='<p class="cohort-time"><strong>'+fmt(item.baselineMinutes,2)+' → '+fmt(item.futureMinutes,2)+' min</strong> average '+change(item.baselineMinutes,item.futureMinutes,' min',2)+' · median '+signed(item.medianChange,2)+' min</p>'+
+        $('cohort-readout').innerHTML='<p class="cohort-time"><strong>Average: '+fmt(item.baselineMinutes,2)+' → '+fmt(item.futureMinutes,2)+' min</strong> '+change(item.baselineMinutes,item.futureMinutes,' min',2)+' · <strong>median: '+fmt(item.medianBaselineMinutes,2)+' → '+fmt(item.medianFutureMinutes,2)+' min</strong> ('+signed(item.medianFutureMinutes-item.medianBaselineMinutes,2)+' min between medians)</p>'+
           '<div class="cohort-bar" aria-hidden="true"><span class="faster-fill" style="width:'+share(faster)+'%"></span><span style="width:'+share(within)+'%"></span><span class="slower-fill" style="width:'+share(slower)+'%"></span></div>'+
-          '<div class="cohort-legend">'+legend('faster',faster,'better')+legend('within the threshold',within,'unchanged')+legend('slower',slower,'worse')+'</div>'+
-          '<p class="resident-small">'+fmt(item.matched)+' of '+fmt(item.scheduled)+' scheduled trips entered this paired comparison. '+fmt(item.baselineCompleted)+' finished in the baseline and '+fmt(item.futureCompleted)+' in the housing case. Results describe trips the model could pair. The selected time threshold reflects personal relevance.</p>';
+          '<div class="cohort-legend">'+legend('faster',faster,'better')+legend('within '+threshold.value+' minutes',within,'unchanged')+legend('slower',slower,'worse')+'</div>'+
+          '<p class="resident-small">'+fmt(item.matched)+' of '+fmt(item.scheduled)+' scheduled trips were paired, completed in both runs, and not logged as teleports. '+fmt(item.baselineArrived)+' finished in the baseline; '+fmt(item.futureArrived)+' in the housing case. Shares use the paired completed-trip count, not all scheduled trips.</p>';
       };
       group.onchange=threshold.onchange=update;
       update();

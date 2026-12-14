@@ -20,11 +20,18 @@ manifest=json.loads(page.split('id="payload"',1)[1].split('>',1)[1].split('</scr
 assert 'network' not in manifest and 'resident' in manifest and 'cohorts' in manifest
 assert manifest['networkAsset'].startswith('./assets/network.json.gz')
 assert manifest['geographicLocationCount']==32
+assert 'impact-filter-bar' in page and 'Improvements only' in page
+assert 'PaloAltoHousing.html' not in page
+assert manifest['reconciledPairs']['groups']['paloAltoWorkTrips']['scheduled']==7864
+assert manifest['reconciledPairs']['groups']['paloAltoWorkTrips']['matched']==5097
+assert manifest['reconciledPairs']['groups']['paloAltoWorkplace']['matched']==46
 reliability=manifest['impactReliability']
 assert reliability['scenario']=='am-reconciled-100'
-assert len(reliability['edges'])==22
-assert sum(edge['defaultMuted'] for edge in reliability['edges'].values())==17
+assert len(reliability['edges'])==23
+assert sum(edge['defaultMuted'] for edge in reliability['edges'].values())==18
 assert '22 specifically audited links' in reliability['method']
+assert reliability['edges']['135571']['edgeId']=='860806079'
+assert reliability['edges']['135571']['defaultMuted'] is True
 east_trimble=[edge for edge in reliability['edges'].values() if edge['road']=='East Trimble Road']
 assert any(edge['lengthM']==188 and not edge['defaultMuted'] for edge in east_trimble)
 route_path=SITE/manifest['geographicRoutesAsset'].split('?')[0].removeprefix('./')

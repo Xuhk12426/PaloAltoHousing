@@ -323,13 +323,14 @@ function assignImpactPriorities(results,metric,raw,reliability){
 function updateImpact(){
   const metric=$('impact-metric').value,peak=$('impact-window').value==='peak',threshold=Number($('impact-threshold').value);
   const raw=$('impact-raw').checked;
+  const filter=$('impact-filter').value;
   const base=peak?baseline.intervals[0]:intervalAt(baseline),future=peak?current.intervals[0]:intervalAt(current);
   if(impactState?.current===current&&impactState.base===base&&impactState.future===future&&
-    impactState.metric===metric&&impactState.peak===peak&&impactState.threshold===threshold&&impactState.raw===raw)return;
+    impactState.metric===metric&&impactState.peak===peak&&impactState.threshold===threshold&&impactState.raw===raw&&impactState.filter===filter)return;
   const results=roads.map((_,id)=>impactResult(id,base,future,peak,metric,threshold));
   const diagnosticMatch=current.id==='am-reconciled-100'&&$('period').value==='am'?D.impactReliability:null;
   assignImpactPriorities(results,metric,raw,diagnosticMatch);
-  impactState={current,base,future,metric,peak,threshold,raw,reliability:diagnosticMatch,results,scale:impactScales[metric][0],delta:r=>impactDelta(r,metric)};
+  impactState={current,base,future,metric,peak,threshold,raw,filter,reliability:diagnosticMatch,results,scale:impactScales[metric][0],delta:r=>impactDelta(r,metric)};
   $('impact-threshold').disabled=metric==='volume';
   const sections=D.corridors.flatMap(c=>c.edges.map((id,i)=>({id,label:c.label+' · '+c.directions[i],...results[id]})));
   const groups=metric==='volume'?['Lower volume','Higher volume']:['Most improved','Most worsened'];
@@ -347,15 +348,17 @@ function updateImpact(){
   const reliabilityNote=diagnosticMatch&&metric!=='volume'
     ? (raw?'Raw results shown, including seed-sensitive and short, low-exposure links.':'Dashed muted links are seed-sensitive or a specifically audited short, low-exposure fragment; select Raw results in Advanced Options to reveal them.')
     : 'No paired seed diagnostics cover most roads; untested links are not classified as reliable or unreliable.';
-  $('traffic-legend').innerHTML='<strong>Future minus baseline · '+(peak?'entire peak':'15 minutes')+'</strong>'+
+  const filterLabel={improvements:'Improvements only',deteriorations:'Deteriorations only',all:'All changes'}[filter];
+  $('traffic-legend').innerHTML='<strong>Future minus baseline · '+(peak?'entire peak':'15 minutes')+' · '+filterLabel+'</strong>'+
     '<span class="impact-gradient"></span><small>'+ (metric==='volume'?'Green: fewer entries · red: more entries. Volume alone does not measure congestion.':'Green: faster · red: slower.')+
-    ' Color and width cap at '+scale+' '+unit+'. Gray: unchanged or below sensitivity · pale dotted: insufficient data. Slate dashed: filtered from default emphasis. '+reliabilityNote+' Modeled differences only.</small>';
+    ' Color and width cap at '+scale+' '+unit+'. Gray: unchanged · pale gray: other direction filtered · pale dotted: insufficient data · slate dashed: reliability-screened. The selected map filter changes visual emphasis only; regional statistics still include all roads and both directions. '+reliabilityNote+' Modeled differences only.</small>';
   if(segment>=0)selectRoad(segment);
 }
-for(const id of ['impact-metric','impact-window','impact-threshold','impact-raw'])$(id).onchange=updateTrafficMaps;
+for(const id of ['impact-metric','impact-window','impact-threshold','impact-raw','impact-filter'])$(id).onchange=updateTrafficMaps;
 function updateTrafficMaps(){
   const compare=pairedMode();
   $('impact-controls').hidden=mode!=='diff';
+  $('impact-filter-bar').hidden=mode!=='diff';
   $('impact-ranking').hidden=mode!=='diff';
   if(mode==='diff'&&current)updateImpact();
   else impactState=null;
@@ -505,7 +508,7 @@ function renderCorridor(){
   const hourCount=(current.last-current.first)/3600;
   const metrics=[['Entries','entries',0],['Entries/hour','rate',0],['Mean speed (mph)','mph',1],
     ['Estimated section time (sec)','travel',1],['Estimated delay (sec)','delay',1],
-    ['Measured minutes below 60% of limit','slow',0],['Section vehicle miles','miles',1]];
+    ['Section vehicle miles','miles',1]];
   const values=corridor.edges.map(id=>[sectionSummary(baseline,id),sectionSummary(current,id)]);
   const chartMax=Math.max(1,...values.flat(2).flatMap(result=>result.bins.map(bin=>bin.entries)));
   target.innerHTML=values.map(([a,b],i)=>{
@@ -527,7 +530,7 @@ function renderCorridor(){
       '<p>Entries per '+current.interval/60+' min, shared scale 0–'+fmt(chartMax)+'. Blue baseline, teal selected.</p>'+
       '<div class="corridor-chart" aria-hidden="true">'+bars+'</div><details><summary>Chart values</summary><ol>'+
       a.bins.map((bin,k)=>'<li>'+fmt(bin.entries)+' → '+fmt(b.bins[k].entries)+'</li>').join('')+'</ol></details>';
-  }).join('')+'<p>One directed SUMO edge per direction. Counts mark entries at its upstream end and omit starts on the edge. Opposing edges may differ in length and are compared only with the same edge in the other run. Section time uses length ÷ mean speed. Delay is relative to the posted model speed. Minutes without speed measurements are excluded. Trip purpose and Palo Alto entry or exit cannot be inferred from these counts.</p>';
+  }).join('')+'<p>One directed SUMO edge per direction. Counts mark entries at its upstream end and omit starts on the edge. Opposing edges may differ in length and are compared only with the same edge in the other run. Estimated section time uses length ÷ exposure-weighted mean speed; delay is relative to the model road speed. Lower time and delay are better. Times are rounded to tenths of a second; on short links these are segment estimates, not full-journey time, and percentage changes can be sensitive to small baseline values. Trip purpose and Palo Alto entry or exit cannot be inferred from these counts.</p>';
 }
 function householdPanel(){
   return '<details><summary>Household demand and sensitivity</summary>'+

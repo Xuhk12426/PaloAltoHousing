@@ -36,7 +36,25 @@
       "futureArrived": 257,
       "matched": 200,
       "meanMinutesChange": -13.318,
-      "medianMinutesChange": -13.917
+      "medianMinutesChange": -13.917,
+      "baselineMinutes": 25.663,
+      "futureMinutes": 12.345,
+      "medianBaselineMinutes": 23.875,
+      "medianFutureMinutes": 9.333,
+      "thresholds": {
+        "1": {
+          "faster": 157,
+          "slower": 26
+        },
+        "3": {
+          "faster": 149,
+          "slower": 24
+        },
+        "5": {
+          "faster": 142,
+          "slower": 21
+        }
+      }
     },
     "paloAltoWorkplace": {
       "scheduled": 60,
@@ -46,7 +64,53 @@
       "futureArrived": 59,
       "matched": 46,
       "meanMinutesChange": -22.024,
-      "medianMinutesChange": -21.45
+      "medianMinutesChange": -21.45,
+      "baselineMinutes": 26.696,
+      "futureMinutes": 4.672,
+      "medianBaselineMinutes": 26.658,
+      "medianFutureMinutes": 4.533,
+      "thresholds": {
+        "1": {
+          "faster": 45,
+          "slower": 0
+        },
+        "3": {
+          "faster": 44,
+          "slower": 0
+        },
+        "5": {
+          "faster": 43,
+          "slower": 0
+        }
+      }
+    },
+    "paloAltoWorkTrips": {
+      "scheduled": 7864,
+      "baselineInserted": 7598,
+      "futureInserted": 7592,
+      "baselineArrived": 5163,
+      "futureArrived": 5186,
+      "matched": 5097,
+      "meanMinutesChange": -0.19,
+      "medianMinutesChange": 0.0,
+      "baselineMinutes": 25.812,
+      "futureMinutes": 25.622,
+      "medianBaselineMinutes": 24.417,
+      "medianFutureMinutes": 24.167,
+      "thresholds": {
+        "1": {
+          "faster": 595,
+          "slower": 346
+        },
+        "3": {
+          "faster": 232,
+          "slower": 127
+        },
+        "5": {
+          "faster": 167,
+          "slower": 102
+        }
+      }
     }
   },
   "routePairsVerified": 177811

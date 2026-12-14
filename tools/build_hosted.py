@@ -38,9 +38,30 @@ def impact_reliability(road_count=None):
             'baselineExposure368':seeds.get('368',{}).get('baseline',{}).get('exposureVehicleSeconds'),
             'defaultMuted':default_muted,
             'defaultReason':'; '.join(reasons) if reasons else None}
+    # A focused full-context follow-up for the 234 m San Mateo link. This is
+    # separate from the earlier nearby-road campaign and uses the same
+    # symmetric seed-sensitivity rule as the other audited links.
+    focused_path=ROOT/'research/diagnostics/single-edge-860806079.json'
+    focused=read(focused_path) if focused_path.exists() else None
+    if focused:
+        i=focused['edgeIndex']; pair=focused['matchedSeeds']
+        if i>=0 and (road_count is None or i<road_count):
+            left=pair['367']['futureMinusBaselineMph'];right=pair['368']['futureMinusBaselineMph']
+            spread=abs(left-right);mean_magnitude=(abs(left)+abs(right))/2
+            sensitive=max(abs(left),abs(right))>=1 and spread>mean_magnitude
+            flags[str(i)]={
+                'edgeId':focused['edgeId'],'road':focused['name'],'lengthM':focused['lengthM'],
+                'seed367Mph':round(left,2),'seed368Mph':round(right,2),
+                'seedSensitive':sensitive,'shortLowExposure':False,
+                'baselineExposure367':pair['367']['baselineExposureVehicleSeconds'],
+                'baselineExposure368':pair['368']['baselineExposureVehicleSeconds'],
+                'defaultMuted':sensitive,
+                'defaultReason':'The speed-change direction reverses across the two matched diagnostic seeds; queue onset is not reproducible at this link.' if sensitive else None,
+                'diagnosticOnly':True,
+            }
     return {'scenario':'am-reconciled-100','seedIds':[367,368],
             'source':'Targeted full-context SUMO diagnostics; diagnostic only, not production scenario outputs.',
-            'method':'The nearby diagnostic set measured 67 links; paired seed comparisons were retained for 22 specifically audited links and only those 22 are classified here. A link is seed-sensitive when at least one tested speed delta exceeds the map\'s existing 1 mph sensitivity setting and the absolute difference between seed-specific deltas exceeds their mean absolute delta. The specifically audited 6 m East Trimble fragment is also muted because its baseline exposure is below 500 vehicle-seconds in both seeds. Untested edges are not marked reliable or unreliable by this evidence.',
+            'method':'The nearby diagnostic set measured 67 links; paired seed comparisons were retained for 22 specifically audited links. A separate full-context paired follow-up tested the 234 m unnamed southeastbound San Mateo link. A link is seed-sensitive when at least one tested speed delta exceeds the map\'s existing 1 mph sensitivity setting and the absolute difference between seed-specific deltas exceeds their mean absolute delta. The specifically audited 6 m East Trimble fragment is also muted because its baseline exposure is below 500 vehicle-seconds in both seeds. Untested edges are not marked reliable or unreliable by this evidence.',
             'edges':flags}
 
 def resident_data(road_count=None):

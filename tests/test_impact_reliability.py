@@ -19,9 +19,16 @@ class ImpactReliabilityTests(unittest.TestCase):
         self.assertTrue(matches,(name,length))
         return matches[0]
 
-    def test_only_seed_paired_audited_links_are_classified(self):
-        self.assertEqual(len(self.edges),22)
+    def test_seed_paired_and_focused_links_are_classified(self):
+        self.assertEqual(len(self.edges),23)
         self.assertIn('22 specifically audited links',self.payload['method'])
+        edge=self.edges['135571']
+        self.assertEqual(edge['edgeId'],'860806079')
+        self.assertEqual(edge['lengthM'],234)
+        self.assertAlmostEqual(edge['seed367Mph'],-43.30,places=2)
+        self.assertAlmostEqual(edge['seed368Mph'],9.30,places=2)
+        self.assertTrue(edge['defaultMuted'])
+        self.assertTrue(edge['diagnosticOnly'])
 
     def test_unstable_changes_of_either_sign_are_muted(self):
         for edge in self.edges.values():

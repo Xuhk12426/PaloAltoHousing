@@ -158,3 +158,4 @@
 @media(min-width:1000px){.resident h1{max-width:15ch}}
 .resident-map-credit{padding:2px 9px;text-align:right;background:#e9eeea;font-size:.72rem}
 .road-panel .road-caution{margin:7px 0;padding:6px 7px;border-left:3px solid #d09337;background:#fbf4e8;color:#543c20;line-height:1.4}
+.impact-filter{display:grid;grid-template-columns:auto minmax(155px,1fr);align-items:center;gap:8px;font-size:11px;font-weight:700;color:#31535a}.impact-filter[hidden]{display:none}.impact-filter select{max-width:230px}

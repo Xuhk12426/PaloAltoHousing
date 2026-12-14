@@ -1,0 +1,818 @@
+{
+  "title": "Focused full-context reproducibility check for the 234 m unnamed southeastbound road",
+  "scenario": "am-reconciled-100",
+  "edgeId": "860806079",
+  "edgeIndex": 135571,
+  "name": "",
+  "direction": "southeastbound",
+  "lengthM": 234,
+  "productionMeasurement": {
+    "source": "Existing published production edge measurements; retained unchanged",
+    "baselineMph": 48.48,
+    "futureMph": 5.18,
+    "changeMph": -43.3,
+    "baselineEntries": 426,
+    "futureEntries": 417,
+    "baselineTravelTimeSeconds": 10.8,
+    "futureTravelTimeSeconds": 101.1
+  },
+  "simulation": {
+    "type": "targeted edgeData measurement within full regional SUMO network",
+    "networkSha256": "4c630d6ddb7d885b345bd4ccd4fa787760778b1c5734656e54b00996689f879e",
+    "baselineRoutesSha256": "69eab0f01acbb69f83a5afa23b0fb651dd4226e6616d914309f119f3967c1dca",
+    "futureRoutesSha256": "b7432aea5e351f41587c3b44658de9b6ab52779444c0e21e3b7b40c71acf4a34",
+    "sumoVersion": "1.29",
+    "seeds": [
+      367,
+      368
+    ],
+    "measurementWindow": "simulation seconds 1800\u20139000 (06:30\u201308:30), 5-minute bins",
+    "trajectoryCapture": 0,
+    "edgeDataOnly": [
+      "860806079"
+    ],
+    "simulationConfigurationsIdenticalExceptForHousingTrips": true
+  },
+  "matchedSeeds": {
+    "367": {
+      "baselineMph": 48.47148287541659,
+      "futureMph": 5.16933720285487,
+      "futureMinusBaselineMph": -43.30214567256172,
+      "baselineEntries": 426,
+      "futureEntries": 417,
+      "baselineExposureVehicleSeconds": 4600.03,
+      "futureExposureVehicleSeconds": 42190.97,
+      "baselineIntervals": [
+        {
+          "begin": "1800.00",
+          "end": "2100.00",
+          "sampledSeconds": "204.04",
+          "speed": "22.22",
+          "entered": "20",
+          "traveltime": "10.53"
+        },
+        {
+          "begin": "2100.00",
+          "end": "2400.00",
+          "sampledSeconds": "205.66",
+          "speed": "21.92",
+          "entered": "19",
+          "traveltime": "10.67"
+        },
+        {
+          "begin": "2400.00",
+          "end": "2700.00",
+          "sampledSeconds": "204.95",
+          "speed": "20.96",
+          "entered": "18",
+          "traveltime": "11.16"
+        },
+        {
+          "begin": "2700.00",
+          "end": "3000.00",
+          "sampledSeconds": "315.40",
+          "speed": "22.05",
+          "entered": "30",
+          "traveltime": "10.61"
+        },
+        {
+          "begin": "3000.00",
+          "end": "3300.00",
+          "sampledSeconds": "185.54",
+          "speed": "21.78",
+          "entered": "17",
+          "traveltime": "10.74"
+        },
+        {
+          "begin": "3300.00",
+          "end": "3600.00",
+          "sampledSeconds": "341.27",
+          "speed": "21.25",
+          "entered": "31",
+          "traveltime": "11.01"
+        },
+        {
+          "begin": "3600.00",
+          "end": "3900.00",
+          "sampledSeconds": "322.22",
+          "speed": "21.79",
+          "entered": "30",
+          "traveltime": "10.74"
+        },
+        {
+          "begin": "3900.00",
+          "end": "4200.00",
+          "sampledSeconds": "267.81",
+          "speed": "20.97",
+          "entered": "24",
+          "traveltime": "11.16"
+        },
+        {
+          "begin": "4200.00",
+          "end": "4500.00",
+          "sampledSeconds": "401.13",
+          "speed": "21.21",
+          "entered": "37",
+          "traveltime": "11.03"
+        },
+        {
+          "begin": "4500.00",
+          "end": "4800.00",
+          "sampledSeconds": "325.23",
+          "speed": "21.92",
+          "entered": "30",
+          "traveltime": "10.68"
+        },
+        {
+          "begin": "4800.00",
+          "end": "5100.00",
+          "sampledSeconds": "376.72",
+          "speed": "21.84",
+          "entered": "35",
+          "traveltime": "10.71"
+        },
+        {
+          "begin": "5100.00",
+          "end": "5400.00",
+          "sampledSeconds": "183.84",
+          "speed": "21.91",
+          "entered": "18",
+          "traveltime": "10.68"
+        },
+        {
+          "begin": "5400.00",
+          "end": "5700.00",
+          "sampledSeconds": "255.20",
+          "speed": "21.81",
+          "entered": "23",
+          "traveltime": "10.73"
+        },
+        {
+          "begin": "5700.00",
+          "end": "6000.00",
+          "sampledSeconds": "199.18",
+          "speed": "21.30",
+          "entered": "19",
+          "traveltime": "10.99"
+        },
+        {
+          "begin": "6000.00",
+          "end": "6300.00",
+          "sampledSeconds": "175.28",
+          "speed": "22.52",
+          "entered": "16",
+          "traveltime": "10.39"
+        },
+        {
+          "begin": "6300.00",
+          "end": "6600.00",
+          "sampledSeconds": "119.38",
+          "speed": "21.97",
+          "entered": "12",
+          "traveltime": "10.65"
+        },
+        {
+          "begin": "6600.00",
+          "end": "6900.00",
+          "sampledSeconds": "145.14",
+          "speed": "21.64",
+          "entered": "13",
+          "traveltime": "10.81"
+        },
+        {
+          "begin": "6900.00",
+          "end": "7200.00",
+          "sampledSeconds": "107.45",
+          "speed": "22.58",
+          "entered": "10",
+          "traveltime": "10.36"
+        },
+        {
+          "begin": "7200.00",
+          "end": "7500.00",
+          "sampledSeconds": "105.01",
+          "speed": "22.28",
+          "entered": "10",
+          "traveltime": "10.50"
+        },
+        {
+          "begin": "7500.00",
+          "end": "7800.00",
+          "sampledSeconds": "95.28",
+          "speed": "19.65",
+          "entered": "8",
+          "traveltime": "11.91"
+        },
+        {
+          "begin": "7800.00",
+          "end": "8100.00",
+          "sampledSeconds": "64.30",
+          "speed": "21.84",
+          "entered": "6",
+          "traveltime": "10.72"
+        }
+      ],
+      "futureIntervals": [
+        {
+          "begin": "1800.00",
+          "end": "2100.00",
+          "sampledSeconds": "203.81",
+          "speed": "22.24",
+          "entered": "20",
+          "traveltime": "10.52"
+        },
+        {
+          "begin": "2100.00",
+          "end": "2400.00",
+          "sampledSeconds": "199.48",
+          "speed": "21.85",
+          "entered": "18",
+          "traveltime": "10.71"
+        },
+        {
+          "begin": "2400.00",
+          "end": "2700.00",
+          "sampledSeconds": "221.28",
+          "speed": "21.15",
+          "entered": "20",
+          "traveltime": "11.06"
+        },
+        {
+          "begin": "2700.00",
+          "end": "3000.00",
+          "sampledSeconds": "294.75",
+          "speed": "22.23",
+          "entered": "28",
+          "traveltime": "10.53"
+        },
+        {
+          "begin": "3000.00",
+          "end": "3300.00",
+          "sampledSeconds": "181.93",
+          "speed": "21.86",
+          "entered": "17",
+          "traveltime": "10.70"
+        },
+        {
+          "begin": "3300.00",
+          "end": "3600.00",
+          "sampledSeconds": "305.05",
+          "speed": "21.48",
+          "entered": "28",
+          "traveltime": "10.89"
+        },
+        {
+          "begin": "3600.00",
+          "end": "3900.00",
+          "sampledSeconds": "285.97",
+          "speed": "22.03",
+          "entered": "28",
+          "traveltime": "10.62"
+        },
+        {
+          "begin": "3900.00",
+          "end": "4200.00",
+          "sampledSeconds": "254.03",
+          "speed": "21.26",
+          "entered": "22",
+          "traveltime": "11.01"
+        },
+        {
+          "begin": "4200.00",
+          "end": "4500.00",
+          "sampledSeconds": "412.43",
+          "speed": "21.20",
+          "entered": "38",
+          "traveltime": "11.04"
+        },
+        {
+          "begin": "4500.00",
+          "end": "4800.00",
+          "sampledSeconds": "330.41",
+          "speed": "22.19",
+          "entered": "31",
+          "traveltime": "10.55"
+        },
+        {
+          "begin": "4800.00",
+          "end": "5100.00",
+          "sampledSeconds": "357.43",
+          "speed": "21.80",
+          "entered": "33",
+          "traveltime": "10.73"
+        },
+        {
+          "begin": "5100.00",
+          "end": "5400.00",
+          "sampledSeconds": "201.53",
+          "speed": "22.06",
+          "entered": "19",
+          "traveltime": "10.61"
+        },
+        {
+          "begin": "5400.00",
+          "end": "5700.00",
+          "sampledSeconds": "237.35",
+          "speed": "21.69",
+          "entered": "22",
+          "traveltime": "10.79"
+        },
+        {
+          "begin": "5700.00",
+          "end": "6000.00",
+          "sampledSeconds": "208.10",
+          "speed": "21.36",
+          "entered": "19",
+          "traveltime": "10.95"
+        },
+        {
+          "begin": "6000.00",
+          "end": "6300.00",
+          "sampledSeconds": "154.85",
+          "speed": "22.67",
+          "entered": "15",
+          "traveltime": "10.32"
+        },
+        {
+          "begin": "6300.00",
+          "end": "6600.00",
+          "sampledSeconds": "117.75",
+          "speed": "22.28",
+          "entered": "12",
+          "traveltime": "10.50"
+        },
+        {
+          "begin": "6600.00",
+          "end": "6900.00",
+          "sampledSeconds": "224.34",
+          "speed": "13.87",
+          "entered": "13",
+          "traveltime": "16.88"
+        },
+        {
+          "begin": "6900.00",
+          "end": "7200.00",
+          "sampledSeconds": "2424.40",
+          "speed": "0.98",
+          "entered": "10",
+          "traveltime": "238.51"
+        },
+        {
+          "begin": "7200.00",
+          "end": "7500.00",
+          "sampledSeconds": "4219.29",
+          "speed": "0.48",
+          "entered": "10",
+          "traveltime": "486.84"
+        },
+        {
+          "begin": "7500.00",
+          "end": "7800.00",
+          "sampledSeconds": "6376.30",
+          "speed": "0.34",
+          "entered": "8",
+          "traveltime": "682.02"
+        },
+        {
+          "begin": "7800.00",
+          "end": "8100.00",
+          "sampledSeconds": "6775.09",
+          "speed": "0.18",
+          "entered": "6",
+          "traveltime": "1274.31"
+        },
+        {
+          "begin": "8100.00",
+          "end": "8400.00",
+          "sampledSeconds": "6833.81",
+          "speed": "0.03",
+          "entered": "0",
+          "traveltime": "7300.36"
+        },
+        {
+          "begin": "8400.00",
+          "end": "8700.00",
+          "sampledSeconds": "6049.90",
+          "speed": "0.00",
+          "entered": "0",
+          "traveltime": "100000.00"
+        },
+        {
+          "begin": "8700.00",
+          "end": "9000.00",
+          "sampledSeconds": "5321.69",
+          "speed": "0.00",
+          "entered": "0",
+          "traveltime": "100000.00"
+        }
+      ]
+    },
+    "368": {
+      "baselineMph": 3.910620796311606,
+      "futureMph": 13.208690468173664,
+      "futureMinusBaselineMph": 9.298069671862057,
+      "baselineEntries": 426,
+      "futureEntries": 416,
+      "baselineExposureVehicleSeconds": 57023.82,
+      "futureExposureVehicleSeconds": 16490.01,
+      "baselineIntervals": [
+        {
+          "begin": "1800.00",
+          "end": "2100.00",
+          "sampledSeconds": "213.80",
+          "speed": "22.15",
+          "entered": "20",
+          "traveltime": "10.56"
+        },
+        {
+          "begin": "2100.00",
+          "end": "2400.00",
+          "sampledSeconds": "196.95",
+          "speed": "22.57",
+          "entered": "19",
+          "traveltime": "10.37"
+        },
+        {
+          "begin": "2400.00",
+          "end": "2700.00",
+          "sampledSeconds": "196.42",
+          "speed": "22.55",
+          "entered": "19",
+          "traveltime": "10.38"
+        },
+        {
+          "begin": "2700.00",
+          "end": "3000.00",
+          "sampledSeconds": "308.86",
+          "speed": "22.03",
+          "entered": "29",
+          "traveltime": "10.62"
+        },
+        {
+          "begin": "3000.00",
+          "end": "3300.00",
+          "sampledSeconds": "191.09",
+          "speed": "21.94",
+          "entered": "19",
+          "traveltime": "10.66"
+        },
+        {
+          "begin": "3300.00",
+          "end": "3600.00",
+          "sampledSeconds": "320.38",
+          "speed": "22.02",
+          "entered": "30",
+          "traveltime": "10.63"
+        },
+        {
+          "begin": "3600.00",
+          "end": "3900.00",
+          "sampledSeconds": "297.92",
+          "speed": "21.93",
+          "entered": "27",
+          "traveltime": "10.67"
+        },
+        {
+          "begin": "3900.00",
+          "end": "4200.00",
+          "sampledSeconds": "284.33",
+          "speed": "21.40",
+          "entered": "26",
+          "traveltime": "10.94"
+        },
+        {
+          "begin": "4200.00",
+          "end": "4500.00",
+          "sampledSeconds": "386.59",
+          "speed": "21.85",
+          "entered": "37",
+          "traveltime": "10.71"
+        },
+        {
+          "begin": "4500.00",
+          "end": "4800.00",
+          "sampledSeconds": "320.70",
+          "speed": "21.82",
+          "entered": "29",
+          "traveltime": "10.72"
+        },
+        {
+          "begin": "4800.00",
+          "end": "5100.00",
+          "sampledSeconds": "395.17",
+          "speed": "21.28",
+          "entered": "36",
+          "traveltime": "11.00"
+        },
+        {
+          "begin": "5100.00",
+          "end": "5400.00",
+          "sampledSeconds": "220.49",
+          "speed": "21.94",
+          "entered": "22",
+          "traveltime": "10.67"
+        },
+        {
+          "begin": "5400.00",
+          "end": "5700.00",
+          "sampledSeconds": "243.16",
+          "speed": "21.55",
+          "entered": "21",
+          "traveltime": "10.86"
+        },
+        {
+          "begin": "5700.00",
+          "end": "6000.00",
+          "sampledSeconds": "182.92",
+          "speed": "21.75",
+          "entered": "17",
+          "traveltime": "10.76"
+        },
+        {
+          "begin": "6000.00",
+          "end": "6300.00",
+          "sampledSeconds": "167.56",
+          "speed": "22.34",
+          "entered": "16",
+          "traveltime": "10.47"
+        },
+        {
+          "begin": "6300.00",
+          "end": "6600.00",
+          "sampledSeconds": "132.00",
+          "speed": "18.37",
+          "entered": "11",
+          "traveltime": "12.74"
+        },
+        {
+          "begin": "6600.00",
+          "end": "6900.00",
+          "sampledSeconds": "2436.83",
+          "speed": "1.29",
+          "entered": "14",
+          "traveltime": "181.81"
+        },
+        {
+          "begin": "6900.00",
+          "end": "7200.00",
+          "sampledSeconds": "5031.70",
+          "speed": "0.47",
+          "entered": "10",
+          "traveltime": "500.55"
+        },
+        {
+          "begin": "7200.00",
+          "end": "7500.00",
+          "sampledSeconds": "6478.94",
+          "speed": "0.35",
+          "entered": "11",
+          "traveltime": "660.75"
+        },
+        {
+          "begin": "7500.00",
+          "end": "7800.00",
+          "sampledSeconds": "8445.53",
+          "speed": "0.24",
+          "entered": "7",
+          "traveltime": "968.46"
+        },
+        {
+          "begin": "7800.00",
+          "end": "8100.00",
+          "sampledSeconds": "8525.20",
+          "speed": "0.12",
+          "entered": "5",
+          "traveltime": "1900.92"
+        },
+        {
+          "begin": "8100.00",
+          "end": "8400.00",
+          "sampledSeconds": "8254.08",
+          "speed": "0.03",
+          "entered": "0",
+          "traveltime": "8368.30"
+        },
+        {
+          "begin": "8400.00",
+          "end": "8700.00",
+          "sampledSeconds": "7346.62",
+          "speed": "0.00",
+          "entered": "0",
+          "traveltime": "47912.25"
+        },
+        {
+          "begin": "8700.00",
+          "end": "9000.00",
+          "sampledSeconds": "6446.58",
+          "speed": "0.04",
+          "entered": "1",
+          "traveltime": "6276.29"
+        }
+      ],
+      "futureIntervals": [
+        {
+          "begin": "1800.00",
+          "end": "2100.00",
+          "sampledSeconds": "202.75",
+          "speed": "21.93",
+          "entered": "19",
+          "traveltime": "10.67"
+        },
+        {
+          "begin": "2100.00",
+          "end": "2400.00",
+          "sampledSeconds": "206.59",
+          "speed": "22.65",
+          "entered": "20",
+          "traveltime": "10.33"
+        },
+        {
+          "begin": "2400.00",
+          "end": "2700.00",
+          "sampledSeconds": "195.96",
+          "speed": "22.62",
+          "entered": "19",
+          "traveltime": "10.34"
+        },
+        {
+          "begin": "2700.00",
+          "end": "3000.00",
+          "sampledSeconds": "295.91",
+          "speed": "22.19",
+          "entered": "28",
+          "traveltime": "10.55"
+        },
+        {
+          "begin": "3000.00",
+          "end": "3300.00",
+          "sampledSeconds": "189.42",
+          "speed": "22.24",
+          "entered": "18",
+          "traveltime": "10.52"
+        },
+        {
+          "begin": "3300.00",
+          "end": "3600.00",
+          "sampledSeconds": "281.39",
+          "speed": "21.77",
+          "entered": "27",
+          "traveltime": "10.75"
+        },
+        {
+          "begin": "3600.00",
+          "end": "3900.00",
+          "sampledSeconds": "284.41",
+          "speed": "22.07",
+          "entered": "26",
+          "traveltime": "10.60"
+        },
+        {
+          "begin": "3900.00",
+          "end": "4200.00",
+          "sampledSeconds": "281.20",
+          "speed": "21.64",
+          "entered": "26",
+          "traveltime": "10.82"
+        },
+        {
+          "begin": "4200.00",
+          "end": "4500.00",
+          "sampledSeconds": "373.08",
+          "speed": "22.01",
+          "entered": "36",
+          "traveltime": "10.63"
+        },
+        {
+          "begin": "4500.00",
+          "end": "4800.00",
+          "sampledSeconds": "321.57",
+          "speed": "21.76",
+          "entered": "29",
+          "traveltime": "10.75"
+        },
+        {
+          "begin": "4800.00",
+          "end": "5100.00",
+          "sampledSeconds": "371.83",
+          "speed": "21.35",
+          "entered": "34",
+          "traveltime": "10.96"
+        },
+        {
+          "begin": "5100.00",
+          "end": "5400.00",
+          "sampledSeconds": "226.35",
+          "speed": "20.74",
+          "entered": "20",
+          "traveltime": "11.28"
+        },
+        {
+          "begin": "5400.00",
+          "end": "5700.00",
+          "sampledSeconds": "250.47",
+          "speed": "21.49",
+          "entered": "23",
+          "traveltime": "10.89"
+        },
+        {
+          "begin": "5700.00",
+          "end": "6000.00",
+          "sampledSeconds": "192.64",
+          "speed": "21.86",
+          "entered": "18",
+          "traveltime": "10.70"
+        },
+        {
+          "begin": "6000.00",
+          "end": "6300.00",
+          "sampledSeconds": "160.34",
+          "speed": "21.89",
+          "entered": "15",
+          "traveltime": "10.69"
+        },
+        {
+          "begin": "6300.00",
+          "end": "6600.00",
+          "sampledSeconds": "113.53",
+          "speed": "21.48",
+          "entered": "11",
+          "traveltime": "10.89"
+        },
+        {
+          "begin": "6600.00",
+          "end": "6900.00",
+          "sampledSeconds": "156.12",
+          "speed": "21.85",
+          "entered": "14",
+          "traveltime": "10.71"
+        },
+        {
+          "begin": "6900.00",
+          "end": "7200.00",
+          "sampledSeconds": "334.68",
+          "speed": "6.90",
+          "entered": "10",
+          "traveltime": "33.90"
+        },
+        {
+          "begin": "7200.00",
+          "end": "7500.00",
+          "sampledSeconds": "1286.34",
+          "speed": "1.92",
+          "entered": "11",
+          "traveltime": "121.98"
+        },
+        {
+          "begin": "7500.00",
+          "end": "7800.00",
+          "sampledSeconds": "3147.20",
+          "speed": "0.55",
+          "entered": "7",
+          "traveltime": "429.27"
+        },
+        {
+          "begin": "7800.00",
+          "end": "8100.00",
+          "sampledSeconds": "3023.76",
+          "speed": "0.36",
+          "entered": "5",
+          "traveltime": "654.71"
+        },
+        {
+          "begin": "8100.00",
+          "end": "8400.00",
+          "sampledSeconds": "2637.30",
+          "speed": "0.05",
+          "entered": "0",
+          "traveltime": "4684.16"
+        },
+        {
+          "begin": "8400.00",
+          "end": "8700.00",
+          "sampledSeconds": "1519.51",
+          "speed": "0.01",
+          "entered": "0",
+          "traveltime": "26334.94"
+        },
+        {
+          "begin": "8700.00",
+          "end": "9000.00",
+          "sampledSeconds": "437.66",
+          "speed": "0.01",
+          "entered": "0",
+          "traveltime": "39875.94"
+        }
+      ]
+    }
+  },
+  "reliability": {
+    "classification": "unreliable for prominent default impact display",
+    "criterion": "Same symmetric two-seed display criterion already used by the map: at least one absolute change is >=1 mph, and the absolute difference between seed changes exceeds their mean absolute magnitude.",
+    "seedDeltaSpreadMph": 52.60021534442378,
+    "meanAbsoluteSeedDeltaMph": 26.30010767221189,
+    "directionReversed": true,
+    "defaultMuted": true,
+    "reason": "The paired seed results reverse sign (\u221243.30 mph versus +9.30 mph), and exposure-weighted speed collapses very late in the peak in both cases. Queue onset/timing at this road is seed-sensitive, so the single production difference is not reproducible."
+  },
+  "interpretation": "This flags display reliability only. It does not alter production measurements, SUMO demand, road values, or simulation outputs. The original production result remains available under Raw results and in road details. Diagnostic seeds are not a formal significance test."
+}

@@ -4,13 +4,13 @@
 
 A public guide to Palo Alto housing development and its possible effects on Bay Area commutes. The Overview presents directional road measurements, connected modeled road paths, paired morning trips and trade-offs across housing cases. The Housing and Traffic maps preserve the underlying research and simulation.
 
-`dist/site/index.html` is the hosted multi-file edition. It defers geometry until a map opens and downloads simulation data only when the Traffic map is opened and fetches vehicle positions in five-minute chunks as playback advances. `dist/PaloAltoHousing.html` is a self-contained offline edition that opens directly from a file URL. It keeps the complete research and full-run traffic statistics and retains one tenth of the hosted vehicle sample. The nine hosted scenarios uniformly record 15% of simulated vehicles every five seconds.
+The public edition is the hosted multi-file site in `dist/site/`. It defers geometry until a map opens and downloads simulation data only when the Traffic map is opened; vehicle positions load in five-minute chunks as playback advances. The nine hosted scenarios uniformly record 15% of simulated vehicles every five seconds. A historical standalone artifact and its build script remain in Git history for reproducibility, but the site no longer links or deploys an offline edition.
 
 The traffic controls include a persistent **Show vehicles** preference. Turning it off leaves SUMO road congestion colors, playback, statistics, and comparison maps active while skipping trajectory downloads and decoding. The same setting applies to both comparison views and is stored locally by the browser.
 
 **Traffic Impact** compares directional road segments over the current 15-minute interval or the whole modeled peak. The 1, 3 and 5 mph presets control highlighting for speed, percentage speed and estimated segment time. Volume uses directional entry counts and its own coverage rule. The map legend identifies the color and width caps. The ranked lists compare fixed directional corridor sections. These are modeled differences with no statistical significance test.
 
-For the reconciled morning case, the default Traffic Impact overlay de-emphasizes 17 of the 22 specifically audited links because matched SUMO seed reruns show unstable changes or a very short, low-exposure link. The raw production measurements remain available through **Advanced Options → Raw results**. Road-label priority combines estimated segment travel-time impact, observed vehicle exposure, segment length, road class and neighboring-link consistency; it does not average or alter measurements. Paired seed evidence covers only those 22 links, not all roads. See [the default map reliability and label method](research/methodology.md#default-traffic-impact-map-emphasis).
+For the reconciled morning case, matched SUMO seed diagnostics de-emphasize the 18 of 23 targeted links flagged as unstable or very short and low-exposure, including the 234 m San Mateo link whose change reverses from −43.30 mph to +9.30 mph across seeds. Original production measurements remain available in selected road details and **Advanced Options → Raw results**. Traffic Impact defaults to **Improvements only** as a map filter; that filter does not alter regional statistics, raw results or underlying measurements. Road-label priority combines estimated segment travel-time impact, observed vehicle exposure, segment length, road class and neighboring-link consistency. Most roads are not covered by paired seeds. See [the default map reliability and label method](research/methodology.md#default-traffic-impact-map-emphasis).
 
 ## Research scope
 
@@ -37,19 +37,18 @@ December 2026 reruns inspected six reported locations, ran four matched full-net
 | `simulation/gateways.json` | Road-reference-matched regional gateway anchors |
 | `tools/` | Acquisition, preparation, SUMO generation, binary export and validation |
 | `data/processed/playback/` | Versioned binary position chunks and per-scenario full metric summaries |
-| `web/` | Standalone viewer source |
-| `tests/verify_offline.py` | Filesystem, offline and interaction verification |
+| `web/` | Hosted viewer source |
+| `tests/verify_hosted.py` | Hosted assets and scenario verification |
 
 ## Build from the supplied processed files
 
 Python 3.12 was used. The export itself uses the standard library and does not need external access.
 
 ```sh
-python3 tools/build_standalone.py
 python3 tools/build_hosted.py
 ```
 
-After new SUMO runs, package their position files before building the two editions:
+After new SUMO runs, package their position files before building the hosted edition:
 
 ```sh
 python3 tools/package_simulation_data.py --all
@@ -81,7 +80,7 @@ python tools/run_simulations.py --matched-gateways --evening 0 100
 python tools/prepare_corridors.py
 python tools/validate_data.py
 python tools/build_manifest.py
-python tools/build_standalone.py
+python tools/build_hosted.py
 ```
 
 City pages and downloads can change after the snapshot. Use the preserved processed records and input checksums to reproduce this release. The run command skips existing processed checkpoint files. The released gateway method matches OSM road-reference numbers. The earlier proximity-only pilot is documented in the queue audit. Pass `--evening` to reverse commute direction and generate a separate period. Route caching reuses verified shortest routes for identical origin and destination edges.
@@ -94,27 +93,28 @@ OpenStreetMap roads © OpenStreetMap contributors. The [Open Database License](h
 
 ## Browser checks
 
-The Playwright check copies the final HTML to a fresh temporary directory. It disables network access and tests the actual `file://` document. The desktop Chromium installation on this Cloud image applied a policy that blocked local file navigation. The Playwright Chrome Headless Shell test runtime was used on Linux. Browser setup is separate from the delivered HTML. Linux WebKit’s offline-emulation flag prevented local filesystem navigation in a minimal test. The WebKit suite blocks all HTTP(S) requests by interception before navigating to the local file.
+The current hosted interaction check is `tests/verify_hosted_experience.py`. It exercises the Overview route and commute defaults, map filters, traffic-data invariance and layout at desktop and mobile sizes in Chromium. WebKit/Safari could not be tested in this Linux runtime because its Playwright browser dependencies (GTK 4 and related libraries) are unavailable; this does not represent a macOS Safari test.
 
 ```sh
-PLAYWRIGHT_BROWSERS_PATH="$PWD/.browsers" python3 tests/verify_offline.py
+python3 tests/verify_hosted.py
+python3 tests/verify_hosted_experience.py
 ```
 
 ## GitHub Pages
 
-The Pages workflow rebuilds the hosted site from source and committed processed playback chunks, then publishes the offline HTML at `PaloAltoHousing.html` as a download. It does not run SUMO. The expanded edition stages 536,911,897 bytes, including the 75,128,103-byte offline file.
+The Pages workflow rebuilds and publishes only the hosted site from source and committed processed playback chunks. It does not run SUMO or package the historical standalone HTML; deployment stages files from `dist/site/` only.
 
 ### Household demand and road section comparisons
 
-Traffic offers Traffic Impact, Side-by-Side and Before/After Slider views. Select a corridor to see directional SUMO edge counts, speed, estimated segment travel time and comparable time bins. Open Household demand and sensitivity to explore ACS-informed analytical estimates for 0, 2,368, 2,831 and a hypothetical 4,000 added homes. These estimates are separate from recorded playback.
+Traffic offers Traffic Impact, Side-by-Side and Before/After Slider views. Traffic Impact defaults to **Improvements only**; switch to Deteriorations only or All changes to change map emphasis. Regional metrics and the road measurements do not change with this filter. Select a corridor to see directional SUMO edge counts, speed, estimated segment travel time and comparable time bins. The Overview also compares morning work trips specifically to Palo Alto against the reconciled scenario, with a relocated-worker subset as an alternative.
 
 Reproduce the estimates with `python3 tools/household_demand.py` and run their accounting checks with `python3 tests/test_household_demand.py`. See [methodology](research/methodology.md) for source definitions and uncertainty.
 
-The website opens to the Overview. Its resident comparisons and limitations are documented in [analysis methods](research/resident-analysis.md). Select **Housing** to open the atlas. Use **Find a project** to search or apply additional filters. Traffic opens to speed change in mph with vehicle markers off for new visitors. **Advanced Options** holds extra display and scenario settings, **Details** holds numerical comparisons, and **Methods** contains sources, methods and the offline download. The focused Chromium check is `tests/verify_submission.py` and accepts the hosted URL through `PAH_TEST_URL`.
+The website opens to the Overview. Its resident comparisons and limitations are documented in [analysis methods](research/resident-analysis.md). Select **Housing** to open the atlas. Use **Find a project** to search or apply additional filters. Traffic opens to speed change in mph with vehicle markers off for new visitors. **Advanced Options** holds extra display and scenario settings, **Details** holds numerical comparisons, and **About** contains sources, methods and limitations. The hosted verification workflow checks the build and scenario assets before publication.
 
 ### Regional area-to-area route comparison
 
-The Overview's **Compare a road stretch** section offers 32 named modeled area reference points, separate start/end search, a swap control, available preferred-road paths, network distance and map highlighting. Paths use connected passenger-legal roads and remain fixed across the scenario comparison. In the retained SUMO outputs, common routes do not have sufficient measurements on every link for a full area-to-area trip time; the viewer reports road-distance coverage and does not extrapolate missing links. The directory is lazy-loaded when opened. See [route measurement and coverage rules](research/resident-analysis.md).
+The Overview's **Compare a road stretch** section offers 32 named modeled area reference points, separate start/end search, a swap control, available preferred-road paths, network distance and map highlighting. The default example compares Downtown San José to Downtown Sunnyvale. Its 8.67-mile measured stretch is 1.76 minutes faster in the reconciled case, with 77.2% path-distance coverage; it is labeled as an example, not a representative regional effect or full trip ETA. Paths use connected passenger-legal roads and remain fixed across the scenario comparison. Common routes lack measurements on every link, so unavailable sections are not extrapolated. The directory is lazy-loaded when opened. See [route measurement and coverage rules](research/resident-analysis.md).
 
 ### Reported morning edge changes
 

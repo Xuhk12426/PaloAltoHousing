@@ -354,17 +354,20 @@ class AtlasMap{
       const road=this.roads[id],result=results[id];
       if(this.view.span>.24&&road.cls===0)continue;
       const filtered=!this.impact.raw&&result.suppressed;
-      const strength=result.missing?-101:filtered?-102:result.neutral?0:
+      const sign=Math.sign(result.benefit);
+      const directionFiltered=(this.impact.filter==='improvements'&&sign<0)||
+        (this.impact.filter==='deteriorations'&&sign>0);
+      const strength=result.missing?-101:filtered?-102:directionFiltered?-103:result.neutral?0:
         Math.sign(result.benefit)*Math.max(1,Math.round(100*Math.min(1,Math.abs(result.delta)/scale)));
       if(!bins.has(strength))bins.set(strength,[]);
       bins.get(strength).push(id);
-      if(strength&&strength!==-101&&strength!==-102)labels.push(id);
+      if(strength&&strength!==-101&&strength!==-102&&strength!==-103)labels.push(id);
     }
     for(const [strength,ids] of [...bins].sort(([a],[b])=>Math.abs(a===-101?0:a)-Math.abs(b===-101?0:b))){
       const t=Math.abs(strength)/100;
-      ctx.strokeStyle=strength===-101?'#8c9698':strength===-102?'#7b6875':strength===0?'#aeb7b6':
+      ctx.strokeStyle=strength===-101?'#8c9698':strength===-102?'#7b6875':strength===-103?'#d5ddda':strength===0?'#aeb7b6':
         strength>0?`hsl(153 58% ${59-32*t}%)`:`hsl(5 68% ${72-30*t}%)`;
-      ctx.lineWidth=strength===-101||strength===-102?1.3:strength===0?1.4:1.8+4*t;
+      ctx.lineWidth=strength===-101||strength===-102?1.3:strength===-103?1.1:strength===0?1.4:1.8+4*t;
       ctx.setLineDash(strength===-101?[2,4]:strength===-102?[6,3]:[]);
       ctx.beginPath();
       for(const id of ids)this.routePath(ctx,this.roads[id].coords,true);
