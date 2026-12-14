@@ -442,9 +442,6 @@
 
     function renderComparison() {
       renderDrive();
-      renderCorridors();
-      renderAreas();
-      renderScenarios();
     }
 
     origin.replaceChildren(...[...new Set(routeOptions.map(route=>route.from))].sort().map(name=>new Option(name)));
@@ -463,8 +460,6 @@
     new ResizeObserver(()=>{drawPreview($('resident-region'));drawPreview($('resident-drive'),selectedRoute())}).observe($('overview'));
     renderHeadline();
     renderComparison();
-    renderCohorts();
-    renderAffordability();
     const routeLoader=new IntersectionObserver(entries=>{
       if(!entries.some(entry=>entry.isIntersecting))return;
       routeLoader.disconnect();

@@ -27,16 +27,6 @@ def exercise(browser,width,height):
         assert expected in route,(expected,route)
     assert 'not a regional average' in route
 
-    assert 'How does housing affect commutes to Palo Alto?' in page.locator('#resident-cohorts').inner_text()
-    assert page.locator('#cohort-group').input_value()=='paloAltoWorkTrips'
-    assert page.locator('#cohort-threshold').input_value()=='5'
-    readout=page.locator('#cohort-readout').inner_text()
-    for expected in ('5,097 of 7,864','Average: 25.81 → 25.62 min','median: 24.42 → 24.17 min (−0.25 min between medians)','167 (3.3%) faster','4,828 (94.7%) within 5 minutes','102 (2%) slower'):
-        assert expected in readout,(expected,readout)
-    page.locator('#cohort-group').select_option('paloAltoWorkplace')
-    assert '46 of 60' in page.locator('#cohort-readout').inner_text()
-    assert '22.02 min' in page.locator('#cohort-readout').inner_text()
-    page.locator('#cohort-group').select_option('paloAltoWorkTrips')
     if width==1440:page.screenshot(path=str(ROOT/'dist/hosted-overview-default-route.png'),full_page=False)
 
     page.locator('#drive-on-map').click()
@@ -58,11 +48,9 @@ def exercise(browser,width,height):
     if width==390:page.screenshot(path=str(ROOT/'dist/hosted-mobile-traffic-filter.png'),full_page=False)
 
     page.locator('nav button[data-view="overview"]').click()
-    page.locator('#resident-corridors summary').click()
-    assert 'Estimated segment time (sec)' in page.locator('#resident-corridors').inner_text()
-    assert 'Slow minutes' not in page.locator('#resident-corridors').inner_text()
-    assert 'Lower segment travel times are better' in page.locator('#resident-corridors').inner_text()
-    assert 'Measured minutes below 60% of limit' not in page.locator('#resident-corridors').inner_text()
+    assert page.locator('#corridor-comparison, #housing-tradeoffs').count()==0
+    assert page.get_by_role('link',name='Roads and neighborhoods').count()==0
+    assert page.get_by_role('link',name='Housing scenarios').count()==0
 
     assert page.locator('a[href*=\"PaloAltoHousing.html\"]').count()==0
     assert page.locator('.resident-footer a[download]').count()==0

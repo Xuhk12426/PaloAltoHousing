@@ -31,6 +31,7 @@ def exercise(engine, browser, edition, width, height):
     assert page.locator('nav button[aria-current]').inner_text()=='Overview'
     assert page.get_by_role('link',name='© OpenStreetMap contributors').is_visible()
     assert page.locator('#housing').is_hidden() and page.locator('#traffic').is_hidden()
+    assert page.locator('#corridor-comparison, #housing-tradeoffs').count()==0
     assert not any('/assets/' in url for url in requests)
     assert page.evaluate("roads.length===0 && performance.getEntriesByType('resource').every(r=>!r.name.includes('assets/'))")
     assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
@@ -58,12 +59,7 @@ def exercise(engine, browser, edition, width, height):
     page.locator('#drive-period').select_option('am')
     assert page.locator('#drive-scenario option').count() in (5,6)
     page.locator('#drive-scenario').select_option('am-expanded-100')
-    assert '2,831 net homes' in page.locator('#resident-scenarios').inner_text()
     page.locator('#drive-scenario').select_option('am-100')
-    page.locator('#cohort-group').select_option(label='Work trips that changed home endpoint')
-    assert '139 of 193' in page.locator('#cohort-readout').inner_text()
-    page.locator('#cohort-threshold').select_option('1')
-    assert '19.54 min' in page.locator('#cohort-readout').inner_text()
     assert not any('/assets/' in url for url in requests)
     if edition=='hosted' and width==1440:
         page.locator('#commute').evaluate('element=>element.scrollIntoView()')

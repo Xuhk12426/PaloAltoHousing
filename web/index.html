@@ -27,7 +27,6 @@
         <p id="resident-finding" class="resident-finding"></p>
         <div class="resident-actions"><a class="resident-primary" href="#commute">Compare a drive <span aria-hidden="true">↓</span></a><button data-view="housing">Find housing projects</button></div>
         <p class="resident-note">Educational traffic model. Housing cases move existing households within the region. The results use one simulated run per case.</p>
-        <nav class="resident-jump" aria-label="Overview sections"><a href="#corridor-comparison">Roads and neighborhoods</a><a href="#housing-tradeoffs">Housing scenarios</a></nav>
       </div>
       <div class="resident-figure">
         <div class="resident-figure-head"><span>Morning speed changes</span><span id="resident-morning-case">Full verified housing</span></div>
@@ -61,19 +60,6 @@
         <output id="drive-annual" for="drive-days drive-weeks"></output>
       </div>
       <details class="resident-detail" id="drive-detail"><summary>See traffic by 15-minute interval</summary><div id="drive-bins"></div></details>
-    </section>
-    <section class="resident-section" id="corridor-comparison" aria-labelledby="corridor-title">
-      <p class="resident-kicker">Roads near you</p><h2 id="corridor-title">Where traffic changes</h2>
-      <p class="resident-lede">Compare both directions on the same road. Counts come from one fixed edge per direction. The table shows estimated segment travel time and delay; lower values are better. Short-segment times are not full-journey estimates.</p>
-      <div id="resident-corridors"></div>
-      <details class="resident-detail" id="area-detail"><summary>Compare local roads around nearby cities</summary><div id="resident-areas"></div></details>
-    </section>
-    <section class="resident-section" id="housing-tradeoffs" aria-labelledby="tradeoff-title">
-      <p class="resident-kicker">The trade-offs</p><h2 id="tradeoff-title">What changes as more homes open?</h2>
-      <p class="resident-lede">Each case keeps the period’s scheduled regional trips fixed. Changes in vehicle miles and hours reflect where people start and end trips and how far vehicles move during the measured period.</p>
-      <div id="resident-scenarios"></div>
-      <div id="resident-cohorts"></div>
-      <details class="resident-detail" id="affordability-story"><summary>Who could afford to live closer?</summary><div id="resident-affordability"></div></details>
     </section>
     <div class="resident-footer"><button data-view="method">Read the sources and methods</button></div>
   </div>
