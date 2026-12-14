@@ -18,7 +18,10 @@ def main():
     central=read(playback/'am-reconciled-100.json')
     output={}
     for case in CASES:
-        run=read(args.source/f'am-relocation-{case}.json')
+        source=args.source/f'am-relocation-{case}.json'
+        if not source.exists():
+            source=ROOT/'research/diagnostics/reconciled-sensitivity'/source.name
+        run=read(source)
         m=run['metrics']
         a=run['allocation']
         settings=run['settings']

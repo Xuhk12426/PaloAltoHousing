@@ -1,0 +1,254 @@
+{
+  "allocation": {
+    "units": 3725,
+    "occupied": 3539,
+    "residents": 8316,
+    "estimatedWorkers": 4246,
+    "projects": [
+      [
+        "7f9e99ea",
+        291
+      ],
+      [
+        "98f2cc1d",
+        10
+      ],
+      [
+        "00b94365",
+        273
+      ],
+      [
+        "2fec5d4b",
+        70
+      ],
+      [
+        "75bde313",
+        301
+      ],
+      [
+        "4805f7e9",
+        163
+      ],
+      [
+        "a13567bd",
+        29
+      ],
+      [
+        "3beabf9b",
+        66
+      ],
+      [
+        "3f8b8e46",
+        368
+      ],
+      [
+        "59bfac3a",
+        91
+      ],
+      [
+        "1d58f976",
+        167
+      ],
+      [
+        "aa484784",
+        175
+      ],
+      [
+        "712c8b56",
+        76
+      ],
+      [
+        "6f65ab78",
+        72
+      ],
+      [
+        "92f2da38",
+        8
+      ],
+      [
+        "ac3c4501",
+        129
+      ],
+      [
+        "47507fe8",
+        62
+      ],
+      [
+        "43c728f0",
+        4
+      ],
+      [
+        "c441ea5d",
+        74
+      ],
+      [
+        "bc3fad85",
+        16
+      ],
+      [
+        "03bac2fe",
+        48
+      ],
+      [
+        "91b30cad",
+        3
+      ],
+      [
+        "bd67abdf",
+        228
+      ],
+      [
+        "45555282",
+        145
+      ],
+      [
+        "9683a1d5",
+        3
+      ],
+      [
+        "dashboard-36",
+        194
+      ],
+      [
+        "dashboard-38",
+        269
+      ],
+      [
+        "dashboard-43",
+        390
+      ]
+    ],
+    "changes": {
+      "existingWorkersRelocated": 350,
+      "existingPaloAltoInboundWorkersRelocated": 46,
+      "shorterWorkTrips": 217,
+      "longerWorkTrips": 133,
+      "withinMeasurementWindow": 308,
+      "incomeRestrictedSlots": 59,
+      "existingNonworkTripsRelocated": 44,
+      "workCarTripsModeShifted": 0
+    },
+    "workVehicleRatePerHome": 0.09392389380530973,
+    "estimatedStraightLineChangeKm": -1565.2,
+    "scheduledTripsBefore": 177811,
+    "scheduledTripsAfter": 177811,
+    "accessStrength": 0.35,
+    "modeSwitchProbability": 0,
+    "populationAssumption": "Fixed regional population; selected existing work and proxy non-work trips change home-side origin only.",
+    "relocationModel": "Access and earnings weighted",
+    "scope": "Reconciled pipeline",
+    "coverageLow": 3214,
+    "coverageHigh": 3756
+  },
+  "settings": {
+    "seed": 367,
+    "duration": 9900,
+    "generateUntil": 7800,
+    "warmup": 1800,
+    "windowEnd": 9000,
+    "interval": 900,
+    "sampleProbability": 0.0,
+    "sampleSeconds": 5,
+    "weekdayAttendance": 0.7,
+    "autoPersonShare": 0.7,
+    "autoOccupancy": 1.13,
+    "peakWindowShare": 0.19,
+    "nonWorkShareOfCommuteDemand": 0.12,
+    "homeOccupancy": 0.95,
+    "personsPerHome": 2.35,
+    "workersPerHome": 1.2,
+    "localJobShare": 0.35,
+    "localRelocationShare": 0.65,
+    "localVehicleConversion": 0.47,
+    "outboundVehicleConversion": 0.64,
+    "additionalLocalCarTripsPerOccupiedUnit": 0.11,
+    "mesoTlsPenalty": 0
+  },
+  "metrics": {
+    "scheduled": 177811,
+    "routed": 177811,
+    "routingFailures": 0,
+    "departed": 173662,
+    "arrived": 140794,
+    "unfinished": 32868,
+    "neverInserted": 4149,
+    "meanTripMins": 21.79,
+    "teleports": 446,
+    "vht": 77263.8,
+    "vmt": 1950886.8
+  },
+  "probes": [
+    {
+      "road": "US 101 \u00b7 Palo Alto",
+      "direction": "Southbound",
+      "entries": 7454,
+      "mph": 53.31
+    },
+    {
+      "road": "SR 237 \u00b7 Sunnyvale",
+      "direction": "Westbound",
+      "entries": 2956,
+      "mph": 56.44
+    },
+    {
+      "road": "SR 84 \u00b7 Dumbarton Bridge",
+      "direction": "Westbound",
+      "entries": 5921,
+      "mph": 13.59
+    },
+    {
+      "road": "I-880 \u00b7 South Fremont",
+      "direction": "Southbound",
+      "entries": 10195,
+      "mph": 53.29
+    },
+    {
+      "road": "I-880 \u00b7 South Fremont",
+      "direction": "Northbound",
+      "entries": 6418,
+      "mph": 54.05
+    },
+    {
+      "road": "I-280 \u00b7 Los Altos Hills",
+      "direction": "Southbound",
+      "entries": 1570,
+      "mph": 56.27
+    },
+    {
+      "road": "SR 84 \u00b7 Dumbarton Bridge",
+      "direction": "Eastbound",
+      "entries": 1581,
+      "mph": 47.89
+    },
+    {
+      "road": "I-280 \u00b7 Los Altos Hills",
+      "direction": "Northbound",
+      "entries": 3980,
+      "mph": 52.79
+    },
+    {
+      "road": "SR 237 \u00b7 Sunnyvale",
+      "direction": "Eastbound",
+      "entries": 1632,
+      "mph": 58.92
+    },
+    {
+      "road": "CA 85 \u00b7 Sunnyvale",
+      "direction": "Northbound",
+      "entries": 4457,
+      "mph": 11.4
+    },
+    {
+      "road": "CA 85 \u00b7 Sunnyvale",
+      "direction": "Southbound",
+      "entries": 1377,
+      "mph": 58.65
+    },
+    {
+      "road": "US 101 \u00b7 Palo Alto",
+      "direction": "Northbound",
+      "entries": 7926,
+      "mph": 8.1
+    }
+  ]
+}
