@@ -36,6 +36,22 @@ function geometry(network){
     }
     roads.push({name,cls,speed,length,coords,minX,maxX,minY,maxY,anchorX,anchorY});
   }
+  // Build lightweight same-road continuity from shared SUMO edge endpoints.
+  // This is used for label evidence only; it never merges or rewrites speeds.
+  const nodes=new Map(),nodeKey=(x,y)=>Math.round((x-network.origin[0])*network.scale)+','+Math.round((y-network.origin[1])*network.scale);
+  for(let id=0;id<roads.length;id++){
+    const r=roads[id];r.neighbors=[];
+    const keys=[nodeKey(r.coords[0],r.coords[1]),nodeKey(r.coords.at(-2),r.coords.at(-1))];
+    r.endpointKeys=keys;
+    for(const key of keys){let list=nodes.get(key);if(!list)nodes.set(key,list=[]);list.push(id)}
+  }
+  for(let id=0;id<roads.length;id++){
+    const road=roads[id],near=new Set();
+    for(const key of road.endpointKeys)for(const other of nodes.get(key)||[])
+      if(other!==id&&roads[other].name===road.name)near.add(other);
+    road.neighbors=[...near];
+    delete road.endpointKeys;
+  }
   return roads;
 }
 function buildRoadIndex(roads){
@@ -332,23 +348,24 @@ class AtlasMap{
     this.updateScale();
   }
   drawImpact(ctx){
-    const {results,scale,delta}=this.impact;
+    const {results,scale}=this.impact;
     const bins=new Map(), labels=[];
     for(const id of this.renderRoads){
       const road=this.roads[id],result=results[id];
       if(this.view.span>.24&&road.cls===0)continue;
-      const strength=result.missing?-101:result.neutral?0:
+      const filtered=!this.impact.raw&&result.suppressed;
+      const strength=result.missing?-101:filtered?-102:result.neutral?0:
         Math.sign(result.benefit)*Math.max(1,Math.round(100*Math.min(1,Math.abs(result.delta)/scale)));
       if(!bins.has(strength))bins.set(strength,[]);
       bins.get(strength).push(id);
-      if(strength&&strength!==-101)labels.push(id);
+      if(strength&&strength!==-101&&strength!==-102)labels.push(id);
     }
     for(const [strength,ids] of [...bins].sort(([a],[b])=>Math.abs(a===-101?0:a)-Math.abs(b===-101?0:b))){
       const t=Math.abs(strength)/100;
-      ctx.strokeStyle=strength===-101?'#8c9698':strength===0?'#aeb7b6':
+      ctx.strokeStyle=strength===-101?'#8c9698':strength===-102?'#7b6875':strength===0?'#aeb7b6':
         strength>0?`hsl(153 58% ${59-32*t}%)`:`hsl(5 68% ${72-30*t}%)`;
-      ctx.lineWidth=strength===-101?1.2:strength===0?1.4:1.8+4*t;
-      ctx.setLineDash(strength===-101?[2,4]:[]);
+      ctx.lineWidth=strength===-101||strength===-102?1.3:strength===0?1.4:1.8+4*t;
+      ctx.setLineDash(strength===-101?[2,4]:strength===-102?[6,3]:[]);
       ctx.beginPath();
       for(const id of ids)this.routePath(ctx,this.roads[id].coords,true);
       ctx.stroke();
@@ -358,23 +375,27 @@ class AtlasMap{
   }
   layoutImpactLabels(ids){
     const ctx=this.layer, results=this.impact.results;
-    const fontSize=this.w<600?15:18;
+    const fontSize=this.w<600?15:18,far=this.view.span>.18,mid=this.view.span>.09;
     ctx.font=`800 ${fontSize}px system-ui`;
     const old=new Map((this.impactLabels||[]).map(label=>[label.id,label]));
-    const chosen=[], obstacles=[], occupiedCells=new Set(),bestByCell=new Map();
-    const cellWidth=this.w<600?145:200,cellHeight=this.w<600?100:125;
+    const chosen=[], obstacles=[], occupiedCellSigns=new Set(),bestByCellSign=new Map();
+    const cellWidth=this.w<600?(far?190:145):(far?270:200),cellHeight=this.w<600?(far?140:100):(far?165:125);
     const prefer=(a,b)=>(b.id===this.selectedRoad)-(a.id===this.selectedRoad)||(old.has(b.id)?1:0)-(old.has(a.id)?1:0)||b.priority-a.priority||a.id-b.id;
     for(const id of ids){
       const road=this.roads[id],[x,y]=this.screen(road.anchorX,road.anchorY);
+      if((far&&road.cls<2)||(mid&&road.cls===0))continue;
       if(x<4||x>this.w-4||y<45||y>this.h-60)continue;
-      const item={id,x,y,geoX:road.anchorX,geoY:road.anchorY,text:this.impact.delta(results[id]),priority:Math.abs(results[id].delta)};
-      const cell=Math.floor(x/cellWidth)+','+Math.floor(y/cellHeight),prior=bestByCell.get(cell);
-      if(!prior||prefer(item,prior)<0)bestByCell.set(cell,item);
+      const result=results[id];
+      if(result.missing||result.neutral||(result.suppressed&&!this.impact.raw))continue;
+      const sign=Math.sign(result.benefit);
+      const item={id,x,y,geoX:road.anchorX,geoY:road.anchorY,text:this.impact.delta(result),priority:result.priority||0,sign};
+      const cell=Math.floor(x/cellWidth)+','+Math.floor(y/cellHeight),key=cell+'|'+sign,prior=bestByCellSign.get(key);
+      if(!prior||prefer(item,prior)<0)bestByCellSign.set(key,item);
     }
-    const candidates=[...bestByCell.values()].sort(prefer);
+    const candidates=[...bestByCellSign.values()].sort(prefer);
     for(const item of candidates){
-      const cell=Math.floor(item.x/cellWidth)+','+Math.floor(item.y/cellHeight);
-      if(occupiedCells.has(cell)&&item.id!==this.selectedRoad)continue;
+      const cell=Math.floor(item.x/cellWidth)+','+Math.floor(item.y/cellHeight),cellSign=cell+'|'+item.sign;
+      if(occupiedCellSigns.has(cellSign)&&item.id!==this.selectedRoad)continue;
       const width=ctx.measureText(item.text).width+12,height=fontSize+8;
       const offsets=[[0,-10],[0,14],[30,-14],[-30,-14]];
       const prior=old.get(item.id);
@@ -384,7 +405,7 @@ class AtlasMap{
         const box={left:x-width/2,right:x+width/2,top:y-height/2,bottom:y+height/2};
         if(box.left<4||box.right>this.w-4||box.top<45||box.bottom>this.h-60)continue;
         if(obstacles.some(b=>box.left<b.right+3&&box.right>b.left-3&&box.top<b.bottom+3&&box.bottom>b.top-3))continue;
-        obstacles.push(box);occupiedCells.add(cell);chosen.push({...item,dx,dy,box,fontSize});break;
+        obstacles.push(box);occupiedCellSigns.add(cellSign);chosen.push({...item,dx,dy,box,fontSize});break;
       }
     }
     this.impactLabels=chosen;

@@ -288,26 +288,55 @@ function impactResult(id,base,future,peak,metric,threshold){
   const delta=metric==='percent'?100*(after-before)/before:after-before;
   const benefit=metric==='volume'||metric==='travel'?-delta:delta;
   const neutral=metric==='volume'?delta===0:Math.abs(b.speed-a.speed)<threshold;
-  return {before,after,delta,benefit,neutral,a,b};
+  return {before,after,delta,benefit,neutral,a,b,
+    deltaTravelTimeS:a.travel==null||b.travel==null?null:b.travel-a.travel};
 }
 function impactDelta(result,metric){
   const d=result.delta;
   return (d>0?'+':d<0?'−':'')+fmt(Math.abs(d),metric==='volume'?0:2)+' '+impactScales[metric][1];
 }
+function assignImpactPriorities(results,metric,raw,reliability){
+  let maxExposure=1;
+  for(const r of results)if(!r.missing)maxExposure=Math.max(maxExposure,Math.min(r.a.exposure,r.b.exposure));
+  for(let id=0;id<results.length;id++){
+    const r=results[id],audit=reliability?.edges?.[String(id)];
+    r.reliability=audit||null;r.suppressed=Boolean(audit?.defaultMuted)&&metric!=='volume'&&!raw;
+  }
+  const signs=results.map(r=>r.missing||r.neutral||r.suppressed?0:Math.sign(r.benefit));
+  for(let id=0;id<results.length;id++){
+    const result=results[id];
+    if(result.missing){result.priority=0;continue}
+    const road=roads[id],impact=metric==='volume'?Math.abs(result.delta):Math.abs(result.deltaTravelTimeS||0);
+    const magnitude=Math.log1p(impact);
+    const exposure=Math.min(result.a.exposure,result.b.exposure);
+    const traffic=.35+.65*Math.sqrt(Math.min(1,Math.log1p(exposure)/Math.log1p(maxExposure)));
+    const length=.5+.5*Math.sqrt(Math.min(1,road.length/1000));
+    const classWeight=[.76,.84,.93,1.04,1.17,1.32][road.cls]||.76;
+    const neighbors=(road.neighbors||[]).filter(n=>!results[n].missing&&!results[n].neutral&&!results[n].suppressed);
+    const same=neighbors.filter(n=>signs[n]===signs[id]).length;
+    const continuity=neighbors.length ? .68+.32*same/neighbors.length : .82;
+    // Score is only a display-priority heuristic: practical segment-time
+    // effect × measured exposure × segment length × road class × local agreement.
+    result.priority=magnitude*traffic*length*classWeight*continuity;
+  }
+}
 function updateImpact(){
   const metric=$('impact-metric').value,peak=$('impact-window').value==='peak',threshold=Number($('impact-threshold').value);
+  const raw=$('impact-raw').checked;
   const base=peak?baseline.intervals[0]:intervalAt(baseline),future=peak?current.intervals[0]:intervalAt(current);
   if(impactState?.current===current&&impactState.base===base&&impactState.future===future&&
-    impactState.metric===metric&&impactState.peak===peak&&impactState.threshold===threshold)return;
+    impactState.metric===metric&&impactState.peak===peak&&impactState.threshold===threshold&&impactState.raw===raw)return;
   const results=roads.map((_,id)=>impactResult(id,base,future,peak,metric,threshold));
-  impactState={current,base,future,metric,peak,threshold,results,scale:impactScales[metric][0],delta:r=>impactDelta(r,metric)};
+  const diagnosticMatch=current.id==='am-reconciled-100'&&$('period').value==='am'?D.impactReliability:null;
+  assignImpactPriorities(results,metric,raw,diagnosticMatch);
+  impactState={current,base,future,metric,peak,threshold,raw,reliability:diagnosticMatch,results,scale:impactScales[metric][0],delta:r=>impactDelta(r,metric)};
   $('impact-threshold').disabled=metric==='volume';
   const sections=D.corridors.flatMap(c=>c.edges.map((id,i)=>({id,label:c.label+' · '+c.directions[i],...results[id]})));
   const groups=metric==='volume'?['Lower volume','Higher volume']:['Most improved','Most worsened'];
   const ranking=$('impact-ranking');
   ranking.innerHTML=groups.map((group,i)=>{
     const ranked=sections.filter(r=>!r.missing&&!r.neutral&&(i===0?r.benefit>0:r.benefit<0))
-      .sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)).slice(0,4);
+      .sort((a,b)=>b.priority-a.priority).slice(0,4);
     return '<strong>'+group+'</strong><ul>'+ (ranked.length?ranked.map(r=>'<li><button class="corridor-link" data-edge="'+r.id+'">'+safe(r.label)+' · '+impactDelta(r,metric)+'</button></li>').join(''):'<li>No measured sections above the cutoff</li>')+'</ul>';
   }).join('')+'<small>Ranks fixed directional corridor sections.</small>';
   ranking.querySelectorAll('button').forEach(button=>button.onclick=()=>{
@@ -315,12 +344,15 @@ function updateImpact(){
     first.focus([p[0],p[1]],.028);selectRoad(id);button.closest("details").open=false;
   });
   const [scale,unit]=impactScales[metric];
+  const reliabilityNote=diagnosticMatch&&metric!=='volume'
+    ? (raw?'Raw results shown, including seed-sensitive and short, low-exposure links.':'Dashed muted links are seed-sensitive or a specifically audited short, low-exposure fragment; select Raw results in Advanced Options to reveal them.')
+    : 'No paired seed diagnostics cover most roads; untested links are not classified as reliable or unreliable.';
   $('traffic-legend').innerHTML='<strong>Future minus baseline · '+(peak?'entire peak':'15 minutes')+'</strong>'+
     '<span class="impact-gradient"></span><small>'+ (metric==='volume'?'Green: fewer entries · red: more entries. Volume alone does not measure congestion.':'Green: faster · red: slower.')+
-    ' Color and width cap at '+scale+' '+unit+'. Gray: unchanged or below cutoff · dashed: insufficient data. Modeled differences only.</small>';
+    ' Color and width cap at '+scale+' '+unit+'. Gray: unchanged or below sensitivity · pale dotted: insufficient data. Slate dashed: filtered from default emphasis. '+reliabilityNote+' Modeled differences only.</small>';
   if(segment>=0)selectRoad(segment);
 }
-for(const id of ['impact-metric','impact-window','impact-threshold'])$(id).onchange=updateTrafficMaps;
+for(const id of ['impact-metric','impact-window','impact-threshold','impact-raw'])$(id).onchange=updateTrafficMaps;
 function updateTrafficMaps(){
   const compare=pairedMode();
   $('impact-controls').hidden=mode!=='diff';
@@ -420,7 +452,12 @@ function selectRoad(id){
     const shortTime=timeDiff==null?'unavailable':(timeDiff>0?'+':'')+fmt(timeDiff,1)+' seconds across this link';
     const shortNotice=r.length<100?'<p class="road-caution">This is a '+fmt(r.length)+' m modeled link. Its speed difference is specific to a short road section; the estimated time difference is '+shortTime+'. It is not a journey-time change.</p>':'';
     const defaultNotice=r.cls<=3&&r.speed>=90?'<p class="road-caution">The network may have assigned a default speed limit because an OpenStreetMap limit was unavailable. Treat the reference limit as uncertain; the measured SUMO speed is shown separately.</p>':'';
-    box.innerHTML='<button class="close" aria-label="Close road information">×</button><strong>'+roadLabel+' · '+heading+'</strong><small>'+fmt(r.length)+' m directional segment · '+(peak?'entire peak period':'current 15-minute interval')+'</small>'+shortNotice+defaultNotice+
+    const reliability=result.reliability;
+    const reliabilityNotice=reliability?.defaultMuted
+      ?'<p class="road-caution">The default map mutes this edge in the 3,725-home morning view. '+(reliability.defaultReason?safe(reliability.defaultReason)+'. ':'')+'The two diagnostic seeds produced '+fmt(reliability.seed367Mph,2)+' and '+fmt(reliability.seed368Mph,2)+' mph changes. '+(reliability.seedSensitive?'The change did not reproduce consistently. ':'')+
+        (reliability.shortLowExposure?'This 6 m fragment also had only '+fmt(reliability.baselineExposure367)+' and '+fmt(reliability.baselineExposure368)+' baseline vehicle-seconds. ':'')+
+        'Raw production measurements remain shown here; the local runs are diagnostics, not formal significance tests.</p>':'';
+    box.innerHTML='<button class="close" aria-label="Close road information">×</button><strong>'+roadLabel+' · '+heading+'</strong><small>'+fmt(r.length)+' m directional segment · '+(peak?'entire peak period':'current 15-minute interval')+'</small>'+reliabilityNotice+shortNotice+defaultNotice+
       '<dl><dt>Selected impact measure</dt><dd>'+impactText(result.before)+' baseline → '+impactText(result.after)+' future · '+(result.missing?'insufficient data':impactDelta(result,metric))+'</dd>'+
       '<dt>Average speed</dt><dd>'+value(result.a?.speed,1,' mph')+' → '+value(result.b?.speed,1,' mph')+' · '+(result.a?.speed==null||result.b?.speed==null?'insufficient data':((result.b.speed-result.a.speed>0?'+':'')+fmt(result.b.speed-result.a.speed,1)+' mph'+pct(result.a.speed,result.b.speed)))+'</dd>'+
       (peak?'<dt>15-minute speed range</dt><dd>Baseline '+intervalRange(baseline)+' · future '+intervalRange(current)+'</dd>':'')+

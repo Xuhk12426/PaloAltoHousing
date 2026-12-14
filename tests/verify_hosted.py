@@ -20,6 +20,13 @@ manifest=json.loads(page.split('id="payload"',1)[1].split('>',1)[1].split('</scr
 assert 'network' not in manifest and 'resident' in manifest and 'cohorts' in manifest
 assert manifest['networkAsset'].startswith('./assets/network.json.gz')
 assert manifest['geographicLocationCount']==32
+reliability=manifest['impactReliability']
+assert reliability['scenario']=='am-reconciled-100'
+assert len(reliability['edges'])==22
+assert sum(edge['defaultMuted'] for edge in reliability['edges'].values())==17
+assert '22 specifically audited links' in reliability['method']
+east_trimble=[edge for edge in reliability['edges'].values() if edge['road']=='East Trimble Road']
+assert any(edge['lengthM']==188 and not edge['defaultMuted'] for edge in east_trimble)
 route_path=SITE/manifest['geographicRoutesAsset'].split('?')[0].removeprefix('./')
 assert route_path.is_file()
 with gzip.open(route_path,'rt') as handle:

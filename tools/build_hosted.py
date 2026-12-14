@@ -4,7 +4,46 @@ from pathlib import Path
 from expanded_release import load_expanded, expanded_corridors
 ROOT=Path(__file__).resolve().parents[1];DATA=ROOT/'data/processed/matched';OUT=ROOT/'dist/site';WEB=ROOT/'web'
 def read(path):return json.loads(path.read_text())
-def resident_data():
+def impact_reliability(road_count=None):
+    """Pair audited local reruns with production edge indices for display-only flags."""
+    audit_path=ROOT/'research/diagnostics/reported-road-change-audit.json'
+    rerun_path=ROOT/'research/diagnostics/local-traffic-reruns.json'
+    if not audit_path.exists() or not rerun_path.exists():return None
+    audit=read(audit_path);reruns=read(rerun_path)
+    by_edge={row['edgeId']:row for row in reruns['edgeComparisons']}
+    flags={}
+    for row in audit['cases'].values():
+        diag=by_edge.get(row['sumoEdgeId'])
+        if not diag or row['edgeIndex']<0 or (road_count is not None and row['edgeIndex']>=road_count):continue
+        seeds=diag.get('fullContextCorrectedLane',{})
+        left=seeds.get('367',{}).get('futureMinusBaselineMph')
+        right=seeds.get('368',{}).get('futureMinusBaselineMph')
+        if left is None or right is None:continue
+        spread=abs(left-right);mean_magnitude=(abs(left)+abs(right))/2
+        # A spread larger than the mean absolute effect indicates the sign or
+        # magnitude is not reproduced consistently by these two tested seeds.
+        seed_sensitive=max(abs(left),abs(right))>=1 and spread>mean_magnitude
+        baseline_exposure=[seeds[s]['baseline']['exposureVehicleSeconds'] for s in ('367','368')
+                           if s in seeds and 'baseline' in seeds[s]]
+        short_low_exposure=(row['lengthM']<=10 and baseline_exposure and min(baseline_exposure)<500)
+        default_muted=seed_sensitive or bool(short_low_exposure)
+        reasons=[]
+        if seed_sensitive:reasons.append('The matched speed-change estimates are seed-sensitive')
+        if short_low_exposure:reasons.append('The audited 6 m link has baseline exposure below 500 vehicle-seconds in both seeds')
+        flags[str(row['edgeIndex'])]={
+            'edgeId':row['sumoEdgeId'],'road':row['name'],'lengthM':row['lengthM'],
+            'seed367Mph':round(left,2),'seed368Mph':round(right,2),
+            'seedSensitive':seed_sensitive,'shortLowExposure':bool(short_low_exposure),
+            'baselineExposure367':seeds.get('367',{}).get('baseline',{}).get('exposureVehicleSeconds'),
+            'baselineExposure368':seeds.get('368',{}).get('baseline',{}).get('exposureVehicleSeconds'),
+            'defaultMuted':default_muted,
+            'defaultReason':'; '.join(reasons) if reasons else None}
+    return {'scenario':'am-reconciled-100','seedIds':[367,368],
+            'source':'Targeted full-context SUMO diagnostics; diagnostic only, not production scenario outputs.',
+            'method':'The nearby diagnostic set measured 67 links; paired seed comparisons were retained for 22 specifically audited links and only those 22 are classified here. A link is seed-sensitive when at least one tested speed delta exceeds the map\'s existing 1 mph sensitivity setting and the absolute difference between seed-specific deltas exceeds their mean absolute delta. The specifically audited 6 m East Trimble fragment is also muted because its baseline exposure is below 500 vehicle-seconds in both seeds. Untested edges are not marked reliable or unreliable by this evidence.',
+            'edges':flags}
+
+def resident_data(road_count=None):
     processed=ROOT/'data/processed'
     evidence=ROOT/'research/reconciled-housing.json'
     paired=ROOT/'research/diagnostics/reconciled-paired-trips.json'
@@ -23,6 +62,8 @@ def resident_data():
         correction['geographicRoutesAsset']='./assets/'+route_asset
         route_index=read(route_file)
         correction['geographicLocationCount']=len(route_index['locations'])
+    reliability=impact_reliability(road_count)
+    if reliability:correction['impactReliability']=reliability
     return {**correction, **{key:read(processed/name) for key,name in (
         ('resident','resident-insights.json'),('cohorts','resident-cohorts.json'),
         ('relocationSensitivity','relocation-sensitivity.json')) if (processed/name).exists()}}
@@ -94,7 +135,7 @@ def main():
     core={'networkAsset':f'./assets/network.json.gz?v={version}','roadCount':road_count,'housing':housing_data(),
       'context':read(ROOT/'data/processed/context.json'),'commuting':{'groups':c['groups'],'zoneCount':len(c['zones']),'homeCounties':c['homeCounties']},
       'config':config,'sources':read(ROOT/'research/sources.json'),'scenarios':manifest,
-      'visualShare':1,'householdDemand':read(ROOT/'research/household-demand.json'),'corridors':corridors,'expandedRegionalModel':use_expanded,**resident_data()}
+      'visualShare':1,'householdDemand':read(ROOT/'research/household-demand.json'),'corridors':corridors,'expandedRegionalModel':use_expanded,**resident_data(len(network['edges']))}
     page=(WEB/'index.html').read_text().replace('<style>/* STYLES */</style>','<link rel="stylesheet" href="./styles.css">')
     page=page.replace('/* PAYLOAD */',json.dumps(core,separators=(',',':')).replace('<','\\u003c'))
     page=page.replace('<script>/* MAP */</script>','<script defer src="./map.js"></script>')

@@ -108,7 +108,7 @@ def main():
         corridors=expanded_corridors()
         c=read(DATA/'commutes-expanded.json')
     payload={
-        'roadCount':len(network['edges']),**resident_data(),
+        'roadCount':len(network['edges']),**resident_data(len(network['edges'])),
         'network':pack_network(network),'housing':housing_data(),
         'context':read(DATA/'context.json'),'commuting':{'groups':c['groups'],'zoneCount':len(c['zones']),'homeCounties':c['homeCounties']},
         'config':config,'sources':read(ROOT/'research/sources.json'),
