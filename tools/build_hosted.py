@@ -135,7 +135,7 @@ def main():
     core={'networkAsset':f'./assets/network.json.gz?v={version}','roadCount':road_count,'housing':housing_data(),
       'context':read(ROOT/'data/processed/context.json'),'commuting':{'groups':c['groups'],'zoneCount':len(c['zones']),'homeCounties':c['homeCounties']},
       'config':config,'sources':read(ROOT/'research/sources.json'),'scenarios':manifest,
-      'visualShare':1,'householdDemand':read(ROOT/'research/household-demand.json'),'corridors':corridors,'expandedRegionalModel':use_expanded,**resident_data(len(network['edges']))}
+      'visualShare':1,'householdDemand':read(ROOT/'research/household-demand.json'),'corridors':corridors,'expandedRegionalModel':use_expanded,**resident_data(road_count)}
     page=(WEB/'index.html').read_text().replace('<style>/* STYLES */</style>','<link rel="stylesheet" href="./styles.css">')
     page=page.replace('/* PAYLOAD */',json.dumps(core,separators=(',',':')).replace('<','\\u003c'))
     page=page.replace('<script>/* MAP */</script>','<script defer src="./map.js"></script>')
