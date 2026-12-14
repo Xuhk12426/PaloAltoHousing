@@ -23,6 +23,7 @@ def check(browser,url,viewport,offline):
     assert page.locator('#drive-scenario option[value="am-100"]').count()==1
     assert '200 of 306' in page.locator('#resident-cohorts').inner_text()
     if page.evaluate('Boolean(D.relocationSensitivity)'):
+        assert 'reverses both morning results' in page.locator('#resident-finding').inner_text()
         page.get_by_text('How sensitive is the morning result to who moves?',exact=True).click()
         comparison=page.get_by_role('table',name='Relocation sensitivity')
         assert comparison.is_visible()
