@@ -245,11 +245,13 @@
       const diagnostic=D.relocationSensitivity;
       const sensitivity=period.value==='am'&&revised&&diagnostic?
         '<details class="resident-detail"><summary>How sensitive is the morning result to who moves?</summary>'+
-        '<p class="resident-small">All cases use the same 3,725-home inventory. The higher-access case also shifts some shorter journeys away from driving. Single runs do not estimate day-to-day variation.</p>'+
-        rows('Relocation sensitivity',['Relocation assumption','Palo Alto work trips redirected','Peak vehicle hours','Never entered'],[
+        '<p class="resident-small">All cases use the same 3,725-home inventory. The higher-access case also shifts some shorter journeys away from driving. The departure-time case uses the ACS benchmark for Palo Alto residents who work away from home. The comparison uses one seed per case.</p>'+
+        rows('Relocation sensitivity',['Relocation assumption','Work trips selected','Palo Alto workplaces','Peak vehicle miles','Peak vehicle hours','Never entered'],[
           ['Lower access influence',diagnostic.low],['Central',revised],['Higher access influence and mode shift',diagnostic.high],
           ['More movers traveling in the modeled hours',diagnostic['observed-window']]
-        ].filter(([,run])=>run).map(([name,run])=>[name,fmt(run.allocation.changes.existingPaloAltoInboundWorkersRelocated),
+        ].filter(([,run])=>run).map(([name,run])=>[name,fmt(run.allocation.changes.existingWorkersRelocated),
+          fmt(run.allocation.changes.existingPaloAltoInboundWorkersRelocated),
+          fmt(run.metrics.vmt,1)+'<small>'+change(base.vmt,run.metrics.vmt,' mi',1)+'</small>',
           fmt(run.metrics.vht,1)+'<small>'+change(base.vht,run.metrics.vht,' hr',1)+'</small>',fmt(run.metrics.neverInserted)]))+'</details>':'';
       const summary=period.value==='am'&&revised ? '<p class="resident-lede">The reconciled case includes '+fmt(revised.allocation.units)+' net homes across '+fmt(revised.allocation.projects.length)+' sites. The inventory sensitivity spans '+fmt(revised.allocation.coverageLow)+' to '+fmt(revised.allocation.coverageHigh)+' homes. The earlier cases use the original relocation method.</p>' : '';
       $('resident-scenarios').innerHTML=summary+rows('Region totals by housing case',['Housing case','Scheduled trips','Miles driven','Hours driven','Trips still incomplete'],

@@ -22,6 +22,14 @@ def check(browser,url,viewport,offline):
     assert page.locator('#drive-scenario').input_value()=='am-reconciled-100'
     assert page.locator('#drive-scenario option[value="am-100"]').count()==1
     assert '200 of 306' in page.locator('#resident-cohorts').inner_text()
+    if page.evaluate('Boolean(D.relocationSensitivity)'):
+        page.get_by_text('How sensitive is the morning result to who moves?',exact=True).click()
+        comparison=page.get_by_role('table',name='Relocation sensitivity')
+        assert comparison.is_visible()
+        assert comparison.get_by_role('row').count()==5
+        for name in ('Lower access influence','Higher access influence and mode shift',
+                     'More movers traveling in the modeled hours'):
+            assert comparison.get_by_role('rowheader',name=name).is_visible()
     assert not any('assets/scenarios' in loc for loc in http)
     assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
     page.locator('#drive-on-map').click()
