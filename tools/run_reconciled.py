@@ -6,15 +6,18 @@ import hashlib
 import json
 
 from run_expanded_production import restore_inputs
-from run_simulations import CONFIG, PROCESSED, ROOT, WORK, load_network, nearby, simulate
+from run_simulations import CONFIG, PROCESSED, ROOT, WORK, load_network, nearby, simulate, network_file
 from reconciled_demand import allocate
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('cases', nargs='+', choices=('central','low','high','verified'))
+    parser.add_argument('cases', nargs='+', choices=('central','low','high','verified','observed-window'))
     args = parser.parse_args()
     restore_inputs()
+    with network_file('expanded').open('rb') as stream:
+        if hashlib.file_digest(stream,'sha256').hexdigest() != '4c630d6ddb7d885b345bd4ccd4fa787760778b1c5734656e54b00996689f879e':
+            raise ValueError('Frozen baseline network changed')
     cfg = CONFIG | json.loads((ROOT/'simulation/expanded-production.json').read_text())
     path = PROCESSED/'diagnostics/expanded-baseline-demand.json.gz'
     if hashlib.sha256(path.read_bytes()).hexdigest() != '55462222b69a592742373990a6b4b84d9a0260e7bc00b18175f61b3b194cfab3':
@@ -46,9 +49,15 @@ def main():
     gc.collect()
     output = PROCESSED/'expanded-playback'
     for case in args.cases:
-        strength, mode = {'central':(.8,0), 'low':(.35,0), 'high':(1.4,.15), 'verified':(.8,0)}[case]
+        strength, mode = {'central':(.8,0), 'low':(.35,0), 'high':(1.4,.15), 'verified':(.8,0),'observed-window':(.8,0)}[case]
         selected = [site for site in sites if case!='verified' or site['verified']]
-        rows,allocation = allocate(base,selected,zones,earnings,cfg,strength,mode)
+        participation=cfg['peakWindowShare']
+        if case=='observed-window':
+            acs=json.loads((ROOT/'research/diagnostics/reconciled-acs-benchmarks.json').read_text())
+            participation=acs['departures']['Palo Alto']['generatedWindowShare']
+        rows,allocation = allocate(base,selected,zones,earnings,cfg|{'peakWindowShare':participation},strength,mode)
+        if case=='observed-window':
+            allocation['departureBenchmarkShare']=participation
         allocation.update(scope='Reconciled pipeline' if case!='verified' else 'Conservative inventory with revised relocation',
                           coverageLow=sum(s['low'] for s in selected),coverageHigh=sum(s['high'] for s in selected))
         sid = 'am-reconciled-100' if case=='central' else f'am-relocation-{case}'

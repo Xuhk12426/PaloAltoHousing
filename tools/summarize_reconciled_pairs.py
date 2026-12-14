@@ -1,4 +1,5 @@
 """Measure valid arrival pairs for the audited, same-ID corrected morning scenario."""
+from collections import Counter
 import gzip
 import json
 from pathlib import Path
@@ -43,7 +44,17 @@ def main():
                        'futureArrived':sum(after.get(i,(-1,-1))[1]>=0 for i in ids),
                        'matched':len(matched),'meanMinutesChange':round(mean(differences),3) if differences else None,
                        'medianMinutesChange':round(median(differences),3) if differences else None}
-    report={'baseline':'am-0','future':'am-reconciled-100','groups':groups,
+    with gzip.open(future/'route-origins.json.gz','rt') as stream:
+        origins=json.load(stream)
+    inserted=set()
+    trip_path=Path(sys.argv[1])
+    opener=gzip.open if trip_path.suffix=='.gz' else open
+    with opener(trip_path,'rb') as stream:
+        for item in children(stream):
+            if float(item.get('depart'))>=0:
+                inserted.add(int(item.get('id')))
+    missed=Counter(origin for ident,origin in enumerate(origins) if ident not in inserted)
+    report={'neverInsertedByOrigin':missed.most_common(),'baseline':'am-0','future':'am-reconciled-100','groups':groups,
             'routePairsVerified':audit['verifiedRoutePairs']}
     target=ROOT/'research/diagnostics/reconciled-paired-trips.json'
     target.write_text(json.dumps(report,indent=2)+'\n')

@@ -113,7 +113,7 @@
       const evening = percent(pm[0].vht,pm[1].vht);
       const homes=fmt(runs[morningId].allocation.units);
       $('resident-morning-case').textContent=names[morningId]+' · '+homes+' homes';
-      $('resident-finding').innerHTML='<strong>'+homes+' net homes in the morning housing case.</strong> Across the modeled region, time spent on the road '+(morning>=0?'rose ':'fell ')+fmt(Math.abs(morning),2)+'% compared with existing housing. In the separate evening case with 2,368 homes, it '+(evening>=0?'rose ':'fell ')+fmt(Math.abs(evening),2)+'%. Changes vary by road and direction.';
+      $('resident-finding').innerHTML='<strong>'+homes+' modeled net homes in the morning housing case.</strong> Across the modeled region, time spent on the road '+(morning>=0?'rose ':'fell ')+fmt(Math.abs(morning),2)+'% compared with existing housing. In the separate evening case with 2,368 homes, it '+(evening>=0?'rose ':'fell ')+fmt(Math.abs(evening),2)+'%. Changes vary by road and direction.';
       $('resident-snapshot').innerHTML=highlights.map(item=>{
         const value=speedChange(item);
         return '<div><strong class="'+(value>0?'better':value<0?'worse':'unchanged')+'">'+(value==null?'Insufficient data':signed(value,2)+' mph')+'</strong><span>'+safe(item.corridor)+'<br>'+safe(item.direction)+'</span></div>';
@@ -244,8 +244,9 @@
         '<details class="resident-detail"><summary>How sensitive is the morning result to who moves?</summary>'+
         '<p class="resident-small">All cases use the same 3,725-home inventory. The higher-access case also shifts some shorter journeys away from driving. Single runs do not estimate day-to-day variation.</p>'+
         rows('Relocation sensitivity',['Relocation assumption','Palo Alto work trips redirected','Peak vehicle hours','Never entered'],[
-          ['Lower access influence',diagnostic.low],['Central',revised],['Higher access influence and mode shift',diagnostic.high]
-        ].map(([name,run])=>[name,fmt(run.allocation.changes.existingPaloAltoInboundWorkersRelocated),
+          ['Lower access influence',diagnostic.low],['Central',revised],['Higher access influence and mode shift',diagnostic.high],
+          ['More movers traveling in the modeled hours',diagnostic['observed-window']]
+        ].filter(([,run])=>run).map(([name,run])=>[name,fmt(run.allocation.changes.existingPaloAltoInboundWorkersRelocated),
           fmt(run.metrics.vht,1)+'<small>'+change(base.vht,run.metrics.vht,' hr',1)+'</small>',fmt(run.metrics.neverInserted)]))+'</details>':'';
       const summary=period.value==='am'&&revised ? '<p class="resident-lede">The reconciled case includes '+fmt(revised.allocation.units)+' net homes across '+fmt(revised.allocation.projects.length)+' sites. The inventory sensitivity spans '+fmt(revised.allocation.coverageLow)+' to '+fmt(revised.allocation.coverageHigh)+' homes. The earlier cases use the original relocation method.</p>' : '';
       $('resident-scenarios').innerHTML=summary+rows('Region totals by housing case',['Housing case','Scheduled trips','Miles driven','Hours driven','Trips still incomplete'],
@@ -254,13 +255,15 @@
           fmt(m.scheduled),fmt(m.vmt,1)+'<small>'+change(base.vmt,m.vmt,' mi',1)+'</small>',
           fmt(m.vht,1)+'<small>'+change(base.vht,m.vht,' hr',1)+'</small>',
           fmt(m.unfinished+m.neverInserted)+'<small>'+fmt(m.unfinished)+' in network · '+fmt(m.neverInserted)+' never entered</small>'
-        ]))+'<p class="resident-small">Miles and hours count vehicle movement during the measured period, including partial journeys. Incomplete totals use the end of the run. Cases where more vehicles stay queued or fail to finish can look better on some averages, so the table shows those trips explicitly.</p>'+sensitivity;
+        ]))+'<p class="resident-small">Miles include partial journeys. Hours count time on measured links, including time spent stopped. Incomplete totals use the end of the run. Cases where more vehicles stay queued or fail to finish can look better on some averages, so the table shows those trips explicitly.</p>'+sensitivity;
     }
 
     function renderCohorts() {
       const matched=D.cohorts?.groups;
       if (!matched?.length) return;
-      $('resident-cohorts').innerHTML='<details class="resident-detail" open><summary>Who gains or loses time on the morning commute?</summary><p class="resident-small">This paired comparison follows the same scheduled work trips in the morning baseline and earlier 2,368-home case. The reconciled case is a separate comparison. It counts time from scheduled departure through arrival, including insertion delay. Trips missing an arrival or teleporting in either run stay outside the time comparison.</p>'+
+      const revised=D.reconciledPairs?.groups.all;
+      const newer=revised?'<p><strong>Reconciled morning case.</strong> '+fmt(revised.matched)+' of '+fmt(revised.scheduled)+' redirected work trips finished in both runs without a teleport. Their mean change was '+signed(revised.meanMinutesChange,2)+' minutes and the median change was '+signed(revised.medianMinutesChange,2)+' minutes. '+fmt(revised.baselineArrived)+' finished in the baseline and '+fmt(revised.futureArrived)+' in the housing case.</p>':'';
+      $('resident-cohorts').innerHTML=newer+'<details class="resident-detail" open><summary>Who gains or loses time on the morning commute?</summary><p class="resident-small">This paired comparison follows the same scheduled work trips in the morning baseline and earlier 2,368-home case. The reconciled case is a separate comparison. It counts time from scheduled departure through arrival, including insertion delay. Trips missing an arrival or teleporting in either run stay outside the time comparison.</p>'+
         '<div class="cohort-controls"><label>Modeled work trips<select id="cohort-group"></select></label><label>Time difference that matters to you<select id="cohort-threshold"><option value="1">At least 1 minute</option><option value="3" selected>At least 3 minutes</option><option value="5">At least 5 minutes</option></select></label></div><div id="cohort-readout" aria-live="polite"></div></details>';
       const group=$('cohort-group'), threshold=$('cohort-threshold');
       group.replaceChildren(...matched.map((item,i)=>new Option(item.name,i)));

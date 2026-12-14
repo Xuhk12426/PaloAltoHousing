@@ -2,8 +2,6 @@
 import gzip
 import json
 from collections import Counter
-from pathlib import Path
-from sys import argv
 from prepare_resident_insights import children
 from expanded_release import ROOT, DATA, read
 
@@ -27,6 +25,7 @@ def main():
         rows=sorted(json.load(stream)['rows'],key=lambda r:r[0])
     moved=[]
     by_origin=Counter()
+    origins=[]
     with opener(before,'rb') as a, (folder/'routes.xml').open('rb') as b:
         for i,(left,right,row) in enumerate(zip(routes(a),routes(b),rows,strict=True)):
             lid,lt,lr=left
@@ -39,11 +38,14 @@ def main():
             else:
                 moved.append([i,row[5],row[4].endswith('P'),1800<=lt<9000])
             by_origin[new]+=1
+            origins.append(new)
     changes=read(folder/'allocation.json')['changes']
     assert sum(m[1]=='work' for m in moved)==changes['existingWorkersRelocated']
     assert sum(m[1]=='background' for m in moved)==changes['existingNonworkTripsRelocated']
     (folder/'paired-route-audit.json').write_text(json.dumps({'moved':moved,'originCounts':by_origin,
                                                             'verifiedRoutePairs':len(rows)},separators=(',',':')))
+    with gzip.open(folder/'route-origins.json.gz','wt') as stream:
+        json.dump(origins,stream,separators=(',',':'))
     print(len(rows),'paired routes,',len(moved),'only home endpoints changed')
 
 

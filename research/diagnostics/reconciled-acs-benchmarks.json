@@ -1,0 +1,213 @@
+{
+  "period": "2020\u20132024 ACS five-year",
+  "rent": {
+    "Alameda County": {
+      "medianGrossRent": 2357,
+      "marginOfError": 16
+    },
+    "San Mateo County": {
+      "medianGrossRent": 2922,
+      "marginOfError": 40
+    },
+    "Santa Clara County": {
+      "medianGrossRent": 2857,
+      "marginOfError": 19
+    },
+    "East Palo Alto": {
+      "medianGrossRent": 2244,
+      "marginOfError": 166
+    },
+    "Fremont": {
+      "medianGrossRent": 2933,
+      "marginOfError": 48
+    },
+    "Palo Alto": {
+      "medianGrossRent": 3484,
+      "marginOfError": 157
+    },
+    "Redwood City": {
+      "medianGrossRent": 2968,
+      "marginOfError": 76
+    },
+    "San Jose": {
+      "medianGrossRent": 2669,
+      "marginOfError": 28
+    }
+  },
+  "departures": {
+    "Alameda County": {
+      "nonHomeWorkers": 621893,
+      "reportWindowShare": 0.4489,
+      "generatedWindowShare": 0.4067,
+      "binCounts": [
+        28920,
+        19733,
+        20690,
+        38745,
+        37791,
+        76386,
+        67528,
+        97435,
+        52319,
+        68453,
+        31672,
+        11946,
+        41842,
+        28433
+      ]
+    },
+    "San Mateo County": {
+      "nonHomeWorkers": 291318,
+      "reportWindowShare": 0.4885,
+      "generatedWindowShare": 0.4382,
+      "binCounts": [
+        10661,
+        5577,
+        7374,
+        18100,
+        20336,
+        35851,
+        37019,
+        49090,
+        24700,
+        34539,
+        13667,
+        4936,
+        17549,
+        11919
+      ]
+    },
+    "Santa Clara County": {
+      "nonHomeWorkers": 739006,
+      "reportWindowShare": 0.4199,
+      "generatedWindowShare": 0.3771,
+      "binCounts": [
+        25178,
+        17274,
+        22483,
+        43023,
+        44089,
+        81375,
+        72851,
+        111961,
+        69371,
+        115312,
+        43563,
+        14083,
+        47601,
+        30842
+      ]
+    },
+    "East Palo Alto": {
+      "nonHomeWorkers": 13624,
+      "reportWindowShare": 0.4647,
+      "generatedWindowShare": 0.5024,
+      "binCounts": [
+        461,
+        327,
+        351,
+        1319,
+        1231,
+        2583,
+        1309,
+        1208,
+        650,
+        1836,
+        363,
+        191,
+        910,
+        885
+      ]
+    },
+    "Fremont": {
+      "nonHomeWorkers": 77592,
+      "reportWindowShare": 0.478,
+      "generatedWindowShare": 0.3973,
+      "binCounts": [
+        1921,
+        1458,
+        1436,
+        3123,
+        3143,
+        10358,
+        9514,
+        14072,
+        7859,
+        10555,
+        5340,
+        1557,
+        4546,
+        2710
+      ]
+    },
+    "Palo Alto": {
+      "nonHomeWorkers": 20872,
+      "reportWindowShare": 0.3991,
+      "generatedWindowShare": 0.3195,
+      "binCounts": [
+        348,
+        36,
+        394,
+        854,
+        639,
+        1645,
+        2274,
+        3772,
+        3319,
+        4635,
+        1173,
+        206,
+        1061,
+        516
+      ]
+    },
+    "Redwood City": {
+      "nonHomeWorkers": 31764,
+      "reportWindowShare": 0.5111,
+      "generatedWindowShare": 0.4419,
+      "binCounts": [
+        737,
+        263,
+        642,
+        1948,
+        1792,
+        3749,
+        4474,
+        6220,
+        3334,
+        4437,
+        1540,
+        244,
+        1697,
+        687
+      ]
+    },
+    "San Jose": {
+      "nonHomeWorkers": 401974,
+      "reportWindowShare": 0.4274,
+      "generatedWindowShare": 0.3981,
+      "binCounts": [
+        16005,
+        11438,
+        14259,
+        26558,
+        27079,
+        48884,
+        38322,
+        57510,
+        30676,
+        53465,
+        21757,
+        8224,
+        28409,
+        19388
+      ]
+    }
+  },
+  "scope": "Resident workers who worked outside the home; published half-hour bins sum exactly for 6:30\u20138:29. The 6:00\u20138:09 approximation assigns one third of the 8:00\u20138:29 bin. These are all modes and work locations.",
+  "sources": [
+    "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b25064.dat",
+    "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b08302.dat",
+    "https://api.census.gov/data/2024/acs/acs5/groups/B08302.html"
+  ]
+}

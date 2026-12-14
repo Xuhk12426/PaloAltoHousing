@@ -198,7 +198,8 @@ function scenarioOptions(){
   const el=$('scenario'),before=el.value;
   const options=scenarios.filter(s=>s.id.startsWith($('period').value+'-')&&($('expanded-scenarios').checked||!s.id.includes('-expanded-'))).sort((a,b)=>percentage(a)-percentage(b));
   el.replaceChildren(...options.map(s=>new Option(label(s),s.id)));
-  el.value=options.some(s=>s.id===before)?before:(options.find(s=>s.id===$('period').value+'-100')?.id||options.at(-1)?.id||'');
+  const preferred=$('period').value==='am'&&options.some(s=>s.id==='am-reconciled-100')?'am-reconciled-100':$('period').value+'-100';
+  el.value=options.some(s=>s.id===before)?before:(options.find(s=>s.id===preferred)?.id||options.at(-1)?.id||'');
 }
 scenarioOptions();
 async function setScenario(){

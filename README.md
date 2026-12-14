@@ -105,3 +105,7 @@ Traffic offers Traffic Impact, Side-by-Side and Before/After Slider views. Selec
 Reproduce the estimates with `python3 tools/household_demand.py` and run their accounting checks with `python3 tests/test_household_demand.py`. See [methodology](research/methodology.md) for source definitions and uncertainty.
 
 The website opens to the Overview. Its resident comparisons and limitations are documented in [analysis methods](research/resident-analysis.md). Select **Housing** to open the atlas. Use **Find a project** to search or apply additional filters. Traffic opens to speed change in mph with vehicle markers off for new visitors. **Advanced Options** holds extra display and scenario settings, **Details** holds numerical comparisons, and **Methods** contains sources, methods and the offline download. The focused Chromium check is `tests/verify_submission.py` and accepts the hosted URL through `PAH_TEST_URL`.
+
+### Reconciled housing and traffic audit
+
+The morning selector includes the reconciled 3,725-net-home case at 28 actual sites. The earlier 2,368-home comparison and all previously published simulation outputs remain available. The updated simulation conserves regional population and shifts selected household-related trip origins by job proximity and earnings proxies, using the same morning network and background demand. See the [site-by-site reconciliation](research/reconciled-housing.json), [traffic evidence and methods](research/reconciled-simulation.md), and [paired trip results](research/diagnostics/reconciled-paired-trips.json).

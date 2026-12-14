@@ -7,7 +7,11 @@ def read(path):return json.loads(path.read_text())
 def resident_data():
     processed=ROOT/'data/processed'
     evidence=ROOT/'research/reconciled-housing.json'
-    return {'housingReconciliation':read(evidence), **{key:read(processed/name) for key,name in (
+    paired=ROOT/'research/diagnostics/reconciled-paired-trips.json'
+    correction={'housingReconciliation':read(evidence)}
+    if paired.exists():
+        correction['reconciledPairs']=read(paired)
+    return {**correction, **{key:read(processed/name) for key,name in (
         ('resident','resident-insights.json'),('cohorts','resident-cohorts.json'),
         ('relocationSensitivity','relocation-sensitivity.json')) if (processed/name).exists()}}
 def housing_data():

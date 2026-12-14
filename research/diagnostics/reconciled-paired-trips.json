@@ -1,0 +1,53 @@
+{
+  "neverInsertedByOrigin": [
+    [
+      "42381009#1",
+      1499
+    ],
+    [
+      "934316919",
+      1129
+    ],
+    [
+      "1294900425#1",
+      880
+    ],
+    [
+      "1294900422#1",
+      82
+    ],
+    [
+      "417329023",
+      9
+    ],
+    [
+      "-517920833#1",
+      4
+    ]
+  ],
+  "baseline": "am-0",
+  "future": "am-reconciled-100",
+  "groups": {
+    "all": {
+      "scheduled": 306,
+      "baselineInserted": 306,
+      "futureInserted": 306,
+      "baselineArrived": 214,
+      "futureArrived": 257,
+      "matched": 200,
+      "meanMinutesChange": -13.318,
+      "medianMinutesChange": -13.917
+    },
+    "paloAltoWorkplace": {
+      "scheduled": 60,
+      "baselineInserted": 60,
+      "futureInserted": 60,
+      "baselineArrived": 46,
+      "futureArrived": 59,
+      "matched": 46,
+      "meanMinutesChange": -22.024,
+      "medianMinutesChange": -21.45
+    }
+  },
+  "routePairsVerified": 177811
+}

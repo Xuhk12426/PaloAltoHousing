@@ -64,6 +64,8 @@ with sync_playwright() as playwright:
                 for period, options in [("am", ["0", "25", "50", "75", "100", "expanded-100"]),
                                         ("pm", ["0", "100"])]:
                     page.locator("#period").select_option(period)
+                    if period=="am" and page.locator('#scenario option[value="am-reconciled-100"]').count():
+                        options.append("reconciled-100")
                     for option in options:
                         sid=f"{period}-{option}"
                         page.locator("#scenario").select_option(sid)
