@@ -1,5 +1,12 @@
 # Palo Alto Housing progress
 
+## Compare-a-drive measured stretch follow-up — December 14, 2026
+
+- Area-to-area paths commonly showed “Full route time unavailable” because a single low-exposure access/connector link invalidated the entire route time. Retained SUMO outputs still support a useful matched partial comparison.
+- Reused the exact cached passenger-legal paths and existing SUMO edge measurements; no SUMO run, route rebuild, housing edit, or traffic-data change. For each supported scenario pair, exported the longest continuous shared route section of at least 0.25 miles and three links where every link passes the existing five-entry/20-vehicle-second screen in both cases.
+- 4,098 of 4,121 morning route choices and 4,096 of 4,121 evening route choices now have a measured stretch. Default North San Jose → Downtown Palo Alto example: 9.92 continuous measured miles (71.3% of its selected route), 29.97 → 31.68 modeled minutes, or 1.71 minutes slower on that stretch. Remaining route length is explicitly excluded; no full-trip time or annual savings is inferred.
+- Updated resident comparison copy, transparent partial-route annual estimate, route-data preparation/version, tests and methodology. Desktop and mobile network-disabled Chromium checks passed (1440×900: 9.9 s load; 390×844: 13.4 s), with no browser errors or horizontal overflow. Hosted build must be rebuilt by Pages workflow; standalone HTML was rebuilt (89,666,413 bytes).
+
 ## Regional network and fixed-population continuation — December 11, 2026
 
 - Started from the stable `main` release `6cfc0a7`; public release is preserved. Prior reconstructed network, gateway, queue and turn-restriction diagnostics are retained on local branch `work` (`e55d64b`/`b3db6ae`) and summarized in `research/diagnostics/structural-audit.md`.

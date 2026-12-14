@@ -13,7 +13,7 @@ class GeographicCommuteRoutes(unittest.TestCase):
         cls.routes={item['id']:item for item in cls.data['routes']}
 
     def test_shared_directory_has_nearby_modeled_road_access(self):
-        self.assertEqual(self.data['version'],2)
+        self.assertEqual(self.data['version'],3)
         self.assertEqual(len(self.locations),32)
         for place in self.locations.values():
             self.assertTrue(place['accessOptions'])
@@ -53,6 +53,23 @@ class GeographicCommuteRoutes(unittest.TestCase):
                 self.assertEqual(len(case['binCoverage']),8)
                 self.assertTrue(all(0<=n<=peak['segments'] for n in case['binCoverage']))
                 self.assertTrue(all(0<=n<=1 for n in case['binDistanceCoverage']))
+
+    def test_common_measured_stretches_are_supported_and_explicitly_partial(self):
+        expected={'am-25','am-50','am-75','am-100','am-expanded-100','am-reconciled-100','pm-100'}
+        self.assertTrue(self.routes['san-jose-north|paloalto-downtown|any']['comparisons']['am-reconciled-100'])
+        for route in self.routes.values():
+            self.assertTrue(expected.issubset(route['comparisons']))
+            for comparison in route['comparisons'].values():
+                if comparison is None:
+                    continue
+                self.assertGreaterEqual(comparison['meters'],402.336)
+                self.assertGreaterEqual(comparison['segments'],3)
+                self.assertGreater(comparison['beforeMinutes'],0)
+                self.assertGreater(comparison['afterMinutes'],0)
+                self.assertGreaterEqual(comparison['minExposureS'],20)
+                self.assertGreaterEqual(comparison['minEntries'],5)
+                self.assertGreater(comparison['routeShare'],0)
+                self.assertLessEqual(comparison['routeShare'],1)
 
 if __name__=='__main__':
     unittest.main()

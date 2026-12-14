@@ -35,7 +35,7 @@ def check(browser, artifact, shots, engine, sizes, housing_only):
         assert page.locator('#drive-destination optgroup').count()==page.locator('#drive-origin optgroup').count()
         assert page.locator('#drive-origin').input_value()=='san-jose-north'
         assert page.locator('#drive-destination').input_value()=='paloalto-downtown'
-        assert 'Full route time unavailable' in page.locator('#drive-readout').inner_text() or 'min' in page.locator('#drive-readout').inner_text()
+        assert 'Measured road stretch' in page.locator('#drive-readout').inner_text()
         page.locator('#drive-origin-search').fill('North San Jose')
         assert page.locator('#drive-origin option').count()==1
         page.locator('#drive-destination-search').fill('Downtown Palo Alto')
@@ -295,7 +295,12 @@ if __name__=='__main__':
     args=parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='palo-alto-offline-') as d:
         artifact=Path(d)/'PaloAltoHousing.html'
-        shutil.copyfile(OUT/artifact.name,artifact)
+        try:
+            # A hard link exercises file:// from an unrelated directory without
+            # needing a second full-size copy of the standalone package.
+            artifact.hardlink_to(OUT/artifact.name)
+        except OSError:
+            shutil.copyfile(OUT/artifact.name,artifact)
         with sync_playwright() as p:
             engine='webkit' if args.webkit else 'chromium'
             browser=p.webkit.launch(executable_path=args.executable) if args.webkit else p.chromium.launch(executable_path=args.executable,args=['--no-sandbox','--disable-dev-shm-usage'])

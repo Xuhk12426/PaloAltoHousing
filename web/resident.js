@@ -152,7 +152,13 @@
 
     function updateAnnual() {
       const output=$('drive-annual');
-      if (annualChange===null) {output.textContent='Annual estimate unavailable';return}
+      if (annualChange===null) {
+        const route=selectedRoute();
+        output.textContent=geographicRoutes&&route?.comparisons?.[runId()]
+          ? 'No full-trip annual estimate (partial stretch only)'
+          : 'Annual estimate unavailable';
+        return;
+      }
       const days=Math.min(14,Math.max(0,Math.floor(Number($('drive-days').value))));
       const weeks=Math.min(52,Math.max(0,Math.floor(Number($('drive-weeks').value))));
       const hours=round(Math.abs(annualChange)*days*weeks/60,1);
@@ -208,6 +214,7 @@
       $('drive-on-map').disabled=false;
       const a=route.scenarios[baselineId()]?.peak,b=route.scenarios[runId()]?.peak;
       const complete=a?.minutes!=null&&b?.minutes!=null;
+      const stretch=route.comparisons?.[runId()];
       const coverage=(x)=>x?fmt(x.coverage)+' of '+fmt(x.segments)+' links ('+fmt((x.distanceCoverage||0)*100,1)+'% of road distance)':'No measurement data';
       const access='<p class="resident-small">Modeled access: '+safe(route.fromAccess.road)+' near '+safe(geographicRouteById.locations.get(route.fromId).name)+' ('+fmt(route.fromAccess.offsetM)+' m from the area reference) → '+safe(route.toAccess.road)+' near '+safe(geographicRouteById.locations.get(route.toId).name)+' ('+fmt(route.toAccess.offsetM)+' m from its reference).</p>';
       const choice=route.preference==='any'?'Automatic free-flow path':safe(route.preferenceLabel);
@@ -223,8 +230,20 @@
           '<p class="resident-small">Lower travel time is generally preferable. '+reliability+' Fixed peak-period speed averages are applied to the same route; actual departure-time routing and independent significance testing are not available.</p>';
       } else {
         annualChange=null;
-        result.innerHTML=title+'<p class="resident-delta unchanged">Full route time unavailable</p>'+lines+access+
-          '<p class="resident-small">The retained simulation did not measure every section well enough to calculate a complete route time. Existing housing: '+coverage(a)+'. Selected housing: '+coverage(b)+'. The route remains connected and viewable, but no partial time is presented as a full journey.</p>';
+        if(stretch){
+          const delta=stretch.afterMinutes-stretch.beforeMinutes;
+          const wording=Math.abs(delta)<.005?'No change at this precision':fmt(Math.abs(delta),2)+' min '+(delta<0?'faster':'slower');
+          const pct=stretch.beforeMinutes?(stretch.afterMinutes-stretch.beforeMinutes)/stretch.beforeMinutes*100:null;
+          const endpoint=stretch.fromRoad==='Unnamed road'&&stretch.toRoad==='Unnamed road'
+            ? '' : ' ('+safe(stretch.fromRoad)+' → '+safe(stretch.toRoad)+')';
+          result.innerHTML=title+'<p class="resident-small"><strong>Measured road stretch · '+fmt(stretch.miles,2)+' mi</strong></p>'+
+            '<p class="resident-delta '+(delta<0?'better':delta>0?'worse':'unchanged')+'">'+wording+(pct==null?'':' ('+signed(pct,1)+'%)')+'</p>'+
+            '<div class="time-pair"><span>Existing housing<strong>'+fmt(stretch.beforeMinutes,2)+' min</strong></span><span>Selected housing case<strong>'+fmt(stretch.afterMinutes,2)+' min</strong></span></div>'+lines+access+
+            '<p class="resident-small">Compared the same continuous links'+endpoint+', which cover '+fmt(stretch.routeShare*100,1)+'% of this route. Every displayed link passes the traffic-observation screen in both cases. The remaining route sections do not have enough measurements, so this is a road-stretch time, not a full-journey estimate.</p>';
+        }else{
+          result.innerHTML=title+'<p class="resident-delta unchanged">No sufficiently long measured stretch</p>'+lines+access+
+            '<p class="resident-small">The route is connected, but the retained simulation does not have a continuous 0.25-mile section with enough observations in both cases. Existing housing: '+coverage(a)+'. Selected housing: '+coverage(b)+'. No time is extrapolated across unmeasured links.</p>';
+        }
       }
       const baseProbe=route.scenarios[baselineId()]?.peak, futureProbe=route.scenarios[runId()]?.peak;
       const scenarioText=(x)=>x?fmt(x.probeEntries)+' midpoint-edge crossings; '+fmt((x.distanceCoverage||0)*100,1)+'% of path distance measured':'No measurement';

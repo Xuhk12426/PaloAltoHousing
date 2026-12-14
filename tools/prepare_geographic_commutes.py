@@ -9,6 +9,7 @@ import gzip
 import json
 import math
 import struct
+import argparse
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
@@ -21,6 +22,10 @@ from prepare_resident_insights import decode, peak_record
 
 MILE = 1609.344
 MPH = 3600 / MILE
+# A partial comparison is useful only when it represents a meaningful, continuous
+# piece of roadway. Every included edge must still pass peak exposure screening.
+MIN_STRETCH_M = MILE * .25
+MIN_STRETCH_EDGES = 3
 LOCATIONS = json.loads((ROOT/'research/commute-locations.json').read_text())['locations']
 PREFERRED = [
     ('us101','US 101',('US‑101','US 101')),
@@ -190,6 +195,50 @@ def route_stats(path, edges, sid, bins):
             'binCoverage':[x['coverage'] for x in bybin],
             'binDistanceCoverage':[x['distanceCoverage'] for x in bybin]}
 
+def paired_stretch(path, net, before_bins, after_bins):
+    """Find the longest contiguous route section supported in both runs.
+
+    This is a comparison of the exact same connected links in both scenarios,
+    never an extrapolation across unmeasured route sections. The per-edge
+    exposure criterion is the same one used for complete route estimates.
+    """
+    edges=net['edges']
+    best=None; current=[]; current_m=0.0
+
+    def finish():
+        nonlocal best
+        if len(current)<MIN_STRETCH_EDGES or current_m<MIN_STRETCH_M:
+            return
+        before=after=0.0; min_exposure=None; min_entries=None
+        for edge, speed_a, speed_b, exposure, entries in current:
+            length=edges[edge][3]
+            before+=length/speed_a/60
+            after+=length/speed_b/60
+            min_exposure=exposure if min_exposure is None else min(min_exposure,exposure)
+            min_entries=entries if min_entries is None else min(min_entries,entries)
+        candidate={'beforeMinutes':round(before,3),'afterMinutes':round(after,3),
+                   'meters':round(current_m,1),'miles':round(current_m/MILE,2),
+                   'routeMeters':round(sum(edges[i][3] for i in path),1),
+                   'segments':len(current),'fromRoad':net['names'][edges[current[0][0]][0]] or 'Unnamed road',
+                   'toRoad':net['names'][edges[current[-1][0]][0]] or 'Unnamed road',
+                   'minExposureS':round(min_exposure,1),'minEntries':min_entries}
+        if best is None or candidate['meters']>best['meters']:
+            best=candidate
+
+    for edge in path:
+        a=peak_record(before_bins,edge); b=peak_record(after_bins,edge)
+        if a is None or b is None or a<=0 or b<=0:
+            finish(); current=[]; current_m=0.0
+            continue
+        records=[block.get(edge,(0,0,0,0)) for block in before_bins]
+        exposure=sum(row[0] for row in records)
+        entries=sum(row[2]+row[3] for row in records)
+        current.append((edge,a,b,exposure,entries));current_m+=edges[edge][3]
+    finish()
+    if best:
+        best['routeShare']=round(best['meters']/best['routeMeters'],4) if best['routeMeters'] else 0
+    return best
+
 def route_points(path, net, edges, max_points=48):
     points=[]
     for i in path:
@@ -205,65 +254,97 @@ def route_points(path, net, edges, max_points=48):
 
 def main():
     folder,net,settings,runs=load_expanded()
-    _,edge_ids,meta,graph=network_data(DATA/'diagnostics/expanded.net.xml.gz')
-    if len(meta)!=len(net['edges']):raise ValueError('not all release edges have passenger attributes')
-    passenger_ids={m['id'] for m in meta.values()}
-    places=anchors(net,[i for i,e in enumerate(edge_ids) if e in passenger_ids])
-    route_rows=[];unconnected=[]
-    pref_catalog=[('any','Automatic free-flow route')]+[(k,'Route using '+label) for k,label,_ in PREFERRED]
-    place_list=[places[item[0]] for item in LOCATIONS]
-    for pref,label in pref_catalog:
-        costs=cost_graph(graph,net,meta,place_list,pref)
-        distances,predecessors=dijkstra(costs,directed=True,indices=[len(graph)+i for i in range(len(LOCATIONS))],return_predecessors=True)
-        for origin_index,origin in enumerate(LOCATIONS):
-            a=places[origin[0]]['accessOptions']; virtual=len(graph)+origin_index
-            tree=(distances[origin_index],predecessors[origin_index])
-            for destination in LOCATIONS:
-                if origin[0]==destination[0]:continue
-                b=places[destination[0]]['accessOptions']
-                found=route_from_tree(tree,virtual,net,a,b,pref)
-                if not found:continue
-                path,start,end=found
-                if not path or path[0]!=start['edge'] or path[-1]!=end['edge']:
-                    raise ValueError(f'route endpoint mismatch: {origin[0]} to {destination[0]}')
-                if any(path[j+1] not in graph[path[j]] for j in range(len(path)-1)):
-                    raise ValueError(f'non-contiguous passenger route: {origin[0]} to {destination[0]}')
-                if pref!='any' and not any(net['names'][net['edges'][i][0]] in PREFERRED_BY_ID[pref] for i in path):continue
-                actual_names=[]
-                for i in path:
-                    name=net['names'][net['edges'][i][0]]
-                    if name and (not actual_names or actual_names[-1]!=name):actual_names.append(name)
-                route_length=sum(net['edges'][i][3] for i in path)
-                middle=0; distance=0
-                for edge_id in path:
-                    distance+=net['edges'][edge_id][3]
-                    if distance>=route_length/2:middle=edge_id;break
-                route_rows.append({'id':f'{origin[0]}|{destination[0]}|{pref}',
-                    'fromId':origin[0],'toId':destination[0],'preference':pref,
-                    'preferenceLabel':label,'road':' → '.join(actual_names[:5]) or 'Connected regional route',
-                    'edges':path,'miles':round(route_length/MILE,2),'probe':middle,
-                    'points':route_points(path,net,net['edges']),
-                    'fromAccess':start,'toAccess':end,'scenarios':{},
-                    'routingNote':'Fixed route from passenger-legal SUMO edge connections. The automatic route minimizes static free-flow cost; a preferred-road choice applies a disclosed route-selection bias. Untagged local edges converted at 90 km/h or higher use a 40 km/h routing-cost proxy only. Neither routing choice changes measured SUMO speeds.'})
-        del distances,predecessors,costs
-        print(f'Routed all reachable neighborhood pairs with preference {label}; {len(route_rows):,} path records',flush=True)
-    # Save connectivity as an intermediate checkpoint before the expensive
-    # measurement summary pass. It can be reused when only metrics change.
     checkpoint=DATA/'resident-geographic-routes-paths.json'
-    checkpoint.write_text(json.dumps({'locations':list(places.values()),'preferredRoads':[{'id':k,'label':label} for k,label,_ in PREFERRED],
-                                      'routes':route_rows},separators=(',',':'))+'\n')
+    args=argparse.ArgumentParser()
+    args.add_argument('--reuse-paths',action='store_true',help='Reuse cached connected paths when they exactly match the published route directory')
+    reuse=args.parse_args().reuse_paths
+    places={};route_rows=[];unconnected=[]
+    cached=json.loads(checkpoint.read_text()) if reuse and checkpoint.exists() else None
+    published=json.loads((DATA/'resident-geographic-routes.json').read_text()) if cached else None
+    cached_by_id={r['id']:r for r in cached['routes']} if cached else {}
+    published_by_id={r['id']:r for r in published['routes']} if published else {}
+    compatible=(cached and len(cached_by_id)==len(published_by_id) and
+                all(rid in cached_by_id and cached_by_id[rid]['edges']==row['edges']
+                    for rid,row in published_by_id.items()) and
+                all(0<=edge<len(net['edges']) for row in cached['routes'] for edge in row['edges']))
+    if compatible:
+        route_rows=cached['routes'];places={p['id']:p for p in cached['locations']}
+        print(f'Reusing {len(route_rows):,} cached connected paths; identifiers and edge sequences match the published directory.',flush=True)
+    else:
+        _,edge_ids,meta,graph=network_data(DATA/'diagnostics/expanded.net.xml.gz')
+        if len(meta)!=len(net['edges']):raise ValueError('not all release edges have passenger attributes')
+        passenger_ids={m['id'] for m in meta.values()}
+        places=anchors(net,[i for i,e in enumerate(edge_ids) if e in passenger_ids])
+        pref_catalog=[('any','Automatic free-flow route')]+[(k,'Route using '+label) for k,label,_ in PREFERRED]
+        place_list=[places[item[0]] for item in LOCATIONS]
+        for pref,label in pref_catalog:
+            costs=cost_graph(graph,net,meta,place_list,pref)
+            distances,predecessors=dijkstra(costs,directed=True,indices=[len(graph)+i for i in range(len(LOCATIONS))],return_predecessors=True)
+            for origin_index,origin in enumerate(LOCATIONS):
+                a=places[origin[0]]['accessOptions']; virtual=len(graph)+origin_index
+                tree=(distances[origin_index],predecessors[origin_index])
+                for destination in LOCATIONS:
+                    if origin[0]==destination[0]:continue
+                    b=places[destination[0]]['accessOptions']
+                    found=route_from_tree(tree,virtual,net,a,b,pref)
+                    if not found:continue
+                    path,start,end=found
+                    if not path or path[0]!=start['edge'] or path[-1]!=end['edge']:
+                        raise ValueError(f'route endpoint mismatch: {origin[0]} to {destination[0]}')
+                    if any(path[j+1] not in graph[path[j]] for j in range(len(path)-1)):
+                        raise ValueError(f'non-contiguous passenger route: {origin[0]} to {destination[0]}')
+                    if pref!='any' and not any(net['names'][net['edges'][i][0]] in PREFERRED_BY_ID[pref] for i in path):continue
+                    actual_names=[]
+                    for i in path:
+                        name=net['names'][net['edges'][i][0]]
+                        if name and (not actual_names or actual_names[-1]!=name):actual_names.append(name)
+                    route_length=sum(net['edges'][i][3] for i in path)
+                    middle=0; distance=0
+                    for edge_id in path:
+                        distance+=net['edges'][edge_id][3]
+                        if distance>=route_length/2:middle=edge_id;break
+                    route_rows.append({'id':f'{origin[0]}|{destination[0]}|{pref}',
+                        'fromId':origin[0],'toId':destination[0],'preference':pref,
+                        'preferenceLabel':label,'road':' → '.join(actual_names[:5]) or 'Connected regional route',
+                        'edges':path,'miles':round(route_length/MILE,2),'probe':middle,
+                        'points':route_points(path,net,net['edges']),
+                        'fromAccess':start,'toAccess':end,'scenarios':{},
+                        'routingNote':'Fixed route from passenger-legal SUMO edge connections. The automatic route minimizes static free-flow cost; a preferred-road choice applies a disclosed route-selection bias. Untagged local edges converted at 90 km/h or higher use a 40 km/h routing-cost proxy only. Neither routing choice changes measured SUMO speeds.'})
+            del distances,predecessors,costs
+            print(f'Routed all reachable neighborhood pairs with preference {label}; {len(route_rows):,} path records',flush=True)
+        # Save connectivity as an intermediate checkpoint before the measurement pass.
+        checkpoint.write_text(json.dumps({'locations':list(places.values()),'preferredRoads':[{'id':k,'label':label} for k,label,_ in PREFERRED],
+                                          'routes':route_rows},separators=(',',':'))+'\n')
     if not route_rows:raise ValueError('No connected routes prepared')
     # Decode one scenario at a time to keep memory bounded. Keep only compact
     # route summaries in memory and discard each expanded edge dictionary.
+    run_by_id={run['id']:run for run in runs}
     for run in runs:
         bins=decode(run)
         for route in route_rows:
             route['scenarios'][run['id']]=route_stats(route['edges'],net['edges'],run['id'],bins)
         del bins
-    output={'version':2,'locations':list(places.values()),
+    # Store a directly comparable measured road stretch for each selectable
+    # housing case. Common background remains paired by the existing scenario
+    # runs; this pass only derives a secondary view from retained SUMO outputs.
+    for period in ('am','pm'):
+        baseline_id=period+'-0'
+        if baseline_id not in run_by_id:
+            continue
+        baseline_bins=decode(run_by_id[baseline_id])
+        for run in runs:
+            if not run['id'].startswith(period+'-') or run['id']==baseline_id:
+                continue
+            future_bins=decode(run)
+            for route in route_rows:
+                stretch=paired_stretch(route['edges'],net,baseline_bins,future_bins)
+                route.setdefault('comparisons',{})[run['id']]=stretch
+            del future_bins
+        del baseline_bins
+    output={'version':3,'locations':list(places.values()),
         'preferredRoads':[{'id':k,'label':label} for k,label,_ in PREFERRED],
         'routes':route_rows,
-        'method':'The 32 listed neighborhood and city reference areas are not every neighborhood or street address. Each is snapped to passenger-legal roads and routed through connected SUMO edges. The automatic route minimizes static free-flow cost; preferred-road choices bias route selection toward that corridor. Untagged local edges converted at 90 km/h or higher use a 40 km/h routing-cost proxy for route selection only. Times use exposure-weighted SUMO speeds over each route segment. A route time is shown only when all constituent edges pass the existing five-entry and 20-vehicle-second exposure screen. Values are modeled access-to-access peak summaries, not door-to-door navigation ETAs. A route can be unavailable when measurement coverage is incomplete.'}
+        'method':'The 32 listed neighborhood and city reference areas are not every neighborhood or street address. Each is snapped to passenger-legal roads and routed through connected SUMO edges. The automatic route minimizes static free-flow cost; preferred-road choices bias route selection toward that corridor. Untagged local edges converted at 90 km/h or higher use a 40 km/h routing-cost proxy for route selection only. Complete route times use exposure-weighted SUMO speeds and are shown only when every constituent edge passes the five-entry and 20-vehicle-second exposure screen. When full-route coverage is incomplete, a separate measured-stretch comparison may be shown: it uses the longest continuous segment of at least three links and 0.25 miles for which every same directional link passes that same screen in both scenarios. The omitted route sections are not extrapolated. These are modeled access-to-access peak summaries, not door-to-door navigation ETAs.'}
     target=DATA/'resident-geographic-routes.json'
     target.write_text(json.dumps(output,separators=(',',':'))+'\n')
     print(json.dumps({'locations':len(places),'routes':len(route_rows),'unavailableODPairs':len(unconnected),'outputBytes':target.stat().st_size,
