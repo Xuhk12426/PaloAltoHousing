@@ -159,4 +159,4 @@
 .resident-map-credit{padding:2px 9px;text-align:right;background:#e9eeea;font-size:.72rem}
 .road-panel .road-caution{margin:7px 0;padding:6px 7px;border-left:3px solid #d09337;background:#fbf4e8;color:#543c20;line-height:1.4}
 .impact-filter{display:grid;grid-template-columns:auto minmax(155px,1fr);align-items:center;gap:8px;font-size:11px;font-weight:700;color:#31535a}.impact-filter[hidden]{display:none}.impact-filter select{max-width:230px}
-.traffic-footnote{justify-content:flex-start;gap:8px 14px}.traffic-footnote .traffic-disclaimer{flex:1 1 280px;max-width:900px;line-height:1.35}@media(max-width:720px){.traffic-footnote{align-items:flex-start;flex-wrap:wrap}.traffic-footnote .traffic-disclaimer{flex-basis:100%}}
+.traffic-footnote{justify-content:flex-start;gap:8px 14px;padding:7px 15px;background:#fff5de;border-top:2px solid #bc7c1c;color:#33414a}.traffic-footnote .traffic-disclaimer{flex:1 1 280px;max-width:1100px;line-height:1.35;font-size:12px;font-weight:650;color:#543a17}@media(max-width:720px){.traffic-footnote{align-items:flex-start;flex-wrap:wrap}.traffic-footnote .traffic-disclaimer{flex-basis:100%}}
