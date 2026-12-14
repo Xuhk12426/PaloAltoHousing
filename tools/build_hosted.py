@@ -9,6 +9,9 @@ def resident_data():
     evidence=ROOT/'research/reconciled-housing.json'
     paired=ROOT/'research/diagnostics/reconciled-paired-trips.json'
     correction={'housingReconciliation':read(evidence)}
+    audit=ROOT/'research/diagnostics/reconciled-caltrans-audit.json'
+    if audit.exists():
+        correction['caltransAudit']=read(audit)
     if paired.exists():
         correction['reconciledPairs']=read(paired)
     return {**correction, **{key:read(processed/name) for key,name in (

@@ -39,6 +39,8 @@ def check(browser,url,viewport,offline):
     assert '3 modeled net homes' in page.locator('#project-detail').inner_text()
     page.locator('nav button[data-view=method]').click()
     assert page.get_by_role('heading',name='Reconciled pipeline and mover assumptions').is_visible()
+    if page.evaluate('Boolean(D.caltransAudit)'):
+        assert page.get_by_role('cell',name='−82.6%',exact=True).count()+page.get_by_role('cell',name='-82.6%',exact=True).count()==1
     assert not errors,errors
     if offline:
         assert not http,http

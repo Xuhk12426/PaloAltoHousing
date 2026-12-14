@@ -4,15 +4,36 @@ import gc
 import gzip
 import hashlib
 import json
+from pathlib import Path
+import xml.etree.ElementTree as ET
 
 from run_expanded_production import restore_inputs
 from run_simulations import CONFIG, PROCESSED, ROOT, WORK, load_network, nearby, simulate, network_file
 from reconciled_demand import allocate
+from route_cache import complete
+
+
+def resumable_routes(path, rows):
+    if not complete(path):
+        return False
+    events = ET.iterparse(path, events=('start','end'))
+    _,root = next(events)
+    expected = iter(sorted(rows,key=lambda row:row[0]))
+    for event, vehicle in events:
+        if event!='end' or vehicle.tag!='vehicle':
+            continue
+        row = next(expected,None)
+        route = vehicle.find('route').get('edges')
+        if row is None or (int(float(vehicle.get('depart'))),route.split(' ',1)[0],route.rsplit(' ',1)[-1]) != tuple(row[:3]):
+            return False
+        root.remove(vehicle)
+    return next(expected,None) is None
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('cases', nargs='+', choices=('central','low','high','verified','observed-window'))
+    parser.add_argument('--scratch', type=Path, help='Optional scratch filesystem for raw diagnostic XML.')
     args = parser.parse_args()
     restore_inputs()
     with network_file('expanded').open('rb') as stream:
@@ -74,18 +95,33 @@ def main():
             if saved['allocation']!=allocation:
                 raise ValueError('Existing scenario has different relocation inputs')
             continue
-        simulate('expanded-'+sid,'expanded',rows,allocation,cfg if case=='central' else
-                 cfg|{'sampleProbability':0.0},False,out)
+        raw_files=('edges.xml','vehicles.xml.gz','trips-out.xml')
+        if args.scratch and case!='central':
+            scratch=(args.scratch/sid).resolve()
+            scratch.mkdir(parents=True,exist_ok=True)
+            for filename in raw_files:
+                output_file=log/filename
+                if output_file.is_symlink():
+                    output_file.unlink()
+                if output_file.exists():
+                    raise ValueError(f'Move the existing raw output before using scratch: {output_file}')
+                output_file.symlink_to(scratch/filename)
+        reuse=resumable_routes(log/'routes.xml',rows)
+        settings=cfg if case=='central' else cfg|{'sampleProbability':0.0}
+        simulate('expanded-'+sid,'expanded',rows,allocation,settings,reuse,out)
         if case=='central':
             for filename in ('routes.xml','edges.xml','vehicles.xml.gz','trips-out.xml'):
                 (log/filename).unlink()
         else:
             # Keep the log and summary. Export compact statistics from SUMO trip/edge files.
             from summarize_reconciled_diagnostic import summarize
-            summary = summarize(log,allocation,cfg)
+            summary = summarize(log,allocation,settings)
             result.write_text(json.dumps(summary,indent=2)+'\n')
             for filename in ('routes.xml','edges.xml','vehicles.xml.gz','trips-out.xml'):
-                (log/filename).unlink()
+                path=log/filename
+                if path.is_symlink():
+                    path.resolve().unlink()
+                path.unlink()
 
 
 if __name__=='__main__':

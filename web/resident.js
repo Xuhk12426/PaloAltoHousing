@@ -114,6 +114,9 @@
       const homes=fmt(runs[morningId].allocation.units);
       $('resident-morning-case').textContent=names[morningId]+' · '+homes+' homes';
       $('resident-finding').innerHTML='<strong>'+homes+' modeled net homes in the morning housing case.</strong> Across the modeled region, time spent on the road '+(morning>=0?'rose ':'fell ')+fmt(Math.abs(morning),2)+'% compared with existing housing. In the separate evening case with 2,368 homes, it '+(evening>=0?'rose ':'fell ')+fmt(Math.abs(evening),2)+'%. Changes vary by road and direction.';
+      if(D.caltransAudit?.sites.some(site=>site.signedDifferencePercent < -50)){
+        $('resident-finding').insertAdjacentHTML('beforeend',' The baseline substantially undercounts observed traffic at one SR 237 site.');
+      }
       $('resident-snapshot').innerHTML=highlights.map(item=>{
         const value=speedChange(item);
         return '<div><strong class="'+(value>0?'better':value<0?'worse':'unchanged')+'">'+(value==null?'Insufficient data':signed(value,2)+' mph')+'</strong><span>'+safe(item.corridor)+'<br>'+safe(item.direction)+'</span></div>';

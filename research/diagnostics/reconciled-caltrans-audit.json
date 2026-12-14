@@ -67,8 +67,53 @@
     },
     {
       "route": 237,
+      "county": "SCL",
       "postmile": 9.335,
-      "status": "No name- and direction-matched modeled link within 80 m"
+      "direction": "WB",
+      "edge": 113521,
+      "label": "SR\u2011237",
+      "edgeMatchMeters": 3.2,
+      "observedPeakHour": 7,
+      "observedDay": "MON",
+      "observedMonth": "APR",
+      "observedYear": 2022,
+      "observedVehicles": 4602,
+      "simulatedEntries": 802,
+      "signedDifferencePercent": -82.6,
+      "comparableModeledMinutes": 60,
+      "postmileGeometry": [
+        -121.91655211953187,
+        37.425771362200166
+      ],
+      "nearbyDirectionalMatches": 2,
+      "sourcePostmilePoints": [
+        {
+          "attributes": {
+            "Route": 237,
+            "PM": 9.32499981,
+            "Direction": "WB",
+            "AlignCode": "Left"
+          },
+          "geometry": {
+            "x": -121.91670875052247,
+            "y": 37.42572801694287
+          }
+        },
+        {
+          "attributes": {
+            "Route": 237,
+            "PM": 9.39999962,
+            "Direction": "WB",
+            "AlignCode": "Left"
+          },
+          "geometry": {
+            "x": -121.91553404338836,
+            "y": 37.42605309937245
+          }
+        }
+      ],
+      "station": 216,
+      "leg": "B"
     },
     {
       "route": 84,

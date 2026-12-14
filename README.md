@@ -4,7 +4,7 @@
 
 A public guide to Palo Alto housing development and its possible effects on Bay Area commutes. The Overview presents directional road measurements, fixed-route travel examples, paired morning trips and trade-offs across housing cases. The Housing and Traffic maps preserve the underlying research and simulation.
 
-`dist/site/index.html` is the hosted multi-file edition. It defers geometry until a map opens and downloads simulation data only when the Traffic map is opened and fetches vehicle positions in five-minute chunks as playback advances. `dist/PaloAltoHousing.html` is a self-contained offline edition that opens directly from a file URL. It keeps the complete research and full-run traffic statistics and retains one tenth of the hosted vehicle sample. The eight hosted scenarios uniformly record 15% of simulated vehicles every five seconds.
+`dist/site/index.html` is the hosted multi-file edition. It defers geometry until a map opens and downloads simulation data only when the Traffic map is opened and fetches vehicle positions in five-minute chunks as playback advances. `dist/PaloAltoHousing.html` is a self-contained offline edition that opens directly from a file URL. It keeps the complete research and full-run traffic statistics and retains one tenth of the hosted vehicle sample. The nine hosted scenarios uniformly record 15% of simulated vehicles every five seconds.
 
 The traffic controls include a persistent **Show vehicles** preference. Turning it off leaves SUMO road congestion colors, playback, statistics, and comparison maps active while skipping trajectory downloads and decoding. The same setting applies to both comparison views and is stored locally by the browser.
 

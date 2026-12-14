@@ -44,7 +44,7 @@ def main():
         matches=[]
         for idx,(name,cls,speed,length,shape) in enumerate(net['edges']):
             label=net['names'][name]
-            if label not in road_names or (route!=84 and cls!=5):
+            if label not in road_names or (route==101 and cls!=5) or (route==237 and cls<4):
                 continue
             coords=[((positions[0]+a/scale)*.794,positions[1]+b/scale) for a,b in zip(shape[::2],shape[1::2])]
             ex=coords[-1][0]-coords[0][0]
